@@ -24,8 +24,8 @@
 <svg width="40" height="40" viewBox="0 0 40 40" aria-label="ไอคอน Start"><rect width="40" height="40" rx="10" fill="#06C755"/><path d="M16 12l12 8-12 8z" fill="#14213D"/></svg>
 <div class="nh-text"><p class="nt">Start</p><p class="ns">รับคำถามจาก LINE</p></div>
 </div>
-<p class="fld">sys.query · ข้อความ</p>
-<p class="fld">displayName · ชื่อลูกค้า</p>
+<p class="fld">ข้อความลูกค้า</p>
+<p class="fld">ชื่อลูกค้า</p>
 </div>
 <div class="wf-node" style="left:452px; top:146px">
 <div class="nh">
@@ -48,10 +48,10 @@
 <svg width="40" height="40" viewBox="0 0 40 40" aria-label="ไอคอน Answer"><rect width="40" height="40" rx="10" fill="#06C755"/><path d="M11 12h18v12H18l-7 5z" fill="none" stroke="#14213D" stroke-width="2.4" stroke-linejoin="round"/></svg>
 <div class="nh-text"><p class="nt">Answer</p><p class="ns">ตอบกลับ LINE</p></div>
 </div>
-<p class="fld">{{LLM.text}}</p>
+<p class="fld">คำตอบจาก LLM</p>
 <p class="fld">ปลั๊กอินแปลง เป็นการ์ดสินค้า</p>
 </div>
-<p class="wf-label" style="left:32px; top:540px; width:1200px">ทีมงานแก้ไขได้เองในหน้าเว็บของ Dify: ลาก วาง และเชื่อมขั้นตอนใหม่ได้</p>
+<p class="wf-label" style="left:32px; top:540px; width:1200px">ทีมงานแก้ขั้นตอนได้เอง ในหน้าเว็บ Dify</p>
 </div>
 <aside>นี่คือหน้าตา workflow ใน Dify แบบย่อ คล้ายกับ n8n คือเป็นกล่องขั้นตอนต่อกันด้วยเส้น ทุกครั้งที่ลูกค้าถาม บอทจะไหลตาม 4 กล่องนี้: Start รับคำถามและชื่อลูกค้าจาก LINE, Knowledge Retrieval ค้นคลังความรู้สินค้าด้วย Embedding Model, LLM ให้ Main AI Agent เขียนคำตอบตาม prompt และเลือกสินค้าลงการ์ด, Answer ส่งคำตอบกลับ LINE แล้วปลั๊กอินแปลงเป็นการ์ดสินค้า ทีมงานแก้ไข workflow นี้ได้เองในหน้าเว็บ</aside>
 </section>

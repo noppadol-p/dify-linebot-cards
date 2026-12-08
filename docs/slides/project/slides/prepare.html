@@ -1,0 +1,41 @@
+<section id="prepare" data-transition="fade">
+<div class="head">
+<p class="eyebrow">ก่อนเริ่มใช้งาน</p>
+<h2>สิ่งที่ต้องเตรียม</h2>
+</div>
+<div class="cards3">
+<div class="card card-tight rise" style="--i:1">
+<div class="bar bar-line"></div>
+<p class="tag tag-line">LINE</p>
+<ul class="list prep">
+<li>LINE OA + LINE Developers</li>
+<li>เปิด Messaging API</li>
+<li>Access Token และ Secret</li>
+<li>ตั้ง Webhook URL ไปที่ Dify</li>
+</ul>
+</div>
+<div class="card card-tight rise" style="--i:2">
+<div class="bar bar-dify"></div>
+<p class="tag tag-dify">Dify</p>
+<ul class="list prep">
+<li>บัญชี Dify (Cloud หรือติดตั้งเอง)</li>
+<li>ติดตั้งปลั๊กอิน LINE ของโปรเจคนี้</li>
+<li>เอกสารความรู้สินค้า</li>
+</ul>
+</div>
+<div class="card card-tight rise" style="--i:3">
+<div class="bar bar-ai"></div>
+<p class="tag tag-ai">AI Model</p>
+<ul class="list prep">
+<li>บัญชี OpenRouter และ API Key</li>
+<li>เติมเครดิตล่วงหน้า</li>
+<li>ตั้งค่าโมเดล 2 ตัว ใน Dify</li>
+</ul>
+</div>
+</div>
+<div class="return rise" style="--i:4">
+<svg class="ic" width="56" height="56" viewBox="0 0 24 24" aria-label="ผู้รับผิดชอบ"><circle cx="9" cy="8" r="3.5" fill="none" stroke="#047A34" stroke-width="2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" fill="none" stroke="#047A34" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.8" fill="none" stroke="#047A34" stroke-width="2"/><path d="M17 14.5c2.4 0 4 1.5 4.5 4.5" fill="none" stroke="#047A34" stroke-width="2" stroke-linecap="round"/></svg>
+<p class="return-text"><b>ผู้รับผิดชอบ 2 คน:</b> คนดูแลข้อมูลสินค้า และคนดูแลระบบ กับรหัสลับต่างๆ</p>
+</div>
+<aside>สรุปสิ่งที่ต้องมีก่อนเปิดใช้ แยกตาม 3 ระบบ ฝั่ง LINE ต้องมีบัญชี LINE OA สำหรับคุยกับลูกค้า และเข้า LINE Developers Console เพื่อเปิด Messaging API เอา Channel Access Token กับ Secret มาใส่ใน Dify และตั้ง Webhook URL ให้ชี้ไปที่ Dify ฝั่ง Dify ต้องมีบัญชี ติดตั้งปลั๊กอินที่ทีมทำไว้ และอัปโหลดเอกสารความรู้สินค้า ฝั่ง AI ต้องเปิดบัญชี OpenRouter สร้าง API Key เติมเครดิตแบบจ่ายล่วงหน้า แล้วตั้งค่า Embedding Model กับ Main AI Agent ใน Dify สุดท้ายต้องมีผู้รับผิดชอบ 2 บทบาท คือดูแลข้อมูลสินค้าให้ทันสมัย และดูแลระบบรวมถึงรหัสลับ</aside>
+</section>
