@@ -181,3 +181,8 @@ Thumbs.db
 docs/
 scripts/
 CLAUDE.md
+tests/
+screenshot/
+.claude/
+*.difypkg
+.env.example

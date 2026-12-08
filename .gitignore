@@ -176,3 +176,6 @@ exit.code
 
 # Local screenshots
 screenshot/
+
+# Built plugin packages
+*.difypkg
