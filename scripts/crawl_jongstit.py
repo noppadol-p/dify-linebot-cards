@@ -35,6 +35,7 @@ SITE = "https://dev.jongstit.com"   # the domain to use (sitemaps there list an 
 LANG = "th"
 UA = "Mozilla/5.0 (compatible; dify-linebot-cards course crawler)"
 CACHE = Path(os.environ.get("TEMP") or "/tmp") / "jongstit-crawl-cache"
+NOT_A_CATEGORY = {"สินค้าทั้งหมด"}   # "all products" page: not a real category
 SITEMAPS = ("products", "category", "enduse", "shops", "blogs")
 
 
@@ -184,6 +185,7 @@ class Product:
     specs: Dict[str, str] = field(default_factory=dict)
     fabric_types: List[str] = field(default_factory=list)
     fabric_slug: str = ""
+    categories: List[str] = field(default_factory=list)   # every category page that lists the product
     applications: List[str] = field(default_factory=list)
 
     @property
@@ -231,7 +233,19 @@ def parse_category(page: str, url: str) -> Optional[dict]:
     title = clean((cap and re.search(r"<h1[^>]*>(.*?)</h1>", cap.group(1), re.S) or h1).group(1))
     intro = clean(" ".join(re.findall(r"<p[^>]*>(.*?)</p>", cap.group(1), re.S))) if cap else ""
     count = re.search(r"ผลลัพธ์\s*<b>\s*:\s*(\d+)", page)
-    return {"title": title, "url": safe_url(url), "intro": intro, "items": int(count.group(1)) if count else None}
+    total = re.search(r'data-total="(\d+)"', page)
+    items = int(count.group(1)) if count else (int(total.group(1)) if total else None)
+    return {"title": title, "url": safe_url(url), "intro": intro, "items": items,
+            "products": product_slugs(page)}
+
+
+def product_slugs(page: str) -> List[str]:
+    """Product links on a category page, in page order (the path after /product/)."""
+    return list(dict.fromkeys(urllib.parse.unquote(s) for s in re.findall(r'href="/\w+/product/([^"?#]+)', page)))
+
+
+def product_slug(url: str) -> str:
+    return urllib.parse.unquote(url.split("/product/", 1)[-1])
 
 
 def parse_blog(page: str, url: str) -> Optional[dict]:
@@ -270,6 +284,8 @@ def product_block(p: Product) -> str:
     lines += [f"{k}: {v}" for k, v in p.specs.items()]
     if p.fabric_types:
         lines.append("ชนิดผ้า: " + ", ".join(p.fabric_types))
+    if p.categories:
+        lines.append("หมวดสินค้า: " + ", ".join(p.categories))
     if p.applications:
         lines.append("เหมาะสำหรับ: " + ", ".join(a.replace("ผ้าสำหรับทำ ", "") for a in p.applications))
     if p.description:
@@ -355,7 +371,7 @@ def write_all(products: List[Product], fabric: List[dict], apps: List[dict], bra
 ## ใช้กับ Dify
 
 อัปโหลดไฟล์ `.md` ทั้งหมดเข้า Knowledge (ไม่ต้องอัปโหลด CSV/JSON)
-ข้อมูลสินค้าแต่ละรายการมี รหัสสินค้า ชื่อ สเปก น้ำหนักผ้า (GSM) ลิงก์สินค้า และรูปสินค้า (.jpg)
+ข้อมูลสินค้าแต่ละรายการมี รหัสสินค้า ชื่อ หมวดสินค้า (ชื่อหมวดบนเว็บที่สินค้านั้นอยู่ ช่วยให้ค้นเจอเมื่อลูกค้าพิมพ์ชื่อหมวด) การใช้งาน สเปก น้ำหนักผ้า (GSM) ลิงก์สินค้า และรูปสินค้า (.jpg)
 ซึ่ง LLM ใช้สร้างบล็อก cards ให้ปลั๊กอินแสดงเป็นการ์ดสินค้าใน LINE
 เว็บไซต์ไม่แสดงราคา บอทจึงไม่ตอบราคา ให้ลูกค้าติดต่อตามช่องทางใน `company/contact.md`
 """, encoding="utf-8")
@@ -364,6 +380,19 @@ def write_all(products: List[Product], fabric: List[dict], apps: List[dict], bra
 
 
 # ── main ─────────────────────────────────────────
+
+def tag_products(products: List[Product], fabric: List[dict], apps: List[dict]) -> None:
+    """Add the category names that list each product, so a chat that uses a category name finds it."""
+    def titles(rows, slug_):
+        # general categories first (short URL), then the more specific ones
+        return [c["title"] for c in sorted(rows, key=lambda c: c["url"].count("/"))
+                if slug_ in c["products"] and c["title"] not in NOT_A_CATEGORY]
+
+    for p in products:
+        s = product_slug(p.url)
+        p.categories = list(dict.fromkeys(titles(fabric, s)))
+        p.applications = list(dict.fromkeys(p.applications + titles(apps, s)))
+
 
 def crawl(limit: Optional[int], delay: float, offline: bool) -> Dict[str, int]:
     f = Fetcher(delay, offline)
@@ -390,9 +419,19 @@ def crawl(limit: Optional[int], delay: float, offline: bool) -> Dict[str, int]:
             products.append(p)
             contact = contact or parse_contact(page)
     cats = [c for page, u in pages("category") if (c := parse_category(page, u))]
+    enduse = [c for page, u in pages("enduse") if (c := parse_category(page, u))]
+    for c in cats + enduse:            # long categories show 40 products per page: read every page
+        n = 2
+        while c["items"] and len(c["products"]) < c["items"] and n <= 50:
+            more = f.get(f"{c['url']}?page={n}")
+            new = [s for s in product_slugs(more or "") if s not in c["products"]]
+            if not new:
+                break
+            c["products"] += new
+            n += 1
     fabric = [c for c in cats if "/fabric/app/" not in c["url"]]
-    apps = [c for c in cats if "/fabric/app/" in c["url"]]
-    apps += [c for page, u in pages("enduse") if (c := parse_category(page, u))]
+    apps = [c for c in cats if "/fabric/app/" in c["url"]] + enduse
+    tag_products(products, fabric, apps)
     brands = [c for page, u in pages("shops") if (c := parse_category(page, u))]
     blogs = [b for page, u in pages("blogs") if (b := parse_blog(page, u)) and b["body"]]
     if not products:   # site down or layout changed: keep the old files instead of an empty set

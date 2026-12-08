@@ -73,3 +73,21 @@ def test_parse_product_code_at_end_of_title():
             '<li><label>น้ำหนักผ้า</label><span>300 GSM</span></li>')
     p = cj.parse_product(page, "https://dev.jongstit.com/th/product/x")
     assert (p.name, p.code) == ("ผ้าบัวบัว สีน้ำตาล", "GT368M0530N60")
+
+
+def test_tag_products_adds_category_names():
+    p = cj.parse_product(PRODUCT, "https://dev.jongstit.com/th/product/rib-fabric-r106-bb4227")
+    fabric = [{"title": "ผ้าถักวงกลม", "url": "https://x/th/fabric/circular-knit", "products": ["rib-fabric-r106-bb4227"]},
+              {"title": "ผ้าริบ", "url": "https://x/th/fabric/circular-knit/rib", "products": ["rib-fabric-r106-bb4227"]},
+              {"title": "ผ้าเกล็ดปลา", "url": "https://x/th/fabric/circular-knit/ft", "products": ["other"]}]
+    apps = [{"title": "สินค้าทั้งหมด", "url": "https://x/th/fabric/app/all", "products": ["rib-fabric-r106-bb4227"]},
+            {"title": "ชุดวิ่ง", "url": "https://x/th/fabric/app/run", "products": ["rib-fabric-r106-bb4227"]}]
+    cj.tag_products([p], fabric, apps)
+    assert p.categories == ["ผ้าถักวงกลม", "ผ้าริบ"]
+    assert p.applications == ["ผ้าสำหรับทำ ชุดกีฬา", "ชุดวิ่ง"]
+    assert "หมวดสินค้า: ผ้าถักวงกลม, ผ้าริบ" in cj.product_block(p)
+
+
+def test_product_slugs_from_category_page():
+    page = '<a href="/th/product/a-1">x</a><a href="/th/product/b-2?x=1">y</a><a href="/th/product/a-1">x</a>'
+    assert cj.product_slugs(page) == ["a-1", "b-2"]
