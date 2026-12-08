@@ -1,0 +1,5 @@
+path: "/setup"
+method: "POST"
+extra:
+  python:
+    source: "endpoints/setup.py"

@@ -282,3 +282,5 @@ settings:
 endpoints:
   - endpoints/linebot.yaml
   - endpoints/linebot_image.yaml
+  - endpoints/setup.yaml
+  - endpoints/setup_submit.yaml

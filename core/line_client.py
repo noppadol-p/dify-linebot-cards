@@ -167,6 +167,47 @@ class LineClient:
             logger.debug("LINE profile error: %s", e)
         return None, None
 
+    # ── Webhook 設定（給 /setup 端點用）────────────────
+
+    def set_webhook(self, url: str) -> Tuple[bool, str]:
+        """把官方帳號的 Webhook URL 設成 url；回傳 (是否成功, 錯誤說明)。"""
+        try:
+            resp = requests.put(
+                f"{LINE_API}/bot/channel/webhook/endpoint", headers=self._headers,
+                json={"endpoint": url}, timeout=LINE_HTTP_TIMEOUT,
+            )
+            if resp.status_code == 200:
+                return True, ""
+            logger.warning("LINE set webhook failed %s: %s", resp.status_code, resp.text[:200])
+            return False, f"LINE API {resp.status_code}: {resp.text[:200]}"
+        except Exception as e:
+            logger.warning("LINE set webhook error: %s", e)
+            return False, str(e)
+
+    def get_webhook_info(self) -> Optional[Dict]:
+        """查詢目前的 Webhook 設定：{"endpoint": str, "active": bool}；失敗回傳 None。"""
+        try:
+            resp = requests.get(f"{LINE_API}/bot/channel/webhook/endpoint",
+                                headers=self._headers, timeout=LINE_HTTP_TIMEOUT)
+            if resp.status_code == 200:
+                return resp.json()
+            logger.warning("LINE webhook info failed %s: %s", resp.status_code, resp.text[:200])
+        except Exception as e:
+            logger.warning("LINE webhook info error: %s", e)
+        return None
+
+    def test_webhook(self, url: str) -> Optional[Dict]:
+        """請 LINE 對 url 送一次測試事件；回傳 LINE 的結果（含 success），失敗回傳 None。"""
+        try:
+            resp = requests.post(f"{LINE_API}/bot/channel/webhook/test", headers=self._headers,
+                                 json={"endpoint": url}, timeout=LINE_HTTP_TIMEOUT)
+            if resp.status_code == 200:
+                return resp.json()
+            logger.warning("LINE webhook test failed %s: %s", resp.status_code, resp.text[:200])
+        except Exception as e:
+            logger.warning("LINE webhook test error: %s", e)
+        return None
+
     def download_content(self, message_id: str) -> bytes:
         """下載使用者傳來的圖片或檔案內容；失敗時拋出例外由呼叫端處理。"""
         resp = requests.get(

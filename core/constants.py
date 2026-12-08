@@ -32,3 +32,5 @@ CLEAR_COMMAND = "/clearconversationhistory"
 IMAGE_CACHE_TTL_SECONDS = 600
 # 外掛提供圖片的端點路徑（與 endpoints/linebot_image.yaml 一致）
 IMAGE_SERVE_PATH = "/img"
+# 一鍵設定 Webhook 的端點路徑（與 endpoints/setup*.yaml 一致）
+SETUP_PATH = "/setup"

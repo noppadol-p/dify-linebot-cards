@@ -124,6 +124,8 @@ Follow these steps to install and configure the Line Bot plugin:
 4. Save and Copy the Line Bot Webhook URL
   <img src="./_assets/2025-03-10 21 02 33.png" width="600" />
 
+   **Shortcut (automatic):** instead of step 5, open the `GET /setup` URL of this endpoint in a browser, check the Webhook URL, enter your Channel Secret and click **Set webhook**. The plugin sets the Webhook URL in LINE through the Messaging API, sends a test event, and tells you whether "Use webhook" is on. Your Channel Secret is required so nobody else can redirect your webhook.
+
 5. Set the Webhook URL and Verify
   - Return to the Messaging API page on the LINE Developers platform.
   - Paste the Webhook URL obtained in the previous step.
