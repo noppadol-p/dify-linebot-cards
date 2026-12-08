@@ -66,3 +66,10 @@ def test_write_all_clears_old_data(tmp_path, monkeypatch):
     md = (tmp_path / "jongstit" / "products" / "circular-knit-fabric.md").read_text(encoding="utf-8")
     assert "## ผ้าริบ | R106-BB4227" in md and "ลิงก์สินค้า: https://" in md
     assert counts["products"] == 1
+
+
+def test_parse_product_code_at_end_of_title():
+    page = ('<div class="col-lg-6 col-md-6 pinfo"><h1> ผ้าบัวบัว สีน้ำตาล GT368M0530N60 </h1></div>'
+            '<li><label>น้ำหนักผ้า</label><span>300 GSM</span></li>')
+    p = cj.parse_product(page, "https://dev.jongstit.com/th/product/x")
+    assert (p.name, p.code) == ("ผ้าบัวบัว สีน้ำตาล", "GT368M0530N60")

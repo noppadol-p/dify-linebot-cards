@@ -200,6 +200,10 @@ def parse_product(page: str, url: str) -> Optional[Product]:
     name, _, code = title.partition("|")
     specs = {clean(k): clean(v) for k, v in re.findall(r"<li><label>(.*?)</label><span>(.*?)</span>", page, re.S)}
     code = specs.pop("รหัสสินค้า", "") or code.strip()
+    if not code:   # some titles are "<name> <CODE>" with no "|" and no code row
+        m = re.match(r"^(.*\S)\s+([A-Z0-9][A-Z0-9-]{3,})$", name.strip())
+        if m and re.search(r"\d", m.group(2)):
+            name, code = m.group(1), m.group(2)
     if "น้ำหนักผ้า" in specs:   # the site sometimes writes "Kg" for the fabric weight; it is GSM
         specs["น้ำหนักผ้า"] = re.sub(r"(\d)\s*Kg\b", r"\1 GSM", specs["น้ำหนักผ้า"])
     # LINE cards need JPG/PNG: the og:image is also served as a real JPEG when .webp becomes .jpg
@@ -327,6 +331,34 @@ def write_all(products: List[Product], fabric: List[dict], apps: List[dict], bra
         "## ขอตัวอย่าง / สอบถามราคา\n"
         "ทุกหน้าสินค้ามีปุ่ม \"ขอตัวอย่าง / สอบถามราคา\" บนเว็บไซต์ ราคาไม่ได้แสดงบนเว็บไซต์ "
         "ให้ลูกค้าสอบถามราคาผ่านช่องทางติดต่อด้านบน\n", encoding="utf-8")
+    product_files = "\n".join(f"  - `{slug(k)}.md` {v[0].fabric_types[0] if v[0].fabric_types else 'อื่น ๆ'} "
+                              f"({len(v)} รายการ)" for k, v in sorted(groups.items()))
+    (OUT / "README.md").write_text(f"""# ข้อมูลสินค้าและความรู้ จงสถิตย์ (master file)
+
+{src}
+สร้างอัตโนมัติด้วย `python scripts/crawl_jongstit.py` ห้ามแก้ไฟล์ในโฟลเดอร์นี้ด้วยมือ
+เพราะทุกครั้งที่รันสคริปต์ จะลบโฟลเดอร์นี้ทิ้งแล้วสร้างใหม่ทั้งหมด
+
+## โครงสร้าง (แยกตามชนิดข้อมูล)
+
+- `products/` สินค้า {len(products)} รายการ แยกไฟล์ตามชนิดผ้า
+{product_files}
+  - `products.csv` ตารางสินค้าทั้งหมด เปิดด้วย Excel ได้
+  - `products.json` ข้อมูลเดียวกันสำหรับสคริปต์
+- `categories/` หมวดหมู่
+  - `fabric-types.md` ชนิดผ้า ({len(fabric)} หมวด)
+  - `applications.md` การใช้งาน ผ้าสำหรับทำอะไร ({len(apps)} หมวด)
+  - `brands.md` กลุ่มแบรนด์ในเครือ ({len(brands)} แบรนด์)
+- `articles/` บทความความรู้เรื่องผ้า รวม FAQ ({len(blogs)} บทความ)
+- `company/contact.md` ช่องทางติดต่อ ขอตัวอย่าง สอบถามราคา
+
+## ใช้กับ Dify
+
+อัปโหลดไฟล์ `.md` ทั้งหมดเข้า Knowledge (ไม่ต้องอัปโหลด CSV/JSON)
+ข้อมูลสินค้าแต่ละรายการมี รหัสสินค้า ชื่อ สเปก น้ำหนักผ้า (GSM) ลิงก์สินค้า และรูปสินค้า (.jpg)
+ซึ่ง LLM ใช้สร้างบล็อก cards ให้ปลั๊กอินแสดงเป็นการ์ดสินค้าใน LINE
+เว็บไซต์ไม่แสดงราคา บอทจึงไม่ตอบราคา ให้ลูกค้าติดต่อตามช่องทางใน `company/contact.md`
+""", encoding="utf-8")
     return {"products": len(products), "product_files": len(groups), "fabric_types": len(fabric),
             "applications": len(apps), "brands": len(brands), "articles": len(blogs)}
 
@@ -347,10 +379,7 @@ def crawl(limit: Optional[int], delay: float, offline: bool) -> Dict[str, int]:
             done += 1
             if done % 25 == 0:
                 print(f"  {done}/{total} pages", flush=True)
-            page = f.get(u)
-            if page is None and f"/{LANG}/" in u:     # some articles exist only in English
-                u = u.replace(f"/{LANG}/", "/en/", 1)
-                page = f.get(u)
+            page = f.get(u)          # Thai pages only: a page with no Thai version is skipped
             if page:
                 yield page, u
 
