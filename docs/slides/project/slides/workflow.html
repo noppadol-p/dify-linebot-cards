@@ -3,38 +3,55 @@
 <p class="eyebrow">Workflow ใน Dify</p>
 <h2>ขั้นตอนที่บอททำ ทุกครั้งที่ลูกค้าถาม</h2>
 </div>
-<div class="canvas">
-<div class="node rise" style="--i:1">
-<div class="bar bar-line"></div>
-<p class="node-type">Start</p>
-<h3>รับคำถาม</h3>
-<p class="node-desc">รับข้อความลูกค้า ที่ส่งมาจาก LINE</p>
+<div class="wf">
+<svg class="wf-bg" width="1664" height="600" viewBox="0 0 1664 600" aria-label="พื้นที่แก้ไข workflow ของ Dify มีเส้นเชื่อมจาก Start ไป Knowledge Retrieval ไป LLM และไป Answer">
+<defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#C5CCD8"/></pattern></defs>
+<rect x="0" y="0" width="1664" height="600" rx="32" fill="#EEF1F6"/>
+<rect x="0" y="0" width="1664" height="600" rx="32" fill="url(#dots)"/>
+<path d="M372 232 C412 232, 412 188, 452 188" fill="none" stroke="#7C8BA5" stroke-width="3"/>
+<path d="M792 188 C832 188, 832 252, 872 252" fill="none" stroke="#7C8BA5" stroke-width="3"/>
+<path d="M1212 252 C1252 252, 1252 204, 1292 204" fill="none" stroke="#7C8BA5" stroke-width="3"/>
+<circle cx="372" cy="232" r="7" fill="#FCFCFA" stroke="#7C8BA5" stroke-width="3"/>
+<circle cx="452" cy="188" r="7" fill="#FCFCFA" stroke="#7C8BA5" stroke-width="3"/>
+<circle cx="792" cy="188" r="7" fill="#FCFCFA" stroke="#7C8BA5" stroke-width="3"/>
+<circle cx="872" cy="252" r="7" fill="#FCFCFA" stroke="#7C8BA5" stroke-width="3"/>
+<circle cx="1212" cy="252" r="7" fill="#FCFCFA" stroke="#7C8BA5" stroke-width="3"/>
+<circle cx="1292" cy="204" r="7" fill="#FCFCFA" stroke="#7C8BA5" stroke-width="3"/>
+</svg>
+<p class="wf-label" style="left:32px; top:24px; width:800px">ภาพจำลองหน้าจอ Workflow ของ Dify</p>
+<div class="wf-node" style="left:32px; top:190px">
+<div class="nh">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-label="ไอคอน Start"><rect width="40" height="40" rx="10" fill="#06C755"/><path d="M16 12l12 8-12 8z" fill="#14213D"/></svg>
+<div class="nh-text"><p class="nt">Start</p><p class="ns">รับคำถามจาก LINE</p></div>
 </div>
-<svg class="arrow" width="56" height="24" viewBox="0 0 56 24" aria-label="ไปขั้นถัดไป"><path d="M2 12h46M38 3l11 9-11 9" fill="none" stroke="#4A5568" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<div class="node rise" style="--i:2">
-<div class="bar bar-dify"></div>
-<p class="node-type">Knowledge Retrieval</p>
-<h3>ค้นคลังความรู้</h3>
-<p class="node-desc">ใช้ Embedding หาข้อมูลสินค้า ที่ตรงคำถาม</p>
+<p class="fld">sys.query · ข้อความ</p>
+<p class="fld">displayName · ชื่อลูกค้า</p>
 </div>
-<svg class="arrow" width="56" height="24" viewBox="0 0 56 24" aria-label="ไปขั้นถัดไป"><path d="M2 12h46M38 3l11 9-11 9" fill="none" stroke="#4A5568" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<div class="node rise" style="--i:3">
-<div class="bar bar-ai"></div>
-<p class="node-type">LLM</p>
-<h3>สร้างคำตอบ</h3>
-<p class="node-desc">Main AI Agent เขียนคำตอบ และเลือกสินค้า สำหรับการ์ด</p>
+<div class="wf-node" style="left:452px; top:146px">
+<div class="nh">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-label="ไอคอน Knowledge Retrieval"><rect width="40" height="40" rx="10" fill="#1D4ED8"/><path d="M11 12h8a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2h-9zM29 12h-5a2 2 0 0 0-2 2" fill="none" stroke="#F6F7F3" stroke-width="2.4" stroke-linejoin="round"/></svg>
+<div class="nh-text"><p class="nt">Knowledge Retrieval</p><p class="ns">ค้นคลังความรู้</p></div>
 </div>
-<svg class="arrow" width="56" height="24" viewBox="0 0 56 24" aria-label="ไปขั้นถัดไป"><path d="M2 12h46M38 3l11 9-11 9" fill="none" stroke="#4A5568" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<div class="node rise" style="--i:4">
-<div class="bar bar-line"></div>
-<p class="node-type">Answer</p>
-<h3>ตอบกลับ</h3>
-<p class="node-desc">ส่งคำตอบกลับ LINE ปลั๊กอินแปลง เป็นการ์ดสินค้า</p>
+<p class="fld">คลังความรู้สินค้า</p>
+<p class="fld">Embedding Model</p>
 </div>
+<div class="wf-node" style="left:872px; top:210px">
+<div class="nh">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-label="ไอคอน LLM"><rect width="40" height="40" rx="10" fill="#6D28D9"/><path d="M20 10l2.6 6.4L29 19l-6.4 2.6L20 28l-2.6-6.4L11 19l6.4-2.6z" fill="#F6F7F3"/></svg>
+<div class="nh-text"><p class="nt">LLM</p><p class="ns">สร้างคำตอบ</p></div>
 </div>
-<div class="return rise" style="--i:5">
-<svg class="ic" width="56" height="56" viewBox="0 0 24 24" aria-label="ข้อสังเกต"><circle cx="12" cy="12" r="9" fill="none" stroke="#047A34" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" fill="none" stroke="#047A34" stroke-width="2" stroke-linecap="round"/></svg>
-<p class="return-text">ทีมงานปรับ workflow นี้ได้เองในหน้าเว็บของ Dify เช่น แก้คำสั่งที่ให้ AI หรือเพิ่มขั้นตอนใหม่</p>
+<p class="fld">Main AI Agent</p>
+<p class="fld">Prompt แนะนำสินค้า + การ์ด</p>
 </div>
-<aside>นี่คือ workflow แบบย่อที่อยู่ใน Dify ทุกครั้งที่ลูกค้าถาม บอทจะทำ 4 ขั้นนี้: รับคำถามจาก LINE, ค้นข้อมูลสินค้าจากคลังความรู้ด้วย Embedding, ให้ Main AI Agent เขียนคำตอบและเลือกสินค้า, แล้วส่งคำตอบกลับ LINE ซึ่งปลั๊กอินจะแปลงรายการสินค้าเป็นการ์ด ชื่อภาษาอังกฤษบนกล่องตรงกับชื่อที่เห็นในหน้าจอของ Dify</aside>
+<div class="wf-node" style="left:1292px; top:162px">
+<div class="nh">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-label="ไอคอน Answer"><rect width="40" height="40" rx="10" fill="#06C755"/><path d="M11 12h18v12H18l-7 5z" fill="none" stroke="#14213D" stroke-width="2.4" stroke-linejoin="round"/></svg>
+<div class="nh-text"><p class="nt">Answer</p><p class="ns">ตอบกลับ LINE</p></div>
+</div>
+<p class="fld">{{LLM.text}}</p>
+<p class="fld">ปลั๊กอินแปลง เป็นการ์ดสินค้า</p>
+</div>
+<p class="wf-label" style="left:32px; top:540px; width:1200px">ทีมงานแก้ไขได้เองในหน้าเว็บของ Dify: ลาก วาง และเชื่อมขั้นตอนใหม่ได้</p>
+</div>
+<aside>นี่คือหน้าตา workflow ใน Dify แบบย่อ คล้ายกับ n8n คือเป็นกล่องขั้นตอนต่อกันด้วยเส้น ทุกครั้งที่ลูกค้าถาม บอทจะไหลตาม 4 กล่องนี้: Start รับคำถามและชื่อลูกค้าจาก LINE, Knowledge Retrieval ค้นคลังความรู้สินค้าด้วย Embedding Model, LLM ให้ Main AI Agent เขียนคำตอบตาม prompt และเลือกสินค้าลงการ์ด, Answer ส่งคำตอบกลับ LINE แล้วปลั๊กอินแปลงเป็นการ์ดสินค้า ทีมงานแก้ไข workflow นี้ได้เองในหน้าเว็บ</aside>
 </section>

@@ -14,25 +14,22 @@
 <div class="bar bar-ai"></div>
 <p class="tag tag-ai">จุดที่ 1 · ค้นหา</p>
 <h3>Embedding Model</h3>
-<p class="card-text">แปลงเอกสารความรู้ และคำถามของลูกค้า ให้ค้นหาข้อมูล ที่ตรงเรื่องที่สุดได้</p>
-<p><b>ใช้เมื่อ:</b> อัปโหลดเอกสาร และทุกครั้งที่ลูกค้าถาม</p>
-<p>เปรียบเหมือน บรรณารักษ์ ที่หยิบหนังสือให้ถูกเล่ม</p>
+<p class="card-text">หาข้อมูลสินค้า ที่ตรงกับคำถาม</p>
 </div>
 <svg class="arrow" width="56" height="24" viewBox="0 0 56 24" aria-label="ส่งข้อมูลที่ค้นเจอต่อไป"><path d="M2 12h46M38 3l11 9-11 9" fill="none" stroke="#4A5568" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <div class="card card-tight rise" style="--i:2">
 <div class="bar bar-ai"></div>
 <p class="tag tag-ai">จุดที่ 2 · ตอบ</p>
 <h3>Main AI Agent</h3>
-<p class="card-text">อ่านข้อมูลที่ค้นเจอ เข้าใจคำถาม แล้วเรียบเรียงคำตอบ และเลือกสินค้าลงการ์ด</p>
-<p><b>ใช้เมื่อ:</b> ทุกครั้ง ที่ตอบลูกค้า</p>
-<p>เปรียบเหมือน พนักงานขาย ที่อ่านข้อมูลแล้วตอบ</p>
+<p class="card-text">เขียนคำตอบ และเลือกสินค้าลงการ์ด</p>
 </div>
 </div>
 <div class="return rise" style="--i:3">
-<svg class="ic" width="56" height="56" viewBox="0 0 24 24" aria-label="ข้อสังเกต"><circle cx="12" cy="12" r="9" fill="none" stroke="#047A34" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" fill="none" stroke="#047A34" stroke-width="2" stroke-linecap="round"/></svg>
-<p class="return-text"><b>สิ่งที่ต้องดูแล:</b> เลือกทั้ง 2 โมเดลในการตั้งค่า Dify คิดค่าใช้จ่าย ตามการใช้งาน ถ้าเปลี่ยน Embedding Model ต้องประมวลผลเอกสารความรู้ใหม่</p>
+<svg class="ic" width="56" height="56" viewBox="0 0 24 24" aria-label="ปลั๊ก"><path d="M9 3v5M15 3v5" fill="none" stroke="#047A34" stroke-width="2" stroke-linecap="round"/><path d="M6 8h12v3a6 6 0 0 1-12 0z" fill="none" stroke="#047A34" stroke-width="2" stroke-linejoin="round"/><path d="M12 17v4" fill="none" stroke="#047A34" stroke-width="2" stroke-linecap="round"/></svg>
+<p class="return-text"><b>ต่อกับ plugin ที่สร้างเองได้</b> นอกจากโมเดลสำเร็จรูป ยังเพิ่มโมเดลของบริษัทเอง ผ่าน plugin ของ Dify ได้</p>
+</div>
+<p class="caption">เปลี่ยน Embedding Model เมื่อไร ต้องประมวลผลเอกสารความรู้ใหม่</p>
 </div>
 </div>
-</div>
-<aside>งานนี้ใช้ AI 2 ตัวทำงานต่อกัน ตัวแรกคือ Embedding Model ทำหน้าที่ค้นหา: เปลี่ยนเอกสารและคำถามให้อยู่ในรูปที่ค้นหาตามความหมายได้ เพื่อหยิบข้อมูลสินค้าที่ตรงคำถาม ตัวที่สองคือ Main AI Agent ทำหน้าที่ตอบ: อ่านข้อมูลที่ค้นเจอแล้วเขียนคำตอบให้ลูกค้า ทั้งสองตัวเลือกได้ในหน้าตั้งค่าของ Dify ข้อควรรู้คือถ้าเปลี่ยน Embedding Model ต้องประมวลผลเอกสารในคลังความรู้ใหม่ทั้งหมด</aside>
+<aside>งานนี้ใช้ AI 2 ตัวทำงานต่อกัน ตัวแรก Embedding Model ทำหน้าที่ค้นหาข้อมูลสินค้าที่ตรงคำถาม ตัวที่สอง Main AI Agent อ่านข้อมูลที่ค้นเจอแล้วเขียนคำตอบ ทั้งสองตัวเลือกได้ในหน้าตั้งค่าของ Dify และไม่จำกัดแค่โมเดลสำเร็จรูป บริษัทเขียน plugin เพื่อต่อกับโมเดลของตัวเองได้ เหมือนที่โปรเจคนี้เขียน plugin ต่อกับ LINE ข้อควรรู้: ถ้าเปลี่ยน Embedding Model ต้องประมวลผลเอกสารในคลังความรู้ใหม่ทั้งหมด</aside>
 </section>
