@@ -1,6 +1,6 @@
 """
 Crawl the jongstit website (Thai pages, https://dev.jongstit.com by default) into docs/knowledge/jongstit/,
-sorted by kind of data, ready to upload to a Dify Knowledge base and to use as
+sorted by kind of data (products, categories; no articles; company/ is hand-written and kept), ready to upload to a Dify Knowledge base and to use as
 course material.
 
     python scripts/crawl_jongstit.py                 # full crawl (about 10 minutes)
@@ -9,7 +9,7 @@ course material.
 
 robots.txt allows everything; the script still waits between requests and caches
 pages in the temp folder (--fresh clears that cache too).
-Every run deletes the old docs/knowledge/jongstit/ first, so no stale data is left.
+Every run deletes the old products/ and categories/ first, so no stale data is left.
 Standard library only.
 """
 import argparse
@@ -25,18 +25,21 @@ import urllib.parse
 import urllib.request
 from dataclasses import asdict, dataclass, field
 from datetime import date
-from html.parser import HTMLParser
 from pathlib import Path
 from typing import Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "knowledge" / "jongstit"
+# Jongstit's own company documents (profile, FAQ, policies, careers) live in OUT/company.
+# They are hand-written: the crawler never deletes or rewrites that folder.
+COMPANY = OUT / "company"
+CRAWLED = ("products", "categories")    # the parts rebuilt from the website on every run
 SITE = "https://dev.jongstit.com"   # the domain to use (sitemaps there list an internal host)
 LANG = "th"
 UA = "Mozilla/5.0 (compatible; dify-linebot-cards course crawler)"
 CACHE = Path(os.environ.get("TEMP") or "/tmp") / "jongstit-crawl-cache"
 NOT_A_CATEGORY = {"สินค้าทั้งหมด"}   # "all products" page: not a real category
-SITEMAPS = ("products", "category", "enduse", "shops", "blogs")
+SITEMAPS = ("products", "category", "enduse", "shops")   # articles are not part of the knowledge
 
 
 # ── fetching ─────────────────────────────────────
@@ -87,73 +90,6 @@ def sitemap_urls(fetcher: Fetcher, name: str) -> List[str]:
 
 
 # ── html → text ──────────────────────────────────
-
-class _Text(HTMLParser):
-    """Turn a piece of HTML into simple Markdown: headings, list items, table rows, paragraphs."""
-    BLOCK = {"p", "div", "br", "tr", "ul", "ol", "table", "figure", "hr", "section"}
-    SKIP = {"script", "style", "svg", "noscript", "button", "form"}
-
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.out, self.cells = [], None
-        self.skipping = []          # stack of open tags inside a skipped element
-
-    def handle_starttag(self, tag, attrs):
-        if self.skipping:
-            if tag == self.skipping[-1]:
-                self.skipping.append(tag)
-            return
-        if tag in self.SKIP or "toc_container" in (dict(attrs).get("class") or ""):
-            self.skipping.append(tag)
-            return
-        if tag == "tr":
-            self.cells = []
-        elif tag in ("td", "th") and self.cells is not None:
-            self.cells.append("")
-        elif self.cells is not None:
-            return                  # inside a table row: keep the row on one line
-        elif tag in ("h1", "h2", "h3", "h4"):
-            self.out.append("\n\n" + "#" * max(2, int(tag[1])) + " ")
-        elif tag == "li":
-            self.out.append("\n- ")
-        elif tag in self.BLOCK:
-            self.out.append("\n")
-
-    def handle_endtag(self, tag):
-        if self.skipping:
-            if tag == self.skipping[-1]:
-                self.skipping.pop()
-            return
-        if tag == "tr" and self.cells is not None:
-            row = [re.sub(r"\s+", " ", c).strip() for c in self.cells]
-            if any(row):
-                self.out.append("\n| " + " | ".join(row) + " |")
-            self.cells = None
-        elif self.cells is None and tag in ("h1", "h2", "h3", "h4", "p"):
-            self.out.append("\n")
-
-    def handle_data(self, data):
-        if self.skipping:
-            return
-        if self.cells:
-            self.cells[-1] += data
-        elif self.cells is None:
-            self.out.append(data)
-
-    def text(self) -> str:
-        t = "".join(self.out).replace("​", "").replace("﻿", "")
-        t = re.sub(r"[ \t\xa0]+", " ", t)
-        t = re.sub(r" *\n *", "\n", t)
-        t = re.sub(r"\n-+\n", "\n", t)                 # "-----" separators in FAQ
-        t = re.sub(r"\n- \n", "\n", t)
-        return re.sub(r"\n{3,}", "\n\n", t).strip()
-
-
-def html_to_text(fragment: str) -> str:
-    p = _Text()
-    p.feed(fragment or "")
-    return p.text()
-
 
 def element(page: str, cls: str, tag: str = "div") -> str:
     """Inner HTML of the first <tag class="cls"> (handles nesting of the same tag)."""
@@ -248,29 +184,6 @@ def product_slug(url: str) -> str:
     return urllib.parse.unquote(url.split("/product/", 1)[-1])
 
 
-def parse_blog(page: str, url: str) -> Optional[dict]:
-    art = element(page, "article")
-    h1 = re.search(r"<h1[^>]*>(.*?)</h1>", art, re.S)
-    if not h1:
-        return None
-    created = re.search(r'<span class="created">(.*?)</span>', art)
-    cat = re.search(r'href="/\w+/blog/cate/[^"]*"[^>]*><span[^>]*>(.*?)</span>', art)
-    body = html_to_text(element(art, "desc") + "\n" + element(art, "detail"))
-    return {"title": clean(h1.group(1)), "url": safe_url(url), "date": clean(created.group(1)) if created else "",
-            "category": clean(cat.group(1)) if cat else "", "body": body}
-
-
-def parse_contact(page: str) -> Dict[str, str]:
-    """Footer contact block on every page: Group / Email / WhatsApp / Tel / Line ID."""
-    text = clean(page[page.rfind("SHARE THIS"):] if "SHARE THIS" in page else page)
-    out = {}
-    for label in ("Group", "Email", "WhatsApp", "Tel", "Line ID"):
-        m = re.search(rf"{label}\s*:\s*(.+?)(?=\s(?:Group|Email|WhatsApp|Tel|Line ID|Related Products)\s*:?|$)", text)
-        if m:
-            out[label] = m.group(1).strip(" ,")
-    return out
-
-
 # ── writers ──────────────────────────────────────
 
 def slug(text: str) -> str:
@@ -296,14 +209,13 @@ def product_block(p: Product) -> str:
     return "\n".join(lines)
 
 
-def write_all(products: List[Product], fabric: List[dict], apps: List[dict], brands: List[dict],
-              blogs: List[dict], contact: Dict[str, str]) -> Dict[str, int]:
+def write_all(products: List[Product], fabric: List[dict], apps: List[dict], brands: List[dict]) -> Dict[str, int]:
     today = date.today().isoformat()
     src = f"ที่มา: {SITE}/{LANG} (ดึงข้อมูลเมื่อ {today})"
-    if OUT.exists():            # clear the previous crawl completely, then write fresh files
-        shutil.rmtree(OUT)
-    for sub in ("products", "categories", "articles", "company"):
-        (OUT / sub).mkdir(parents=True, exist_ok=True)
+    for sub in CRAWLED:          # clear the previous crawl, then write fresh files (company/ is kept)
+        if (OUT / sub).exists():
+            shutil.rmtree(OUT / sub)
+        (OUT / sub).mkdir(parents=True)
 
     # products: one Markdown file per fabric type (for Dify) + CSV/JSON (for scripts and Excel)
     groups: Dict[str, List[Product]] = {}
@@ -335,25 +247,16 @@ def write_all(products: List[Product], fabric: List[dict], apps: List[dict], bra
     cat_file("applications.md", "การใช้งาน (ผ้าสำหรับทำอะไร)", apps)
     cat_file("brands.md", "กลุ่มแบรนด์ในเครือ", brands)
 
-    for b in blogs:
-        (OUT / "articles" / f"{slug(b['url'].rsplit('/', 1)[-1])}.md").write_text(
-            f"# {b['title']}\n\nหมวด: {b['category']}  วันที่: {b['date']}\nลิงก์: {b['url']}\n\n{b['body']}\n",
-            encoding="utf-8")
-
-    contact_lines = "\n".join(f"- {k}: {v}" for k, v in contact.items())
-    (OUT / "company" / "contact.md").write_text(
-        "# ติดต่อและสั่งซื้อ บริษัท จงสถิตย์ จำกัด\n\n"
-        f"{src}\n\n## ช่องทางติดต่อ\n{contact_lines}\n- เว็บไซต์: {SITE}/{LANG}\n\n"
-        "## ขอตัวอย่าง / สอบถามราคา\n"
-        "ทุกหน้าสินค้ามีปุ่ม \"ขอตัวอย่าง / สอบถามราคา\" บนเว็บไซต์ ราคาไม่ได้แสดงบนเว็บไซต์ "
-        "ให้ลูกค้าสอบถามราคาผ่านช่องทางติดต่อด้านบน\n", encoding="utf-8")
+    company = sorted(COMPANY.glob("*.md")) if COMPANY.exists() else []
+    company_files = "\n".join(f"  - `{d.name}`" for d in company)
     product_files = "\n".join(f"  - `{slug(k)}.md` {v[0].fabric_types[0] if v[0].fabric_types else 'อื่น ๆ'} "
                               f"({len(v)} รายการ)" for k, v in sorted(groups.items()))
     (OUT / "README.md").write_text(f"""# ข้อมูลสินค้าและความรู้ จงสถิตย์ (master file)
 
 {src}
-สร้างอัตโนมัติด้วย `python scripts/crawl_jongstit.py` ห้ามแก้ไฟล์ในโฟลเดอร์นี้ด้วยมือ
-เพราะทุกครั้งที่รันสคริปต์ จะลบโฟลเดอร์นี้ทิ้งแล้วสร้างใหม่ทั้งหมด
+`products/` `categories/` และไฟล์นี้ สร้างอัตโนมัติด้วย `python scripts/crawl_jongstit.py`
+ทุกครั้งที่รัน จะลบของเดิมทิ้งแล้วสร้างใหม่ ห้ามแก้ด้วยมือ
+`company/` เป็นเอกสารของบริษัทที่คนเขียน แก้ได้ที่นี่โดยตรง สคริปต์ไม่ลบไม่แก้
 
 ## โครงสร้าง (แยกตามชนิดข้อมูล)
 
@@ -365,18 +268,19 @@ def write_all(products: List[Product], fabric: List[dict], apps: List[dict], bra
   - `fabric-types.md` ชนิดผ้า ({len(fabric)} หมวด)
   - `applications.md` การใช้งาน ผ้าสำหรับทำอะไร ({len(apps)} หมวด)
   - `brands.md` กลุ่มแบรนด์ในเครือ ({len(brands)} แบรนด์)
-- `articles/` บทความความรู้เรื่องผ้า รวม FAQ ({len(blogs)} บทความ)
-- `company/contact.md` ช่องทางติดต่อ ขอตัวอย่าง สอบถามราคา
+- `company/` เอกสารของจงสถิตย์ ข้อมูลบริษัท คำถามที่พบบ่อย นโยบาย สมัครงาน (แก้ด้วยมือได้)
+{company_files}
 
 ## ใช้กับ Dify
 
 อัปโหลดไฟล์ `.md` ทั้งหมดเข้า Knowledge (ไม่ต้องอัปโหลด CSV/JSON)
 ข้อมูลสินค้าแต่ละรายการมี รหัสสินค้า ชื่อ หมวดสินค้า (ชื่อหมวดบนเว็บที่สินค้านั้นอยู่ ช่วยให้ค้นเจอเมื่อลูกค้าพิมพ์ชื่อหมวด) การใช้งาน สเปก น้ำหนักผ้า (GSM) ลิงก์สินค้า และรูปสินค้า (.jpg)
 ซึ่ง LLM ใช้สร้างบล็อก cards ให้ปลั๊กอินแสดงเป็นการ์ดสินค้าใน LINE
-เว็บไซต์ไม่แสดงราคา บอทจึงไม่ตอบราคา ให้ลูกค้าติดต่อตามช่องทางใน `company/contact.md`
+เว็บไซต์ไม่แสดงราคา บอทจึงไม่ตอบราคา ให้ลูกค้าติดต่อฝ่ายขายตามช่องทางในข้อมูลบริษัท
+ข้อมูลติดต่อให้ยึดตามเอกสารใน `company/` เป็นหลัก
 """, encoding="utf-8")
     return {"products": len(products), "product_files": len(groups), "fabric_types": len(fabric),
-            "applications": len(apps), "brands": len(brands), "articles": len(blogs)}
+            "applications": len(apps), "brands": len(brands), "company_docs": len(company)}
 
 
 # ── main ─────────────────────────────────────────
@@ -412,12 +316,11 @@ def crawl(limit: Optional[int], delay: float, offline: bool) -> Dict[str, int]:
             if page:
                 yield page, u
 
-    products, contact = [], {}
+    products = []
     for page, u in pages("products"):
         p = parse_product(page, u)
         if p and p.code:
             products.append(p)
-            contact = contact or parse_contact(page)
     cats = [c for page, u in pages("category") if (c := parse_category(page, u))]
     enduse = [c for page, u in pages("enduse") if (c := parse_category(page, u))]
     for c in cats + enduse:            # long categories show 40 products per page: read every page
@@ -433,10 +336,9 @@ def crawl(limit: Optional[int], delay: float, offline: bool) -> Dict[str, int]:
     apps = [c for c in cats if "/fabric/app/" in c["url"]] + enduse
     tag_products(products, fabric, apps)
     brands = [c for page, u in pages("shops") if (c := parse_category(page, u))]
-    blogs = [b for page, u in pages("blogs") if (b := parse_blog(page, u)) and b["body"]]
     if not products:   # site down or layout changed: keep the old files instead of an empty set
         raise RuntimeError("no products found; the old files were not touched")
-    return write_all(products, fabric, apps, brands, blogs, contact)
+    return write_all(products, fabric, apps, brands)
 
 
 def main(argv=None) -> int:

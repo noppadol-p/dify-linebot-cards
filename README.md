@@ -151,7 +151,7 @@ Follow these steps to install and configure the Line Bot plugin:
    <img src="./_assets/440135990-6a4e05b3-9679-445e-bbc6-9acfd413a026.png" width="600" />
 ## Development notes
 - Run unit tests with `python -m pytest tests`.
-- **Rule: the setup prompt always resets.** Each run of the master prompt (`docs/prompts/setup.md`) deletes what an earlier run created (`docs/knowledge/jongstit/`, the Dify Knowledge base, Chatflow app, plugin, endpoint) and builds it again. It keeps the existing system only when the user says so explicitly ("ทำต่อจากระบบเดิม"). Chrome logins and the user's own API keys are kept.
+- **Rule: the setup prompt always resets.** Each run of the master prompt (`docs/prompts/setup.md`) deletes what an earlier run created (the crawled `docs/knowledge/jongstit/products/` and `categories/`, the Dify Knowledge base, Chatflow app, plugin, endpoint) and builds it again. It keeps the existing system only when the user says so explicitly ("ทำต่อจากระบบเดิม"). Chrome logins, the user's own API keys and the hand-written `docs/knowledge/jongstit/company/` documents are kept.
 - Browser automation uses Google Chrome with its own profile (`%LOCALAPPDATA%\dify-linebot-cards-chrome`); cookies are saved and restored, so closing the browser does not log the user out.
-- Product knowledge for the course: `python scripts/crawl_jongstit.py` writes https://dev.jongstit.com data to `docs/knowledge/jongstit/` (deletes the old folder first).
+- Product knowledge for the course: `python scripts/crawl_jongstit.py` writes https://dev.jongstit.com data to `docs/knowledge/jongstit/products|categories` (rebuilt each run); `company/` holds hand-written company documents.
 - Remote debugging on Windows: start with `GEVENT_RESOLVER=block python -m main` (or set the variable in .env); without it gevent's thread-pool resolver can crash the process with an access violation after several HTTPS requests. Linux runtimes are unaffected.

@@ -1,6 +1,6 @@
 """
 scripts/crawl_jongstit.py 的測試（不連網）：商品頁解析、重量單位修正、圖片網址編碼、
-文章 HTML 轉文字（表格一列一行、略過目錄）、每次執行先清掉舊資料。
+每次執行先清掉舊資料。
 """
 from scripts import crawl_jongstit as cj
 
@@ -38,34 +38,23 @@ def test_to_lang_and_slug():
     assert cj.slug("ผ้า") == "other"
 
 
-def test_html_to_text_tables_lists_and_toc():
-    frag = ('<div class="toc_container"><ul><li>สารบัญ</li></ul></div><h2>หัวข้อ</h2><ul><li>ข้อหนึ่ง</li></ul>'
-            '<table><tr><td><p>ประเภท</p></td><td><p>จุดเด่น</p></td></tr>'
-            '<tr><td><p>เสื้อ</p></td><td><p>ใส่สบาย</p></td></tr></table><p>-----</p><p>Q: ซักได้ไหม?</p>')
-    t = cj.html_to_text(frag)
-    assert "สารบัญ" not in t
-    assert "## หัวข้อ" in t and "- ข้อหนึ่ง" in t
-    assert "| ประเภท | จุดเด่น |\n| เสื้อ | ใส่สบาย |" in t
-    assert "-----" not in t and "Q: ซักได้ไหม?" in t
-
-
-def test_contact_from_footer():
-    page = "SHARE THIS <b>Group</b> : BG90 Email : support@x.com Tel : 087-386-8888 , 062-718-2228 Line ID : abc Related Products"
-    c = cj.parse_contact(page)
-    assert c == {"Group": "BG90", "Email": "support@x.com", "Tel": "087-386-8888 , 062-718-2228", "Line ID": "abc"}
-
-
-def test_write_all_clears_old_data(tmp_path, monkeypatch):
-    monkeypatch.setattr(cj, "OUT", tmp_path / "jongstit")
-    stale = tmp_path / "jongstit" / "products" / "old-file.md"
+def test_write_all_clears_crawled_data_and_keeps_company_docs(tmp_path, monkeypatch):
+    out = tmp_path / "jongstit"
+    monkeypatch.setattr(cj, "OUT", out)
+    monkeypatch.setattr(cj, "COMPANY", out / "company")
+    stale = out / "products" / "old-file.md"
     stale.parent.mkdir(parents=True)
     stale.write_text("old", encoding="utf-8")
+    (out / "company").mkdir()
+    (out / "company" / "ข้อมูลบริษัท.md").write_text("# ข้อมูลบริษัท", encoding="utf-8")
     p = cj.parse_product(PRODUCT, "https://www.jongstit.com/th/product/rib-fabric-r106-bb4227")
-    counts = cj.write_all([p], [], [], [], [], {"Email": "a@b.c"})
-    assert not stale.exists()
-    md = (tmp_path / "jongstit" / "products" / "circular-knit-fabric.md").read_text(encoding="utf-8")
+    counts = cj.write_all([p], [], [], [])
+    assert not stale.exists()                                  # 爬蟲資料每次重建
+    md = (out / "products" / "circular-knit-fabric.md").read_text(encoding="utf-8")
     assert "## ผ้าริบ | R106-BB4227" in md and "ลิงก์สินค้า: https://" in md
-    assert counts["products"] == 1
+    # 公司文件是人工撰寫的，保留不動
+    assert (out / "company" / "ข้อมูลบริษัท.md").read_text(encoding="utf-8") == "# ข้อมูลบริษัท"
+    assert counts["products"] == 1 and counts["company_docs"] == 1
 
 
 def test_parse_product_code_at_end_of_title():
@@ -91,3 +80,12 @@ def test_tag_products_adds_category_names():
 def test_product_slugs_from_category_page():
     page = '<a href="/th/product/a-1">x</a><a href="/th/product/b-2?x=1">y</a><a href="/th/product/a-1">x</a>'
     assert cj.product_slugs(page) == ["a-1", "b-2"]
+
+
+def test_articles_are_not_collected():
+    assert "blogs" not in cj.SITEMAPS and not hasattr(cj, "parse_blog")
+
+
+def test_company_master_docs_exist_in_repo():
+    names = {p.name for p in cj.COMPANY.glob("*.md")}
+    assert {"ข้อมูลบริษัท.md", "คำถามที่พบบ่อย.md"} <= names
