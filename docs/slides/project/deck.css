@@ -132,12 +132,17 @@ p { margin: 0; font-size: 30px; line-height: 1.55; color: var(--soft); }
 .list li { margin-bottom: 16px; }
 .caption { font-size: 24px; color: var(--soft); }
 
+.show { align-items: center; }
+.shot { width: 348px; height: 590px; flex: none; object-fit: contain; border-radius: 24px; border: 2px solid var(--rule); box-shadow: 0px 10px 28px rgba(20, 33, 61, 0.14); }
+.list li b { color: var(--ink); }
+
 /* value */
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
 .col { background: var(--card); border: 2px solid var(--rule); border-radius: 24px; padding: 48px; display: flex; flex-direction: column; gap: 28px; }
 .col-head { display: flex; align-items: center; gap: 16px; }
 .col-pro .ic { color: var(--line-ink); }
 .col-con .ic { color: var(--warn); }
+.col-con .con-sub { font-size: 24px; font-weight: 600; color: var(--warn); }
 
 /* connect + knowledge */
 .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
