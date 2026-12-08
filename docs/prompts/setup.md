@@ -63,7 +63,7 @@
 | 3 | `knowledge-check` | `knowledge_check.py` | สร้างไฟล์ format สำเร็จสำหรับ Dify ใน `docs/knowledge/dify/` (1 ช่วงระหว่างบรรทัดว่าง = 1 chunk: สินค้า 1 ตัว / คำถาม-คำตอบ 1 ข้อ, มี `recommended.md`) แล้วตรวจในเครื่อง: โครงสร้าง, ขนาด chunk, พื้นที่ vector (< 25 MB) และลองค้นด้วยคำถามทดสอบด้วยโมเดล embedding ตัวเดียวกับ Dify ผ่านแล้วจึงเขียน `.checked` | ไม่ต้อง |
 | 4 | `line` | `line_setup.py` | หา LINE OA ชื่อ `LINE_CHANNEL_NAME`/`LINE_DISPLAY_NAME` ถ้าไม่มีสร้างใหม่ครั้งเดียว (อีเมล `LINE_OA_EMAIL` ว่าง = Gmail บัญชีแรกที่ login ใน Chrome) เปิด Messaging API ใต้ provider `LINE_OA_COMPANY` อ่าน Channel ID / secret ออก access token เขียนลง `.setup.env` | ทำ reCAPTCHA ถ้า LINE ขอ |
 | 5 | `dify-reset` | `dify_setup.py --only reset` | ตรวจว่า Dify login อยู่ (ไม่ login ให้เอง ถ้าหลุดจะรอผู้ใช้ login) แล้วลบแอป Knowledge plugin endpoint และ credential เดิม | ไม่ต้อง |
-| 6 | `dify-models` | `dify_setup.py --only models` | ติดตั้ง plugin OpenRouter ใส่ key ให้โมเดลที่กำหนดใน `.env` | ไม่ต้อง |
+| 6 | `dify-models` | `dify_setup.py --only models` | ติดตั้ง plugin OpenRouter ลบค่าเก่าที่ค้าง ใส่ key ให้โมเดลที่กำหนดใน `.env` และใส่ key ระดับผู้ให้บริการชื่อ `linebot-cards` (ไม่มี = bot ตอบ "Sorry, something went wrong") | ไม่ต้อง |
 | 7 | `dify-knowledge` | `dify_setup.py --only knowledge` | อัปโหลดเฉพาะไฟล์ใน `docs/knowledge/dify/` ที่ผ่าน `knowledge-check` แล้ว (ไม่ผ่านหรือแก้หลังตรวจ = ไม่อัปโหลด) สร้าง Knowledge จากไฟล์แรก แล้วเพิ่มทีละไฟล์ (Dify ฟรีไม่ให้อัปโหลดหลายไฟล์พร้อมกัน และจำกัดจำนวนครั้งต่อนาที ระบบเว้นระยะและรอเอง) รอ index จนครบ | ไม่ต้อง (ใช้เวลาหลายนาที) |
 | 8 | `dify-app` | `dify_setup.py --only app` | import Chatflow (Start มี `displayName` และ `img`, Knowledge Retrieval → LLM → Answer) แล้ว Publish | ไม่ต้อง |
 | 9 | `dify-plugin` | `dify_setup.py --only plugin` | สร้างไฟล์ `.difypkg` แล้วติดตั้ง plugin LINE Bot แบบถาวร | ไม่ต้อง |
@@ -73,9 +73,26 @@
 - สั่งทั้งหมดด้วย `auto_setup.py` คำเดียว ไม่ต้องรันทีละ script เอง (ยกเว้นทำ task เดียวซ้ำด้วย `auto_setup.py --only <task>`)
 - ถ้าหยุดกลางทาง สคริปต์บอกคำสั่งทำต่อ เช่น `auto_setup.py --from dify-knowledge` ให้แก้แล้วทำต่อ ไม่ต้องเริ่มใหม่
 
+### 4.1 แก้ปัญหาด้วยตนเอง (ทำเองก่อน ไม่โยนให้ผู้ใช้)
+เมื่อ task ล้ม ค้าง หรือผลไม่ถูก ให้ AI แก้เองตามลำดับนี้ แล้วรายงานผู้ใช้สั้นๆ ว่าเจออะไรและแก้อย่างไร
+1. ดูสาเหตุ: `<venv python> scripts/setup_status.py` (บอกสถานะ สาเหตุที่รู้จัก และคำสั่งทำต่อ) แล้วอ่านท้าย `screenshot/setup/<รอบ>/log.txt` และภาพล่าสุดของ task นั้น
+2. เทียบกับตาราง "ปัญหาที่เคยเจอและระบบจัดการเองแล้ว" ด้านล่าง ถ้าตรง ทำตามคอลัมน์ "ระบบทำอะไร" แล้วรัน `auto_setup.py --from <task>` (หรือ `--only <task>` ถ้าแก้ task เดียว) ทุก task ลบของค้างของตัวเองก่อน จึงรันซ้ำได้
+3. ถ้าไม่ตรงกับตาราง: ตรวจหน้าจอ Chrome ของโปรเจค (แท็บของ task นั้น) หาสาเหตุ แก้ที่ script ใน `scripts/` เพิ่ม unit test รัน `<venv python> -m pytest tests -q` ให้ผ่าน แล้วทำต่อด้วย `--from <task>`
+4. ปัญหาใหม่ทุกเรื่องที่แก้ได้ ให้เพิ่มแถวในตารางด้านล่าง (อาการ / สาเหตุ / ระบบทำอะไร พร้อมวันที่) และอัปเดต `docs/manual/README.md` หัวข้อ 9 ถ้าผู้ใช้อาจเจอ เพื่อให้รอบถัดไปไม่เจออีก
+5. หยุดถามผู้ใช้เฉพาะเรื่องที่ AI ทำแทนไม่ได้หรือไม่ควรทำ:
+   - login (Dify, LINE, รหัส Google) หรือใส่ key ใน `.env`
+   - การตัดสินใจ: ลบของที่ไม่ใช่ของโปรเจค, เปลี่ยนโมเดลนอกรายการใน `.env`, จ่ายเงิน/เติมเครดิต
+   - error `Vector storage is estimated ...` ห้ามลองซ้ำทันที (ระบบรอ 31 นาทีเอง)
+6. ห้ามวนกด login ซ้ำ (HTTP 429) ห้ามอัปโหลด Knowledge เพื่อทดลอง ห้ามแสดงค่าลับระหว่างแก้
+
 ### 5. ทดสอบจริง
 ให้ผู้ใช้แอดเพื่อน LINE OA แล้วพิมพ์ `มีสินค้าแนะนำไหม`
-ผลที่ถูกต้อง: ได้ข้อความแนะนำ ตามด้วยการ์ดสินค้าที่มีรูป
+ผลที่ถูกต้อง: ได้ข้อความแนะนำ ตามด้วยการ์ดสินค้าที่มีรูป และการ์ดใบสุดท้าย **More** แตะแล้ว bot ตอบสินค้าชุดถัดไป (LINE ส่ง `More: <หัวข้อ>` ให้เอง)
+
+ถ้าผลไม่ถูก AI ตรวจและแก้เอง:
+- bot ตอบ "Sorry, something went wrong": เปิด Dify > แอป > บันทึก (Logs) ดู error ล่าสุด ถ้าเป็น `Model is not configured` รัน `--only dify-models` แล้วให้ผู้ใช้ทักใหม่ error อื่นเทียบกับตารางด้านล่าง
+- bot ไม่ตอบเลย: รัน `--only line-webhook` (ตั้ง webhook และ verify ใหม่) ตรวจว่า endpoint ใน Dify เปิดอยู่ และ Greeting / Auto-reply ใน OA Manager ปิดอยู่
+- ตอบแต่ไม่มีการ์ด: ตรวจว่า LLM prompt ในแอปตรงกับ `docs/prompts/dify-llm-prompt.md` และ Knowledge มีสินค้า (`--only knowledge-check` ดูผล preview)
 
 ## ปัญหาที่เคยเจอและระบบจัดการเองแล้ว
 
@@ -93,14 +110,15 @@
 | task `line` ขึ้น `STALLED: no output for 180s` ระหว่างเปิด Messaging API แต่จริงๆ ยังทำงานอยู่ | ขั้นเปิด Messaging API มีหลาย dialog ใช้เวลาราว 3 นาทีโดยไม่มีข้อความออกมา auto_setup เลยเข้าใจว่าค้าง | `enable_messaging_api` พิมพ์ความคืบหน้าทุก dialog (`LINE: Messaging API dialog N: confirmed`) จึงไม่ขึ้น STALLED ผิดอีก ถ้ายังขึ้นจริง ให้ดูหน้าต่าง Chrome แถบ LINE |
 | `dify-reset` ไม่บอกว่าลบอะไรไปบ้าง | เดิมพิมพ์เฉพาะตอนเจอของเก่า | reset พิมพ์สรุปทุกครั้ง `reset: deleted apps=N, knowledge=N, plugin=N, endpoints=N, credentials=N` (ถ้าไม่มีของเก่าจะต่อท้าย `nothing old was found`) |
 | ภาพ `dify-*-done` สำหรับคู่มือมีแต่กล่องเทา / ไอคอนโหลด หรือถ่ายผิดหน้า (เช่น endpoint ได้หน้าผู้ให้บริการโมเดล) | ถ่ายหลังเปิดหน้า 3 วินาทีแบบตายตัว และ Dify ย้ายเมนูไปที่ `/integrations/...` | `show_result` เปิดหน้าของแต่ละ task (`RESULT_PAGES`) แล้ว `browser_util.wait_ready` รอ network ว่าง กล่องเทาหาย และสิ่งที่ต้องเห็น (node ของ workflow, แถวเอกสาร) ก่อนถ่าย ภาพ endpoint เปิดแผงรายละเอียดปลั๊กอินที่ `/integrations/extension` |
+| ไฟล์ใน `docs/knowledge/jongstit/products/` และ `categories/` เปลี่ยนใน git ทุกครั้งหลังติดตั้ง | ทุกรอบ crawl เว็บใหม่ (reset) ข้อมูลสินค้าเปลี่ยนตามเว็บ | ปกติ ไม่ใช่ error commit เมื่ออยากเก็บข้อมูลสินค้าชุดล่าสุดไว้ใน git เท่านั้น |
 | bot ใน LINE ตอบ "Sorry, something went wrong" และ log ของแอปใน Dify ขึ้น `Model is not configured` (เจอ 2026-12-08) | ปลั๊กอิน OpenRouter 0.4.0 มี `z-ai/glm-5.3-flash` เป็นโมเดลสำเร็จรูปของตัวเอง Dify ใช้ตัวนั้นตอนรันแอป ซึ่งต้องมี key ระดับผู้ให้บริการ (ตัวที่ setup เพิ่มเองมี key แต่ไม่ถูกเลือก) | `dify-models` ใส่ OpenRouter key ระดับผู้ให้บริการด้วย (ชื่อ `linebot-cards`) แก้ระบบที่ติดตั้งไปแล้วด้วย `--only dify-models` |
-| ค่าโมเดลของรอบก่อน (เช่น deepseek, nemotron) ยังค้างใน Dify ทั้งที่ reset แล้ว | ตอน reset ปลั๊กอิน OpenRouter ถูกลบไปแล้ว จึงมองไม่เห็นค่าเหล่านั้น พอติดตั้งปลั๊กอินใหม่ค่าเก่าก็กลับมา | `dify-models` ลบค่าที่ชื่อ `linebot-cards` ทันทีหลังติดตั้งปลั๊กอิน ก่อนเพิ่มของใหม่ |
+| ค่าโมเดลของรอบก่อน (เช่น deepseek, nemotron) ยังค้างใน Dify ทั้งที่ reset แล้ว | ตอน reset ปลั๊กอิน OpenRouter ถูกลบไปแล้ว จึงมองไม่เห็นค่าเหล่านั้น พอติดตั้งปลั๊กอินใหม่ค่าเก่าก็กลับมา | `dify-models` ลบค่าที่ชื่อ `linebot-cards` ทันทีหลังติดตั้งปลั๊กอิน ก่อนเพิ่มของใหม่ ชื่อโมเดลเก่าที่ไม่มี key แล้ว (เช่น deepseek, nemotron) อาจยังขึ้นในรายการโมเดลของ Dify ได้ ไม่กระทบการทำงาน เพราะแอปใช้เฉพาะโมเดลใน `.env` (ยังเปิดอยู่ ตรวจต่อภายหลัง 2026-12-08) |
 | ข้อความ "ทำต่อด้วย" บอกให้รัน `python scripts/auto_setup.py ...` แล้ว error ไม่มีแพ็กเกจ | `python` ของเครื่องไม่ใช่ python ใน `.venv` ของโปรเจค | auto_setup และ setup_status แสดงคำสั่งด้วย python ของ `.venv` (เช่น `.venv\Scripts\python scripts/auto_setup.py --from <task>`) |
 | หน้าต่าง Chrome ของโปรเจคหายไปหลังคำสั่งจบ ผู้ใช้ไม่มีที่ให้ login | Claude Desktop / Claude Code ปิดทุกโปรเซสของคำสั่งเมื่อคำสั่งจบ (Windows job) Chrome ที่ script เปิดจึงถูกปิดไปด้วย | `_start_chrome` เปิด Chrome แบบแยกออกจาก job (CREATE_BREAKAWAY_FROM_JOB) หน้าต่างจึงเปิดค้างไว้ให้ login ได้ |
 | `dify-knowledge` ล้มด้วย `HTTP 401: Invalid Authorization token` หรือ `Target page, context or browser has been closed` | ผู้ใช้ logout Dify หรือปิด Chrome ระหว่างที่ระบบกำลังอัปโหลด | ห้ามสั่ง `--from dify-knowledge` ซ้ำทันที เพราะแต่ละรอบอัปโหลดและจองพื้นที่ vector ไว้ 30 นาที ให้ผู้ใช้ login Dify ให้ครบ (ตรวจด้วย START.MD) แล้วรอ 30 นาทีหลังการอัปโหลดครั้งล่าสุดก่อน จึงทำต่อ `--from dify-knowledge` ครั้งเดียว ระบบไม่ login Dify ให้อัตโนมัติ |
 | ภาพขั้นเปิด Messaging API เห็นความลับแชนแนล (Channel secret) | ภาพขั้นสุดท้ายของการเปิด Messaging API ถ่ายตอนหน้าเว็บแสดง secret ไม่ได้ปิดค่าลับ (ปิดไม่ได้ เพราะ script ต้องอ่าน secret จากหน้าเดียวกันต่อ) | `snap` ไม่ถ่ายภาพเมื่อเห็น secret 32 หลักหรือ token ยาวบนหน้าจอ ภาพที่เห็น secret ให้ลบทิ้ง แล้วออก Channel secret ใหม่ |
 | ลบ LINE OA แล้ว แต่ชื่อยังอยู่ในรายชื่อบัญชีของ OA Manager | LINE ลบข้อมูลจริงหลังผ่านไประยะหนึ่ง ระหว่างนั้นบัญชีที่ลบแล้วยังอยู่ในรายการโดยไม่มีเครื่องหมาย ต้องเข้าไปในหน้าบัญชีถึงจะเห็นข้อความ "บัญชีนี้ถูกลบแล้ว" | `find_oa` เปิดหน้าบัญชีทุกตัวที่ชื่อตรงกัน แล้วข้ามบัญชีที่ถูกลบ ถ้าไม่มีบัญชีที่ยังใช้งานได้ ระบบจะสร้าง OA ชื่อเดิมใหม่ |
-| สถิติ OpenRouter มีโมเดลที่ไม่ได้ใช้ (เช่น GPT-6 Luna $0.00) | Dify ทดสอบ key ระดับ provider ด้วยโมเดลตั้งต้น | ไม่เพิ่ม key ระดับ provider แล้ว ใส่ key เฉพาะโมเดลที่กำหนด |
+| สถิติ OpenRouter มีโมเดลที่ไม่ได้ใช้ (เช่น GPT-6 Luna $0.00) | Dify ทดสอบ key ระดับ provider ด้วยโมเดลตั้งต้น | เดิมไม่ใส่ key ระดับ provider แต่ตั้งแต่ 2026-12-08 ต้องใส่ (ดูแถว `Model is not configured`) ผู้ใช้ตัดสินใจแล้ว ค่าทดสอบ key เล็กน้อย ($0.00) ยอมรับได้ |
 | `Your current plan does not support batch upload` | Dify Cloud แพ็กเกจฟรี (Sandbox) | สร้าง Knowledge จากไฟล์แรก แล้วเพิ่มทีละไฟล์ |
 | `knowledge base request rate limit of your subscription` | Dify ฟรีจำกัดจำนวนครั้งต่อนาที | เว้นระยะ 7 วินาที และรอ 60 วินาทีแล้วลองใหม่ (ทุกคำสั่งที่ส่งไป Dify) |
 | `indexing failed ... 429 ... openrouter.ai/api/v1/embeddings` | key ฟรีใช้ได้ประมาณ 50 ครั้งต่อวัน | ต้องให้ผู้ใช้เติมเครดิตแล้วใส่ key ใน `.env` (ข้อ 3) แล้วทำต่อ `--from openrouter` |
