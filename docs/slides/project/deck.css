@@ -196,10 +196,18 @@ p { margin: 0; font-size: 30px; line-height: 1.55; color: var(--soft); }
 .how-num { font-family: 'Prompt', Tahoma, sans-serif; font-size: 44px; font-weight: 600; line-height: 1.1; color: var(--line-ink); min-width: 32px; }
 .code-card { background: var(--ink); border-radius: 24px; padding: 28px 32px; display: flex; flex-direction: column; gap: 16px; }
 .code-title { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 22px; font-weight: 600; color: var(--mist); }
-.code { margin: 0; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 22px; line-height: 1.7; color: #F6F7F3; white-space: pre-wrap; }
+.code { margin: 0; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 22px; line-height: 1.7; color: #F6F7F3; }
 .code em { font-style: normal; color: #C4B5FD; font-weight: 600; }
 .code-note { font-size: 20px; line-height: 1.45; color: var(--mist); }
 .how-side { display: flex; flex-direction: column; gap: 24px; }
 .how-step .how-num { font-size: 44px; line-height: 1.1; color: var(--line-ink); }
 .how-next { padding: 22px 28px; gap: 18px; }
 .how-next .return-text { font-size: 24px; line-height: 1.45; }
+.how-step .repo-link { font-size: 26px; font-weight: 600; color: var(--dify); text-decoration: underline; text-underline-offset: 4px; }
+.auto-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.auto-list li { font-size: 26px; line-height: 1.4; color: #F6F7F3; padding-left: 40px; position: relative; }
+.auto-list li::before { content: "✓"; position: absolute; left: 0; color: var(--line); font-weight: 600; }
+.prompt-card { margin-top: 0; gap: 10px; }
+.prompt-line { font-size: 26px; line-height: 1.45; color: #F6F7F3; }
+.prompt-card .code-title { font-family: 'Noto Sans Thai', Tahoma, sans-serif; font-size: 24px; }
+.prompt-hint { font-size: 26px; color: var(--soft); }
