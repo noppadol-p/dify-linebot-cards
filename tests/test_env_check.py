@@ -1,5 +1,5 @@
 """
-scripts/env_check.py 的測試：沒有 .env 時由 .env.example 複製；OPENROUTER_API_KEY 空白時印出 MISSING（不印金鑰）。
+Tests for scripts/env_check.py: copies .env.example when .env is missing; prints MISSING when OPENROUTER_API_KEY is empty (never prints the key).
 """
 from scripts import env_check as ec
 
@@ -46,7 +46,7 @@ def test_key_format_is_checked_before_asking_openrouter():
 
 
 def test_no_key_means_red_warning_and_wait_for_the_word_continue():
-    # 沒有金鑰：紅字提醒、停下等待、提示使用者填好後輸入「ทำต่อ」；金鑰不經過聊天
+    # No key: red warning, stop and wait, tell the user to type "ทำต่อ" once it is filled in; the key never goes through the chat
     text = (ec.ROOT / "START.MD").read_text(encoding="utf-8")
     assert 'ให้พิมพ์คำว่า "ทำต่อ"' in text and "หยุดรอ" in text and "--stdin" not in text
     assert not hasattr(ec, "save_from_stdin")

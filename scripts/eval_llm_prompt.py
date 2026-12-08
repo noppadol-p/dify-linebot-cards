@@ -56,7 +56,7 @@ def system_prompt() -> str:
 def ask_openrouter(system: str, question: str, model: str) -> str:
     import requests
     key = os.environ.get("OPENROUTER_API_KEY")
-    if not key:     # 與 setup 相同：讀 .env / .setup.env 裡的金鑰（不印出）
+    if not key:     # same as setup: read the key from .env / .setup.env (never printed)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from dify_setup import load_secrets
         key = load_secrets().get("OPENROUTER_API_KEY")

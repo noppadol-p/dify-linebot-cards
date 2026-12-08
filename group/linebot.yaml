@@ -4,14 +4,10 @@ settings:
     required: true
     label:
       en_US: Channel Secret
-      zh_Hans: 频道密钥
-      zh_Hant: Channel Secret
       pt_BR: Segredo do Canal
       ja_JP: チャンネルシークレット
     placeholder:
       en_US: Please input your Channel Secret
-      zh_Hans: 请输入你的频道密钥
-      zh_Hant: 請輸入你的Channel Secret
       pt_BR: Por favor, insira seu Segredo do Canal
       ja_JP: チャネルシークレットを入力してください
   - name: channel_access_token
@@ -19,14 +15,10 @@ settings:
     required: true
     label:
       en_US: Channel Access Token
-      zh_Hans: 频道访问令牌
-      zh_Hant: Channel Access Token
       pt_BR: Token de Acesso do Canal
       ja_JP: チャネルアクセストークン
     placeholder:
       en_US: Please input your Channel Access Token
-      zh_Hans: 请输入你的频道访问令牌
-      zh_Hant: 請輸入Channel Access Token
       pt_BR: Por favor, insira seu Token de Acesso do Canal
       ja_JP: チャネルアクセストークンを入力してください
   - name: dify_api_key
@@ -34,14 +26,10 @@ settings:
     required: false
     label:
       en_US: Dify API Key (optional, store images inside Dify)
-      zh_Hans: Dify API 密钥（可选，将图片存入 Dify）
-      zh_Hant: Dify API 金鑰（選填，將圖片存入 Dify）
       pt_BR: Chave de API Dify (opcional, guarda imagens no Dify)
       ja_JP: Dify APIキー（任意、画像を Dify に保存）
     placeholder:
       en_US: Leave empty unless you need images uploaded into Dify; must be the selected App's key
-      zh_Hans: 请输入你的Dify API密钥
-      zh_Hant: 請輸入您的Dify API金鑰
       pt_BR: Por favor, insira sua Chave de API Dify
       ja_JP: Dify APIキーを入力してください
   - name: dify_api_url
@@ -50,14 +38,10 @@ settings:
     default: "https://api.dify.ai/v1"
     label:
       en_US: Dify API URL
-      zh_Hans: Dify API 地址
-      zh_Hant: Dify API 網址
       pt_BR: URL da API Dify
       ja_JP: Dify API URL
     placeholder:
       en_US: Please input your Dify API URL
-      zh_Hans: 请输入你的Dify API地址
-      zh_Hant: 請輸入您的Dify API網址
       pt_BR: Por favor, insira sua URL da API Dify
       ja_JP: Dify API URLを入力してください
   - name: img_variable_name
@@ -66,14 +50,10 @@ settings:
     default: img
     label:
       en_US: Image Variable Name
-      zh_Hans: 图片变量名
-      zh_Hant: 圖片變量名
       pt_BR: Nome da Variável de Imagem
       ja_JP: イメージ変数名
     placeholder:
       en_US: Please input your Image Variable Name
-      zh_Hans: 请输入你的图片变量名
-      zh_Hant: 請輸入您的圖片變量名
       pt_BR: Por favor, insira seu Nome da Variável de Imagem
       ja_JP: イメージ変数名を入力してください
   - name: img_prompt
@@ -82,14 +62,10 @@ settings:
     default: Describe the image uploaded in files
     label:
       en_US: Image Prompt
-      zh_Hans: 图片提示词
-      zh_Hant: 圖片提示詞
       pt_BR: Prompt de Imagem
       ja_JP: イメージプロンプト
     placeholder:
       en_US: Please input your Image Prompt
-      zh_Hans: 请输入你的图片提示词
-      zh_Hant: 請輸入您的圖片提示詞
       pt_BR: Por favor, insira seu Prompt de Imagem
       ja_JP: イメージプロンプトを入力してください
   - name: mdtoflex
@@ -98,14 +74,10 @@ settings:
     default: false
     label:
       en_US: Markdown to FlexMessage
-      zh_Hans: Markdown转FlexMessage
-      zh_Hant: Markdown轉FlexMessage
       pt_BR: Markdown para FlexMessage
       ja_JP: マークダウンからFlexMessageへ
     placeholder:
       en_US: Enable Markdown to FlexMessage conversion
-      zh_Hans: 启用Markdown转FlexMessage
-      zh_Hant: 啟用Markdown轉FlexMessage
       pt_BR: Habilitar conversão de Markdown para FlexMessage
       ja_JP: MarkdownからFlexMessageへの変換を有効にする
 
@@ -115,14 +87,10 @@ settings:
     default: View
     label:
       en_US: Product Card Button Label
-      zh_Hans: 商品卡片按钮文字
-      zh_Hant: 商品卡片按鈕文字
       pt_BR: Rótulo do botão do cartão
       ja_JP: 商品カードのボタン文字
     placeholder:
       en_US: "Button text on product cards (answer contains a ```cards JSON block)"
-      zh_Hans: 商品卡片上的按钮文字
-      zh_Hant: 商品卡片上的按鈕文字
       pt_BR: Texto do botão nos cartões
       ja_JP: 商品カードのボタン文字
   - name: card_template
@@ -168,8 +136,6 @@ settings:
           en_US: mega (large)
     label:
       en_US: Product Card Size
-      zh_Hans: 商品卡片大小
-      zh_Hant: 商品卡片大小
       pt_BR: Tamanho do cartão
       ja_JP: 商品カードのサイズ
   - name: card_show_spec
@@ -206,14 +172,10 @@ settings:
     default: false
     label:
       en_US: Debug Mode
-      zh_Hans: 调试模式
-      zh_Hant: 除錯模式
       pt_BR: Modo de Depuração
       ja_JP: デバッグモード
     placeholder:
       en_US: Send error details back to the LINE user (for troubleshooting only)
-      zh_Hans: 将错误详情回传给 LINE 用户（仅供排查）
-      zh_Hant: 將錯誤細節回傳給 LINE 使用者（僅供排查）
       pt_BR: Enviar detalhes de erro ao usuário do LINE (apenas para diagnóstico)
       ja_JP: エラー詳細を LINE ユーザーに返す（トラブルシューティング用）
   - name: welcome_message
@@ -221,14 +183,10 @@ settings:
     required: false
     label:
       en_US: Welcome Message
-      zh_Hans: 欢迎消息
-      zh_Hant: 歡迎訊息
       pt_BR: Mensagem de Boas-vindas
       ja_JP: ウェルカムメッセージ
     placeholder:
       en_US: Sent when a user adds the official account (leave empty to disable)
-      zh_Hans: 用户加好友时发送（留空则不发送）
-      zh_Hant: 使用者加入好友時發送（留空則不發送）
       pt_BR: Enviada quando o usuário adiciona a conta (vazio para desativar)
       ja_JP: 友だち追加時に送信（空欄で無効）
   - name: pass_display_name
@@ -237,14 +195,10 @@ settings:
     default: true
     label:
       en_US: Pass LINE Display Name to Dify
-      zh_Hans: 传递 LINE 显示名称给 Dify
-      zh_Hant: 傳遞 LINE 顯示名稱給 Dify
       pt_BR: Enviar nome de exibição do LINE ao Dify
       ja_JP: LINE 表示名を Dify に渡す
     placeholder:
       en_US: Adds the user's display name as a Dify input variable
-      zh_Hans: 将用户显示名称作为 Dify 输入变量
-      zh_Hant: 將使用者顯示名稱作為 Dify 輸入變數
       pt_BR: Adiciona o nome de exibição como variável de entrada do Dify
       ja_JP: ユーザーの表示名を Dify の入力変数として追加
   - name: display_name_variable
@@ -253,14 +207,10 @@ settings:
     default: displayName
     label:
       en_US: Display Name Variable
-      zh_Hans: 显示名称变量名
-      zh_Hant: 顯示名稱變數名
       pt_BR: Variável do Nome de Exibição
       ja_JP: 表示名の変数名
     placeholder:
       en_US: Dify input variable name for the display name
-      zh_Hans: 显示名称对应的 Dify 输入变量名
-      zh_Hant: 顯示名稱對應的 Dify 輸入變數名
       pt_BR: Nome da variável de entrada do Dify para o nome de exibição
       ja_JP: 表示名に対応する Dify 入力変数名
 
@@ -269,14 +219,10 @@ settings:
     required: true
     label:
       en_US: App
-      zh_Hans: 应用
-      zh_Hant: 應用 
       pt_BR: App
       ja_JP: アプリ
     placeholder:
       en_US: the app you want to use to answer Line messages
-      zh_Hans: 你想要用来回答 Line 消息的应用
-      zh_Hant: 你想用來回答 Line 訊息的應用
       pt_BR: o app que você deseja usar para responder mensagens do Line
       ja_JP: あなたが Line メッセージに回答するために使用するアプリ
 endpoints:

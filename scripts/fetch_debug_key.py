@@ -116,7 +116,7 @@ def main(argv=None) -> int:
     try:
         import playwright  # noqa: F401
     except ImportError:
-        print("FAIL: playwright is not installed. Run: <venv python> -m pip install playwright")
+        print("FAIL: playwright is not installed. Run: <venv python> -m pip install -r requirements-setup.txt")
         return 2
     try:
         values = fetch(args.dify_url, args.profile, args.timeout)

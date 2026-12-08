@@ -1,6 +1,6 @@
 """
-scripts/dify_setup.py 的測試（不連 Dify、不開瀏覽器）：Chatflow DSL、模型選擇、
-Knowledge 設定、重置只刪自己建立的東西、密鑰不會出現在輸出。
+Tests for scripts/dify_setup.py (no Dify connection, no browser): Chatflow DSL, model choice,
+Knowledge settings, reset deletes only what we created, and secrets never appear in the output.
 """
 import yaml
 
@@ -20,7 +20,7 @@ def test_dsl_is_a_valid_chatflow():
     assert nodes["llm"]["context"]["variable_selector"] == ["knowledge", "result"]
     edges = [(e["source"], e["target"]) for e in dsl["workflow"]["graph"]["edges"]]
     assert edges == [("start", "knowledge"), ("knowledge", "llm"), ("llm", "answer")]
-    # 沒有 end 節點（advanced-chat 覆寫時會被拒）
+    # No end node (rejected when overwriting an advanced-chat app)
     assert "end" not in [n["data"]["type"] for n in dsl["workflow"]["graph"]["nodes"]]
 
 
@@ -43,32 +43,32 @@ def test_choose_models_paid_and_free():
     assert ds.choose_models(True, llms, embeds) == ("z-ai/glm-5.3-flash", 128000, "qwen/qwen3-embedding-8b", 32000)
     assert ds.choose_models(False, llms, embeds)[0] == "google/gemma-4-31b-it:free"
     assert ds.choose_models(False, llms, embeds)[2] == "nvidia/nemotron-3.5-embed-8b:free"
-    # 偏好清單都下架時，改用任何免費模型
-    # 只用指定的模型：不在清單裡的模型（即使是免費的）絕不自動選用
+    # When all preferred models are delisted, fall back to any free model
+    # Only use the listed models: a model not in the list (even a free one) is never picked automatically
     import pytest
     with pytest.raises(RuntimeError):
         ds.choose_models(False, {"x/y:free": 1000}, {"a/b:free": 10})
-    with pytest.raises(RuntimeError):     # 有額度時也不會退回免費模型
+    with pytest.raises(RuntimeError):     # with credits it does not fall back to free models either
         ds.choose_models(True, {"google/gemma-4-31b-it:free": 1}, embeds)
 
 
 def test_knowledge_config_keeps_urls_and_splits_by_product():
     cfg = ds.knowledge_config(["f1", "f2"], "qwen/qwen3-embedding-8b")
     rules = {r["id"]: r["enabled"] for r in cfg["process_rule"]["rules"]["pre_processing_rules"]}
-    assert rules["remove_urls_emails"] is False                 # 卡片需要商品連結與圖片
+    assert rules["remove_urls_emails"] is False                 # cards need product links and images
     assert cfg["process_rule"]["rules"]["segmentation"]["separator"] == "\n\n"
     assert cfg["data_source"]["info_list"]["file_info_list"]["file_ids"] == ["f1", "f2"]
     assert cfg["embedding_model_provider"] == ds.OR_PROVIDER and cfg["doc_language"] == "Thai"
 
 
 def test_knowledge_files_are_the_ready_made_dify_files(tmp_path):
-    # 不依賴本機已經建好的檔案（新 clone 的專案還沒有 docs/knowledge/dify/）
+    # Do not depend on files already built locally (a fresh clone has no docs/knowledge/dify/ yet)
     assert ds.DIFY_FILES.parent.name == "knowledge" and ds.DIFY_FILES.name == "dify"
     for n in ("products-fleece.md", "recommended.md", "company-01-doc.md", "README.txt", ".checked"):
         (tmp_path / n).write_text("x", encoding="utf-8")
     files = ds.knowledge_files(tmp_path)
     assert all(f.suffix == ".md" for f in files)
-    # 只上傳準備好的檔案：商品、推薦商品、公司文件；不上傳只有分類連結的清單
+    # Upload only the prepared files: products, recommended products, company documents; not the list of category links only
     names = {f.name for f in files}
     assert "recommended.md" in names and any(n.startswith("products-") for n in names)
     assert any(n.startswith("company-") for n in names)
@@ -134,14 +134,14 @@ class FakeCon:
 def test_reset_deletes_only_what_setup_made():
     con = FakeCon()
     ds.Setup(con, {}, resume=False).reset()
-    # reset 刪掉所有以店名開頭的舊 App（含複本），別人的 App 不動
+    # reset deletes every old App whose name starts with the shop name (including copies); other people's Apps are untouched
     assert ("DELETE", "/apps/a1", None) in con.calls and ("DELETE", "/apps/a2", None) in con.calls
     assert ("DELETE", "/apps/a3", None) not in con.calls
     assert ("DELETE", "/datasets/d1", None) in con.calls and ("DELETE", "/datasets/d2", None) not in con.calls
     assert ("POST", "/workspaces/current/endpoints/delete", {"endpoint_id": "e1"}) in con.calls
     assert ("POST", "/workspaces/current/plugin/uninstall", {"plugin_installation_id": "p1"}) in con.calls
     deleted_creds = [b["credential_id"] for m, p, b in con.calls if p.endswith("/credentials") and m == "DELETE"]
-    assert deleted_creds == ["c1"]                                # 使用者自己的金鑰不動
+    assert deleted_creds == ["c1"]                                # the user's own keys are untouched
     assert ("DELETE", f"/workspaces/current/model-providers/{ds.OR_PROVIDER}/models",
             {"model": "m1", "model_type": "llm"}) in con.calls
 
@@ -171,12 +171,12 @@ def test_setup_files_are_git_ignored():
 def test_missing_openrouter_key_stops_before_dify(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(ds, "SETUP_ENV", tmp_path / "none.env")
     monkeypatch.setattr(ds, "ENV_FILE", tmp_path / "none2.env")
-    assert ds.main([]) == 2                      # 不會開瀏覽器、不會動到 Dify
+    assert ds.main([]) == 2                      # opens no browser and does not touch Dify
     assert "OPENROUTER_API_KEY is missing" in capsys.readouterr().out
 
 
 def test_busy_free_model_falls_back_to_the_next(monkeypatch):
-    # 免費模型上游 429 時換下一個模型，不要整個任務失敗
+    # When a free model gets an upstream 429, switch to the next model instead of failing the whole task
     monkeypatch.setattr(ds.time, "sleep", lambda s: None)
 
     class Con:
@@ -197,7 +197,7 @@ def test_busy_free_model_falls_back_to_the_next(monkeypatch):
 
 
 def test_knowledge_rate_limit_waits_and_retries(monkeypatch):
-    # Dify 免費方案知識庫有每分鐘請求上限：等一下再試，不要整個任務失敗
+    # Dify free-plan knowledge has a per-minute request limit: wait and retry instead of failing the whole task
     monkeypatch.setattr(ds.time, "sleep", lambda s: None)
     calls = []
 
@@ -211,7 +211,7 @@ def test_knowledge_rate_limit_waits_and_retries(monkeypatch):
 
 
 def test_console_waits_on_plan_rate_limit():
-    # Dify 方案請求上限（403 "rate limit"）：所有 console 呼叫都會等一下再試
+    # Dify plan request limit (403 "rate limit"): every console call waits and retries
     from scripts import dify_console as dc
 
     class Resp:
@@ -238,7 +238,7 @@ def test_console_waits_on_plan_rate_limit():
 
 
 def test_own_openrouter_key_in_env_wins(tmp_path):
-    # 使用者在 .env 填自己的 OpenRouter 金鑰（有額度）時，優先使用
+    # When the user puts their own OpenRouter key (with credits) in .env, it is used first
     setup_env, env = tmp_path / ".setup.env", tmp_path / ".env"
     setup_env.write_text("OPENROUTER_API_KEY=from-setup\nLINE_CHANNEL_SECRET=s\n", encoding="utf-8")
     env.write_text("OPENROUTER_API_KEY=\n", encoding="utf-8")
@@ -250,7 +250,7 @@ def test_own_openrouter_key_in_env_wins(tmp_path):
 
 
 def test_model_lists_come_from_env_and_example_matches_defaults(tmp_path):
-    # 模型清單寫在 .env；.env.example 與程式預設值一致
+    # The model lists are in .env; .env.example matches the code defaults
     env = tmp_path / ".env"
     env.write_text("OPENROUTER_LLM_MODEL=a/b\nOPENROUTER_FREE_EMBEDDING_MODELS=x:free, y:free\n", encoding="utf-8")
     got = ds.model_lists(env)
@@ -270,7 +270,7 @@ def test_credential_ids_found_by_name():
 
 
 def test_reset_deletes_all_knowledge_named_after_the_shop():
-    # 舊版本留下的 "Jong Stit สินค้า" 等知識庫也要刪掉（佔向量空間）；別人的知識庫不動
+    # Knowledge bases left by older versions, such as "Jong Stit สินค้า", are deleted too (they use vector space); other people's knowledge bases are untouched
     deleted = []
 
     class Con:
@@ -286,7 +286,7 @@ def test_reset_deletes_all_knowledge_named_after_the_shop():
 
 
 def test_vector_space_error_waits_then_retries_once(monkeypatch):
-    # 向量空間預約（30 分鐘）還沒釋放：刪掉自己的知識庫、等待（顯示剩餘時間）、再試一次
+    # Vector space reservation (30 minutes) not released yet: delete our own knowledge base, wait (showing the time left), then try once more
     monkeypatch.setattr(ds, "VECTOR_WAIT", 120)
     monkeypatch.setattr(ds.time, "sleep", lambda s: None)
     setup = ds.Setup(None, {}, resume=False)
@@ -308,7 +308,7 @@ def test_vector_space_error_waits_then_retries_once(monkeypatch):
 
 
 def test_line_values_can_be_overridden_in_env(tmp_path):
-    # 頻道名稱是使用者在 .env 設定的；Secret/Token/Webhook 由 setup 寫進 .setup.env，但使用者在 .env 填的值優先
+    # The channel name is set by the user in .env; Secret/Token/Webhook are written to .setup.env by setup, but values the user put in .env win
     env = tmp_path / ".env"
     env.write_text("LINE_DISPLAY_NAME=Shop A\nLINE_CHANNEL_NAME=\nLINE_CHANNEL_SECRET=s1\nLINE_CHANNEL_ACCESS_TOKEN=t1\n",
                    encoding="utf-8")
@@ -331,3 +331,16 @@ def test_generated_values_live_in_setup_env_and_user_values_win(tmp_path):
     assert s["LINE_CHANNEL_SECRET"] == "made" and s["LINE_WEBHOOK_URL"] == "https://w/"
     assert s["OPENROUTER_API_KEY"] == "own" and s["LINE_DISPLAY_NAME"] == "Shop"
     assert set(ds.GENERATED_KEYS).isdisjoint(ds.read_env(ds.ROOT / ".env.example"))
+
+
+def test_reset_always_reports_what_it_deleted(capsys):
+    # reset always reports how many it deleted (including 0), so the manual and the user can see it really checked
+    class Con:
+        def get(self, path, **kw):
+            return {"data": []}
+
+    setup = ds.Setup(Con(), {}, resume=False)
+    setup.plugin = lambda pid: None
+    setup.reset()
+    out = capsys.readouterr().out
+    assert "reset: deleted apps=0, knowledge=0, plugin=0, endpoints=0, credentials=0 (nothing old was found)" in out

@@ -1,9 +1,9 @@
 """
-圖片提供端點：GET /img/<token>
+Image serving endpoint: GET /img/<token>
 
-LINE 傳來的圖片會先暫存於 session storage（core.storage.ImageCache），
-再把本端點的公開網址以 remote_url 交給 Dify 抓取。token 含簽名與時效，
-無法被猜出；抓取完成後由 webhook 端點刪除暫存。
+Images sent from LINE are first cached in session storage (core.storage.ImageCache),
+then this endpoint's public URL is given to Dify as remote_url to fetch. The token carries a signature and expiry,
+so it cannot be guessed; after the fetch the webhook endpoint deletes the cached image.
 """
 import logging
 from typing import Mapping
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 class ImageServeEndpoint(Endpoint):
-    """依 token 回傳暫存的圖片內容。"""
+    """Return the cached image content for the token."""
 
     def _invoke(self, request: Request, values: Mapping, settings: Mapping) -> Response:
         token = values.get("token") if values else None

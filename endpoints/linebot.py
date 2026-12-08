@@ -1,15 +1,15 @@
 """
-LINE webhook 端點（controller）。
+LINE webhook endpoint (controller).
 
-流程：
-  1. 驗證 X-Line-Signature（常數時間比對）
-  2. 解析 events；Verify 按鈕送的是空陣列，直接回 200
-  3. 逐一事件：去重 → 依類型分派（follow / text / image）
-  4. 文字與圖片：顯示載入動畫 → 呼叫 Dify（110 秒逾時）→ 轉成 LINE 訊息 → reply，失敗改 push
-  5. 任何錯誤都記錄日誌並告知使用者；debug_mode 開啟時附上錯誤細節
-  6. 對 LINE 一律回 200，避免不必要的重送
+Flow:
+    1. Verify X-Line-Signature (constant-time comparison)
+    2. Parse events; the Verify button sends an empty list, reply 200 right away
+    3. For each event: de-duplicate -> dispatch by type (follow / text / image)
+    4. Text and images: show the loading animation -> call Dify (110 s timeout) -> convert to LINE messages -> reply, push on failure
+    5. Every error is logged and the user is told; with debug_mode on, the error details are included
+    6. Always return 200 to LINE to avoid needless redelivery
 
-實際邏輯在 core/ 各服務，本檔只做調度。
+The actual logic is in the core/ services; this file only orchestrates.
 """
 import json
 import logging
@@ -27,7 +27,7 @@ from core.storage import ConversationStore, EventDeduper, ImageCache
 
 logger = logging.getLogger(__name__)
 
-# 對使用者顯示的友善錯誤訊息
+# Friendly error messages shown to the user
 MSG_TIMEOUT = "Sorry, the AI took too long to respond. Please try again."
 MSG_ERROR = "Sorry, something went wrong. Please try again later."
 MSG_CLEARED = "SYSTEM: Session history in Dify cleared."
@@ -39,7 +39,7 @@ def _ok() -> Response:
 
 
 class LineEndpoint(Endpoint):
-    """接收 LINE webhook，把訊息轉給 Dify App 並回覆。"""
+    """Receive the LINE webhook, forward the message to the Dify App and reply."""
 
     def _invoke(self, request: Request, values: Mapping, settings: Mapping) -> Response:
         if not request:
@@ -61,7 +61,7 @@ class LineEndpoint(Endpoint):
         except (json.JSONDecodeError, AttributeError):
             return Response(status=400, response="invalid json", content_type="text/plain")
         if not events:
-            # LINE Console 的 Verify 按鈕會送空事件
+            # The Verify button in the LINE Console sends empty events
             return _ok()
 
         line = LineClient(token)
@@ -76,7 +76,7 @@ class LineEndpoint(Endpoint):
                 self._notify_error(event, line, settings, MSG_ERROR, traceback.format_exc())
         return _ok()
 
-    # ── 分派 ─────────────────────────────────────────
+    # ── Dispatch ─────────────────────────────────────
 
     def _dispatch(self, event: dict, line: LineClient, settings: Mapping, request: Request) -> None:
         etype = event.get("type")
@@ -93,9 +93,9 @@ class LineEndpoint(Endpoint):
             self._on_text(event, line, settings)
         elif mtype == "image":
             self._on_image(event, line, settings, request)
-        # 貼圖、影片、位置等其他類型目前不處理
+        # Other types such as stickers, videos and locations are not handled for now
 
-    # ── 文字訊息 ─────────────────────────────────────
+    # ── Text messages ────────────────────────────────
 
     def _on_text(self, event: dict, line: LineClient, settings: Mapping) -> None:
         source = event.get("source", {})
@@ -113,13 +113,13 @@ class LineEndpoint(Endpoint):
         inputs = self._build_inputs(source, line, settings)
         self._ask_dify_and_reply(text, inputs, source, target, reply_token, line, settings, store)
 
-    # ── 圖片訊息 ─────────────────────────────────────
+    # ── Image messages ───────────────────────────────
 
     def _on_image(self, event: dict, line: LineClient, settings: Mapping, request: Request) -> None:
         img_variable = settings.get("img_variable_name")
         img_prompt = settings.get("img_prompt")
         if not (img_variable and img_prompt):
-            # 未設定圖片變數就不處理圖片
+            # No image variable configured, so images are not handled
             return
         source = event.get("source", {})
         target = push_target(source)
@@ -136,10 +136,10 @@ class LineEndpoint(Endpoint):
             self._notify_error(event, line, settings, MSG_IMAGE_FAILED, str(e))
             return
 
-        # 取得檔案參數：
-        #   A. 有 Dify API 金鑰 → REST 上傳（以 Dify 執行 App 的同一個 EndUser 身分），檔案進入 Dify
-        #   B. 無金鑰 → 暫存圖片，由外掛自己的 /img/<token> 端點提供公開網址讓 Dify 抓取
-        #   C. 以上皆不可用 → SDK 上傳（僅舊版／自架 Dify 可用）
+        # Get the file parameter:
+        #   A. With a Dify API key -> REST upload (as the same EndUser Dify runs the App with); the file goes into Dify
+        #   B. Without a key -> cache the image and serve a public URL from the plugin's own /img/<token> endpoint for Dify to fetch
+        #   C. Neither available -> SDK upload (works only on older / self-hosted Dify)
         cache_token: Optional[str] = None
         file_param: Optional[Dict[str, Any]] = None
         if settings.get("dify_api_key"):
@@ -159,8 +159,8 @@ class LineEndpoint(Endpoint):
         logger.info("Image %s passed to Dify as %s", message_id, file_param)
 
         inputs = self._build_inputs(source, line, settings)
-        # 先以檔案清單送出（相容 README 範例的 file-list 變數）；
-        # 若 Chatflow 把變數設成單一檔案，Dify 會回 "must be a file"，改以單一物件重送
+        # First send as a file list (compatible with the file-list variable in the README example);
+        # if the Chatflow sets the variable to a single file, Dify returns "must be a file", so resend as a single object
         inputs[img_variable] = [file_param]
         try:
             self._ask_dify_and_reply(img_prompt, inputs, source, target, reply_token, line, settings, store,
@@ -172,8 +172,8 @@ class LineEndpoint(Endpoint):
 
     def _public_image_url(self, request: Request, secret: str, content: bytes, mimetype: str) -> Optional[str]:
         """
-        把圖片暫存並組出外掛自己的公開圖片網址。
-        Dify 轉送 webhook 時會帶 Dify-Hook-Url 標頭（本端點的公開網址），沒有時退回 Host 標頭。
+        Cache the image and build the plugin's own public image URL.
+        When Dify forwards the webhook it adds a Dify-Hook-Url header (this endpoint's public URL); without it, fall back to the Host header.
         """
         base = (request.headers.get("Dify-Hook-Url") or "").strip()
         if not base and request.headers.get("Host"):
@@ -188,10 +188,10 @@ class LineEndpoint(Endpoint):
             return None
         return f"{base.rstrip('/')}{IMAGE_SERVE_PATH}/{token}"
 
-    # ── 共用 ─────────────────────────────────────────
+    # ── Shared ───────────────────────────────────────
 
     def _build_inputs(self, source: dict, line: LineClient, settings: Mapping) -> Dict[str, Any]:
-        """組 Dify inputs：LINE 識別資訊，視設定加上顯示名稱。"""
+        """Build the Dify inputs: LINE identifiers, plus the display name if enabled."""
         inputs: Dict[str, Any] = {
             "user_id": source.get("userId"),
             "group_id": source.get("groupId"),
@@ -208,10 +208,10 @@ class LineEndpoint(Endpoint):
                             store: ConversationStore, retry_inputs: Optional[Dict[str, Any]] = None,
                             retry_when: str = "") -> None:
         """
-        呼叫 Dify、保存對話 ID、把回答送回 LINE。錯誤轉成友善訊息。
+        Call Dify, save the conversation ID and send the answer back to LINE. Errors become friendly messages.
 
         Args:
-            retry_inputs: Dify 回傳的錯誤訊息含 retry_when 字串時，改用這組 inputs 重送一次
+            retry_inputs: when the error message from Dify contains the retry_when string, resend once with these inputs
         """
         service = DifyChatService(self.session, app_id=settings["app"]["app_id"])
         conversation_id = store.get_conversation_id(source)
@@ -253,7 +253,7 @@ class LineEndpoint(Endpoint):
     @staticmethod
     def _send_error(target: dict, reply_token: Optional[str], line: LineClient, settings: Mapping,
                     friendly: str, detail: str) -> None:
-        """debug_mode 開啟時把錯誤細節回給 LINE 使用者，否則只回友善訊息。"""
+        """With debug_mode on, send the error details back to the LINE user; otherwise only the friendly message."""
         text = f"[DEBUG] {detail}"[-1000:] if settings.get("debug_mode") else friendly
         try:
             line.send(target, reply_token, [text_message(text)])

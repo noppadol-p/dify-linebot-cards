@@ -1,9 +1,9 @@
 """
-docs/prompts/ 的測試：確保 prompt 文件與程式一致，改程式時沒有讓 prompt 失效。
-- start.md：可複製的區塊存在、指向 setup.md
-- setup.md：提到的檔案與指令都存在、包含保密規則
-- dify-llm-prompt.md：System prompt 有 {{#context#}} 與 cards 規格；範例回答能被外掛轉成卡片
-- eval_llm_prompt 的檢查邏輯能抓出編造的商品、報價、壞掉的 JSON
+Tests for docs/prompts/: keep the prompt files consistent with the code so code changes do not break the prompts.
+- start.md: the copyable block exists and points to setup.md
+- setup.md: the files and commands it mentions exist, and it includes the secrecy rules
+- dify-llm-prompt.md: the system prompt has {{#context#}} and the cards format; the sample answer can be turned into cards by the plugin
+- eval_llm_prompt's checks catch made-up products, prices and broken JSON
 """
 import re
 
@@ -20,7 +20,7 @@ def test_start_prompt_is_one_copyable_block_pointing_to_setup():
     blocks = fenced_blocks(read("start.md"))
     assert len(blocks) == 1
     assert "docs/prompts/setup.md" in blocks[0]["body"]
-    # 給人看的說明不能跑進可複製的區塊
+    # Explanations for people must not end up inside the copyable block
     assert "Copy" not in blocks[0]["body"]
 
 
@@ -50,7 +50,7 @@ def test_setup_prompt_keeps_secret_rules():
 
 
 def test_reset_rule_is_in_setup_prompt_and_repo_docs():
-    # 每次執行 master prompt 都是重置；只有使用者明說「ทำต่อจากระบบเดิม」才保留
+    # Every run of the master prompt is a reset; keep data only when the user explicitly says "ทำต่อจากระบบเดิม"
     for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
         text = path.read_text(encoding="utf-8")
         assert "reset" in text.lower() and "ทำต่อจากระบบเดิม" in text, path.name
@@ -66,7 +66,7 @@ def llm_doc():
 def test_system_prompt_block_is_complete(llm_doc):
     sp = block_under(llm_doc, "System prompt")
     assert "{{#context#}}" in sp
-    assert "```cards" in sp                    # 內層範例沒有把外層 fence 截斷
+    assert "```cards" in sp                    # the inner example does not cut off the outer fence
     assert sp.rstrip().endswith("ห้ามเขียนอะไรต่อหลังบล็อก cards")
 
 
@@ -121,7 +121,7 @@ def test_eval_system_prompt_has_context_filled():
 
 
 def test_openrouter_rule_is_in_setup_prompt_and_repo_docs():
-    # 沒有金鑰又沒登入 OpenRouter → 立即用第一個 Gmail 帳號註冊/登入並建立金鑰
+    # No key and not signed in to OpenRouter -> sign up/sign in right away with the first Gmail account and create a key
     assert (ROOT / "scripts" / "openrouter_key.py").exists()
     for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
         text = path.read_text(encoding="utf-8")
@@ -129,14 +129,14 @@ def test_openrouter_rule_is_in_setup_prompt_and_repo_docs():
 
 
 def test_auto_run_rule_is_in_setup_prompt_and_repo_docs():
-    # 已登入的平台直接進下一步；按鈕由腳本自己按
+    # Platforms already signed in go straight to the next step; the scripts click the buttons themselves
     assert (ROOT / "scripts" / "auto_setup.py").exists()
     for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
         assert "scripts/auto_setup.py" in path.read_text(encoding="utf-8"), path.name
 
 
 def test_task_watchdog_utf8_and_thai_rules_are_in_docs():
-    # 任務可從失敗處繼續、主代理要盯著任務不讓卡住、UTF-8、用泰語溝通
+    # Tasks can continue from where they failed, the main agent watches tasks so none hang, UTF-8, talk in Thai
     from scripts import auto_setup as au
     for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
         text = path.read_text(encoding="utf-8")
@@ -147,7 +147,7 @@ def test_task_watchdog_utf8_and_thai_rules_are_in_docs():
 
 
 def test_only_listed_models_rule_is_in_docs():
-    # 不准使用 .env 沒有指定的模型
+    # Never use a model that .env does not name
     for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
         text = path.read_text(encoding="utf-8")
         assert "OPENROUTER_LLM_MODEL" in text and "OPENROUTER_FREE_EMBEDDING_MODELS" in text, path.name

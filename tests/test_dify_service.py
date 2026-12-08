@@ -1,6 +1,6 @@
 """
-DifyChatService 的單元測試：透過 SDK session.app.chat.invoke 呼叫 Chatflow，
-並在超過逾時秒數時拋出 DifyTimeoutError，而不是無限等待。
+Unit tests for DifyChatService: calls the Chatflow through SDK session.app.chat.invoke
+and raises DifyTimeoutError when the timeout is exceeded instead of waiting forever.
 """
 import time
 from types import SimpleNamespace

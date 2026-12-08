@@ -1,5 +1,5 @@
 """
-scripts/open_logins.py 的測試：分頁 1 是 LINE、分頁 2 是 Dify；只看網址判斷是否已登入，不點也不打字。
+Tests for scripts/open_logins.py: tab 1 is LINE, tab 2 is Dify; sign-in is judged from the URL only, with no clicking or typing.
 """
 from scripts import open_logins as ol
 

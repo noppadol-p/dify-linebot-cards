@@ -35,13 +35,53 @@ Install on Dify: Plugins → Install → GitHub → `https://github.com/nopame/d
 
 Changes: 0.1.5 overlay template · 0.1.4 list template · 0.1.3 More card, nano default, 1-line names · 0.1.2 spec/button settings, tappable card
 
+## Requirements
+
+### Programs on the computer
+
+| Program | Version | Needed for | Check | If the computer does not have it |
+|---|---|---|---|---|
+| **Python** | 3.12 or newer | plugin, setup scripts, tests | `py -3 --version` (Windows) / `python3 --version` | Windows: `winget install Python.Python.3.12` or https://www.python.org/downloads/ (tick "Add python.exe to PATH") · macOS: `brew install python@3.12` · Ubuntu/Debian: `sudo apt install python3.12 python3.12-venv` |
+| **Google Chrome** | current | setup automation (LINE, Dify, OpenRouter pages) | open Chrome | Windows: `winget install Google.Chrome` · macOS: `brew install --cask google-chrome` · Linux: https://www.google.com/chrome/ |
+| **Claude Desktop** or **Claude Code** (VS Code) | current | running [START.MD](START.MD) | | https://claude.com/download |
+| git | any | cloning the repo (optional: a ZIP download also works) | `git --version` | Windows: `winget install Git.Git` · macOS: `xcode-select --install` · Linux: `sudo apt install git` |
+| tkinter | (part of Python) | only the optional `env_check.py --ask` key window | `python -c "import tkinter"` | Windows/macOS: included · Linux: `sudo apt install python3-tk` |
+
+Playwright drives the installed Google Chrome (`channel="chrome"`), so `playwright install` (its own browser download) is not needed.
+
+### Python packages
+
+| File | What it is | Installed by |
+|---|---|---|
+| [requirements.txt](requirements.txt) | Plugin runtime: `dify_plugin`, `Werkzeug`, `gevent`, `requests`, `markdown-it-py`. Packed into `linebot_cards.difypkg`; Dify installs it on its server. Do not add setup tools here. | Dify (and the line below) |
+| [requirements-setup.txt](requirements-setup.txt) | Everything for this computer: `requirements.txt` + `playwright` (browser automation), `pytest` (tests, readiness check), `PyYAML`. Not packed into the plugin. | you / START.MD |
+
+Install (START.MD step 2 does this for you):
+
+```bash
+# Windows
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements-setup.txt
+# macOS / Linux
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-setup.txt
+```
+
+Check: `.venv\Scripts\python -m pytest tests -q` (all tests pass) and `.venv\Scripts\python scripts\readiness_check.py --offline`.
+
+### Accounts
+
+- **OpenRouter** API key (https://openrouter.ai/keys): put it in `.env` (`OPENROUTER_API_KEY=`); free models work without credits.
+- **LINE** account for LINE Official Account Manager (https://manager.line.biz).
+- **Dify Cloud** account (https://cloud.dify.ai); the free Sandbox plan is enough.
+
 ## Quick start (START.MD)
 
 [START.MD](START.MD) is the only prompt you need. It checks your settings and logins first, then runs the whole setup automatically (crawl products → OpenRouter key → LINE OA → Dify knowledge, app, plugin, endpoint → LINE webhook).
 
 ### Before you start
 
-- Windows, macOS or Linux with **Python 3.12+** and **Google Chrome**.
+- Windows, macOS or Linux with **Python 3.12+** and **Google Chrome**: see [Requirements](#requirements) for what to install if the computer does not have them.
 - **Claude Desktop (Code tab)** or **Claude Code in VS Code**, with this project folder selected.
 - An **OpenRouter API key** (https://openrouter.ai/keys). You put it in `.env` yourself; never paste it in the chat.
 - A LINE account (for LINE Official Account Manager) and a Dify Cloud account (https://cloud.dify.ai).
@@ -154,7 +194,7 @@ The Line Bot plugin integrates the Dify chat workflow application with the Line 
 
 Manual setup: follow these steps to install and configure the Line Bot plugin:
 1. Create a Provider and Messaging API Channel
-  Go to the [LINE Developers](https://developers.line.biz) website。 
+  Go to the [LINE Developers](https://developers.line.biz) website. 
   <img src="./_assets/2025-03-10 20 34 06.png" width="600" />
 
 2. Copy the Channel Secret and Channel Access Token of the Messaging API
@@ -224,6 +264,6 @@ Manual setup: follow these steps to install and configure the Line Bot plugin:
 - **Rule: UTF-8.** All files, scripts and data use UTF-8 (`encoding="utf-8"` on every text read/write; tasks run with `PYTHONUTF8=1`).
 - **Rule: Thai.** Talk to the user in Thai, except technical terms that are needed.
 - **Rule: only the listed models.** The setup never uses a model that is not named in `.env` (`OPENROUTER_LLM_MODEL`, `OPENROUTER_EMBEDDING_MODEL`, `OPENROUTER_FREE_LLM_MODELS`, `OPENROUTER_FREE_EMBEDDING_MODELS`; defaults in `.env.example`). If none of them works, it stops and says so.
-- Browser automation uses Google Chrome with its own profile (`%LOCALAPPDATA%\dify-linebot-cards-chrome`); cookies are saved and restored, so closing the browser does not log the user out. Dify's menus follow the language set in your Dify account (e.g. Thai): the setup sets Dify's `locale` cookie, so screenshots match what you see; Chrome's own language is not changed.
+- Browser automation uses Google Chrome with its own profile (`%LOCALAPPDATA%\dify-linebot-cards-chrome`); cookies are saved and restored, so closing the browser does not log the user out. Dify's menus follow the language set in your Dify account (e.g. Thai): Dify itself follows the browser language, so the setup makes Dify pages (only those) use your account language, and screenshots match what you see; Chrome's own language is not changed.
 - Product knowledge for the course: `python scripts/crawl_jongstit.py` writes https://dev.jongstit.com data to `docs/knowledge/jongstit/products|categories` (rebuilt each run); `company/` holds hand-written company documents.
 - Remote debugging on Windows: `main.py` sets `GEVENT_RESOLVER=block` itself (and loads the Host/Port/Key from `.setup.env`); without it gevent's thread-pool resolver can crash the process with an access violation after several HTTPS requests. Linux runtimes are unaffected.

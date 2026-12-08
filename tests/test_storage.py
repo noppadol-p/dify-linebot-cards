@@ -1,13 +1,13 @@
 """
-ConversationStore 與 EventDeduper 的單元測試。
-使用記憶體字典模擬 session.storage（get/set/delete，值為 bytes，get 不存在時拋錯）。
+Unit tests for ConversationStore and EventDeduper.
+An in-memory dict simulates session.storage (get/set/delete, values are bytes, get raises when missing).
 """
 
 from core.storage import ConversationStore, EventDeduper
 
 
 class FakeStorage:
-    """模擬 Dify 外掛 session.storage 的最小介面。"""
+    """Minimal interface of the Dify plugin session.storage."""
 
     def __init__(self):
         self.data = {}
@@ -35,7 +35,7 @@ def test_key_prefers_group_then_room_then_user():
 
 
 def test_key_keeps_legacy_format_for_existing_conversations():
-    """0.0.5 版的 key 是 channel_secret + '_' + id，新版必須相同才能延續既有對話。"""
+    """In 0.0.5 the key is channel_secret + '_' + id; the new version must match to keep existing conversations."""
     store = ConversationStore(FakeStorage(), SECRET)
     assert store.key({"userId": "U123"}) == "sec_U123"
 
@@ -56,7 +56,7 @@ def test_storage_errors_do_not_propagate():
         def set(self, key, value):
             raise RuntimeError("storage down")
     store = ConversationStore(Broken(), SECRET)
-    store.set_conversation_id({"userId": "U"}, "cid")  # 不得拋錯
+    store.set_conversation_id({"userId": "U"}, "cid")  # must not raise
     assert store.get_conversation_id({"userId": "U"}) is None
 
 
@@ -72,12 +72,12 @@ def test_deduper_ignores_missing_id_and_bounds_history():
     assert dedup.is_duplicate(None) is False
     for i in range(5):
         dedup.is_duplicate(f"e{i}")
-    # 最舊的已被淘汰，視為未見過
+    # The oldest one was evicted and counts as unseen
     assert dedup.is_duplicate("e0") is False
     assert dedup.is_duplicate("e4") is True
 
 
-# ── ImageCache：暫存 LINE 圖片供 Dify 以公開網址抓取 ──────────
+# ── ImageCache: holds LINE images so Dify can fetch them via a public URL ──────────
 
 from core.storage import ImageCache  # noqa: E402
 
@@ -94,7 +94,7 @@ def test_image_cache_rejects_tampered_or_foreign_token():
     cache = ImageCache(fs, SECRET)
     token = cache.put(b"x", "image/png")
     assert cache.get(token[:-1] + ("a" if token[-1] != "a" else "b")) is None
-    # 用不同 channel secret 簽出的 token 不能讀到本端點的圖片
+    # A token signed with a different channel secret cannot read this endpoint's images
     assert ImageCache(fs, "other-secret").get(token) is None
     assert cache.get("garbage") is None
 
@@ -114,4 +114,4 @@ def test_image_cache_delete_removes_entry():
     token = cache.put(b"x", "image/png")
     cache.delete(token)
     assert cache.get(token) is None
-    cache.delete(token)  # 重複刪除不得拋錯
+    cache.delete(token)  # deleting twice must not raise

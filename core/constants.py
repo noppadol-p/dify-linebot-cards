@@ -1,36 +1,36 @@
 """
-外掛共用常數。
+Constants shared by the plugin.
 """
 
-# LINE Messaging API 基底網址（一般 API 與內容下載 API 是不同主機）
+# LINE Messaging API base URLs (the general API and the content download API are on different hosts)
 LINE_API = "https://api.line.me/v2"
 LINE_DATA_API = "https://api-data.line.me/v2"
 
-# LINE 硬限制：單則文字最多 5000 字、一次 reply/push 最多 5 則
+# LINE hard limits: at most 5000 characters per text message, at most 5 messages per reply/push
 LINE_MAX_TEXT = 5000
 LINE_MAX_MESSAGES = 5
 
-# 載入動畫最長 60 秒（LINE 規定 5 的倍數、5~60）
+# Loading animation lasts at most 60 seconds (LINE requires a multiple of 5, 5-60)
 LOADING_SECONDS_TEXT = 20
 LOADING_SECONDS_IMAGE = 60
 
-# 對 Dify 的等待上限，必須低於外掛 daemon 對 endpoint 的請求上限（預設 120 秒），
-# 這樣逾時會在程式內變成可處理的例外，而不是被外層無聲切斷
+# Upper limit for waiting on Dify; must be below the plugin daemon's request limit for the endpoint (default 120 seconds),
+# so a timeout becomes a handleable exception in our code instead of being cut off silently from outside
 DIFY_TIMEOUT_SECONDS = 110
 
-# 對 LINE API 的 HTTP 逾時（秒）
+# HTTP timeout for LINE API calls (seconds)
 LINE_HTTP_TIMEOUT = 10
 LINE_DOWNLOAD_TIMEOUT = 30
 
-# 去重清單最多保留的事件 ID 數量
+# Maximum number of event IDs kept in the de-duplication list
 DEDUP_MAX_ITEMS = 200
 
-# 清除對話歷史的指令
+# Command that clears the conversation history
 CLEAR_COMMAND = "/clearconversationhistory"
 
-# 圖片暫存有效秒數：Dify 抓取通常在數秒內完成，10 分鐘足夠且能限制 storage 佔用
+# How long a cached image stays valid (seconds): Dify usually fetches it within seconds; 10 minutes is enough and limits storage use
 IMAGE_CACHE_TTL_SECONDS = 600
-# 外掛提供圖片的端點路徑（與 endpoints/linebot_image.yaml 一致）
+# Endpoint path where the plugin serves images (must match endpoints/linebot_image.yaml)
 IMAGE_SERVE_PATH = "/img"
-# 一鍵設定 Webhook 的端點路徑（與 endpoints/setup*.yaml 一致）
+# Endpoint path for the one-click webhook setup (must match endpoints/setup*.yaml)
 SETUP_PATH = "/setup"

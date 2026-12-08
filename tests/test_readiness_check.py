@@ -1,6 +1,6 @@
 """
-scripts/readiness_check.py 的測試：.env 建立與檢查、佔位 Key、Windows 的 GEVENT_RESOLVER、
-Python 版本、網路檢查，以及 Key 絕不會出現在輸出中。
+Tests for scripts/readiness_check.py: .env creation and checks, placeholder key, GEVENT_RESOLVER on Windows,
+Python version, network check, and the key never appearing in the output.
 """
 import json
 import socket

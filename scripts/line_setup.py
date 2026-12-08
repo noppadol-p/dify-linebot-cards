@@ -118,7 +118,7 @@ def find_oa(page, name: str) -> str:
         if m and text == name and m.group(1) not in found:
             found.append(m.group(1))
     for url in found:
-        # 刪除後的帳號還會在清單裡留一段時間（沒有標記），進去才看得到「บัญชีนี้ถูกลบแล้ว」：跳過
+        # a deleted account stays in the list for a while (unmarked); only inside does it show "บัญชีนี้ถูกลบแล้ว": skip it
         page.goto(url, wait_until="load")
         page.wait_for_timeout(2000)
         if not DELETED_OA.search(page.inner_text("body")):
@@ -193,6 +193,8 @@ def enable_messaging_api(page, base: str, provider: str, snap) -> None:
     snap(page, "line-messaging-api-off")
     if not click_text(page, ENABLE_API):
         raise RuntimeError("no 'Enable Messaging API' button; buttons: " + ", ".join(buttons(page))[:200])
+    # this can take several minutes: print one progress line per step so auto_setup does not mistake it for stuck (STALLED)
+    say("  LINE: enabling Messaging API (a few dialogs; this can take a few minutes)")
     for step in range(8):          # developer info -> provider -> privacy policy -> confirm
         page.wait_for_timeout(2500)
         dialog = page.locator("[role=dialog]:visible, .modal:visible").last
@@ -213,16 +215,20 @@ def enable_messaging_api(page, base: str, provider: str, snap) -> None:
             pass
         snap(page, f"line-enable-messaging-api-step{step + 1}")   # no picture when the secret shows (snap checks)
         if not click_text(page, OK_BUTTON, scope):
+            say(f"  LINE: Messaging API dialog {step + 1}: no more buttons to confirm")
             break
+        say(f"  LINE: Messaging API dialog {step + 1}: confirmed")
         if find_channel_id(body(page)):
             break
     page.goto(base + "/setting/messaging-api", wait_until="load")
     page.wait_for_timeout(3000)
     if not find_channel_id(body(page)):
         raise RuntimeError("Messaging API is still off; buttons: " + ", ".join(buttons(page))[:200])
+    say("  LINE: Messaging API is on")
 
 
 def issue_token(page, channel_id: str, snap) -> str:
+    say("  LINE: reading the channel access token (LINE Developers console)")
     page.goto(f"{CONSOLE}channel/{channel_id}/messaging-api", wait_until="load")
     page.wait_for_timeout(4000)
     token = find_token(body(page))

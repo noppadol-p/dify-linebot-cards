@@ -1,11 +1,11 @@
 """
-把 Dify 的 Markdown 回答轉成 LINE 訊息陣列（展現層）。
+Convert Dify's Markdown answer into a LINE message list (presentation layer).
 
-規則：
-- 先抽出 Markdown 圖片 ![alt](url) 轉成 image 訊息，其餘文字另外處理
-- 啟用 FlexMessage 且文字含表格／連結／程式碼區塊時轉成 flex，失敗降級為純文字
-- 純文字超過 5000 字在換行處切段
-- 總數不超過 5 則
+Rules:
+- First extract Markdown images ![alt](url) into image messages; the remaining text is handled separately
+- With FlexMessage enabled and text containing tables / links / code blocks, convert to flex; on failure fall back to plain text
+- Plain text over 5000 characters is split at line breaks
+- At most 5 messages in total
 """
 import json
 import logging
@@ -18,14 +18,14 @@ from .constants import LINE_MAX_TEXT, LINE_MAX_MESSAGES
 
 logger = logging.getLogger(__name__)
 
-# Markdown 圖片語法
+# Markdown image syntax
 _IMAGE_RE = re.compile(r"!\[[^\]]*\]\((https?://[^\s)]+)\)")
-# 判斷是否值得轉 FlexMessage：表格、連結、程式碼區塊
+# Whether converting to FlexMessage is worthwhile: tables, links, code blocks
 _RICH_RE = re.compile(r"\|.*\|.*\||\[.*\]\(.*\)|```", re.S)
 
 
 def split_text(text: str, max_len: int = LINE_MAX_TEXT) -> List[str]:
-    """把長文字切成多段，每段不超過 max_len，盡量在換行處切。"""
+    """Split long text into parts of at most max_len, splitting at line breaks where possible."""
     chunks: List[str] = []
     while len(text) > max_len:
         cut = text.rfind("\n", 0, max_len)
@@ -255,13 +255,13 @@ _THINK_RE = re.compile(r"<think(?:ing)?>.*?</think(?:ing)?>", re.S | re.I)
 
 
 def strip_thinking(answer: str) -> str:
-    """去掉推理模型（如 DeepSeek）放在回答裡的 <think>...</think> 思考內容，不讓使用者看到。"""
+    """Remove the <think>...</think> reasoning that reasoning models (e.g. DeepSeek) put in the answer, so the user does not see it."""
     answer = _THINK_RE.sub("", answer or "")
-    # 只剩結尾標籤（開頭標籤被 Dify 截掉）：取標籤之後的內容
+    # Only the closing tag is left (Dify cut off the opening tag): keep what comes after the tag
     m = re.search(r"</think(?:ing)?>", answer, re.I)
     if m:
         answer = answer[m.end():]
-    # 只有開頭標籤沒有結尾（回答被截斷）：整段都是思考，不送出
+    # Only an opening tag with no closing tag (answer was cut off): it is all reasoning, send nothing
     m = re.search(r"<think(?:ing)?>", answer, re.I)
     if m:
         answer = answer[:m.start()]
@@ -273,11 +273,11 @@ def build_messages(answer: str, use_flex: bool, card_button_label: str = "View",
                    card_more_label: str = "More", card_more_message: str = "More: {query}",
                    card_template: str = "carousel", card_list_label: str = "Recommended · {count}") -> List[dict]:
     """
-    把 Dify 回答轉成可直接送給 LINE 的訊息陣列（最多 5 則）。
+    Convert the Dify answer into a message list that can be sent to LINE as is (at most 5 messages).
 
     Args:
-        answer: Dify 的回答（Markdown）
-        use_flex: 是否啟用 Markdown 轉 FlexMessage
+        answer: Dify's answer (Markdown)
+        use_flex: whether to convert Markdown to FlexMessage
     """
     answer = strip_thinking(answer)
     answer, cards = extract_cards(answer, card_button_label, card_size, card_show_spec, card_show_button,

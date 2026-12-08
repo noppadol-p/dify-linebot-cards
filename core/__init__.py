@@ -1,12 +1,12 @@
 """
-core 套件：Line Bot 外掛的服務層。
+core package: the service layer of the Line Bot plugin.
 
-- constants     常數（LINE API 網址、訊息限制、逾時）
-- line_client   LINE Messaging API 封裝（簽名驗證、reply/push、載入動畫、額度）
-- formatting    Dify 回答 → LINE 訊息陣列（文字切段、圖片、FlexMessage）
-- storage       對話 ID 儲存與 webhook 事件去重
-- dify_service  透過 SDK 呼叫 Dify Chatflow、上傳檔案
+- constants     constants (LINE API URLs, message limits, timeouts)
+- line_client   LINE Messaging API wrapper (signature check, reply/push, loading animation, quota)
+- formatting    Dify answer -> LINE message list (text splitting, images, FlexMessage)
+- storage       conversation ID storage and webhook event de-duplication
+- dify_service  calls the Dify Chatflow and uploads files through the SDK
 
-endpoints/linebot.py 只負責接收 webhook 與流程調度（controller），
-實際邏輯都在這裡，方便獨立測試。
+endpoints/linebot.py only receives the webhook and orchestrates the flow (controller);
+the actual logic lives here so it can be tested on its own.
 """

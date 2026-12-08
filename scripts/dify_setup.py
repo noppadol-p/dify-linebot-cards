@@ -397,10 +397,13 @@ class Setup:
         if self.resume:
             say("2/7", "resume: keeping what exists (ทำต่อจากระบบเดิม)")
             return
-        self.delete_apps()
-        self.delete_knowledge()
-        self.delete_plugin()
-        self.delete_model_credentials()
+        # always list what was deleted (including 0), so the user and the manual can see the reset really checked
+        say("2/7", "reset: looking for apps, knowledge, plugin, endpoints and credentials from earlier runs")
+        n = {"apps": self.delete_apps(), "knowledge": self.delete_knowledge()}
+        n.update(self.delete_plugin())
+        n["credentials"] = self.delete_model_credentials()
+        say("2/7", "reset: deleted " + ", ".join(f"{k}={v}" for k, v in n.items()) +
+            ("" if any(n.values()) else " (nothing old was found)"))
 
     # cleaners: each task removes what it made before, so one task can be run again on its own
     def _old_names(self) -> List[dict]:
@@ -411,24 +414,28 @@ class Setup:
         shops = {self.shop} | ({self.previous["display_name"]} if self.previous.get("display_name") else set())
         return name in exact or any(name.startswith(shop + " ") for shop in shops)
 
-    def delete_apps(self) -> None:
+    def delete_apps(self) -> int:
         """Delete this project's apps from earlier runs (our names, or starting with the shop name)."""
-        names = set(n["app"] for n in self._old_names())
+        names, count = set(n["app"] for n in self._old_names()), 0
         for app in self.con.get("/apps", params={"page": 1, "limit": 100}).get("data", []):
             if self._ours(app.get("name") or "", names):
                 self.con.delete(f"/apps/{app['id']}")
                 say("2/7", f"deleted old app {app.get('name')}")
+                count += 1
+        return count
 
-    def delete_knowledge(self) -> None:
+    def delete_knowledge(self) -> int:
         """Delete this project's knowledge from earlier runs: our names, and every knowledge whose
         name starts with the shop name (e.g. older "Jong Stit สินค้า" / "Jong Stit เอกสาร"),
         so old vectors do not fill the plan's vector space."""
-        names = set(n["kb"] for n in self._old_names())
+        names, count = set(n["kb"] for n in self._old_names()), 0
         for ds in self.con.get("/datasets", params={"page": 1, "limit": 100}).get("data", []):
             name = ds.get("name") or ""
             if self._ours(name, names):
                 self.con.delete(f"/datasets/{ds['id']}")
                 say("2/7", f"deleted old knowledge {name}")
+                count += 1
+        return count
 
     def delete_endpoints(self) -> int:
         eps = self.con.get("/workspaces/current/endpoints/list/plugin",
@@ -437,15 +444,18 @@ class Setup:
             self.con.post("/workspaces/current/endpoints/delete", {"endpoint_id": ep["id"]})
         return len(eps)
 
-    def delete_plugin(self) -> None:
+    def delete_plugin(self) -> Dict[str, int]:
         old = self.plugin(PLUGIN_ID)
-        if old:
-            n_eps = self.delete_endpoints()
-            try:
-                self.con.post("/workspaces/current/plugin/uninstall", {"plugin_installation_id": old["id"]})
-                say("2/7", f"removed old plugin and {n_eps} endpoint(s)")
-            except Exception as e:  # a remote-debug plugin cannot be uninstalled
-                say("2/7", f"old plugin kept ({e.__class__.__name__}); {n_eps} endpoint(s) removed")
+        if not old:
+            return {"plugin": 0, "endpoints": 0}
+        n_eps = self.delete_endpoints()
+        try:
+            self.con.post("/workspaces/current/plugin/uninstall", {"plugin_installation_id": old["id"]})
+            say("2/7", f"removed old plugin and {n_eps} endpoint(s)")
+            return {"plugin": 1, "endpoints": n_eps}
+        except Exception as e:  # a remote-debug plugin cannot be uninstalled
+            say("2/7", f"old plugin kept ({e.__class__.__name__}); {n_eps} endpoint(s) removed")
+            return {"plugin": 0, "endpoints": n_eps}
 
     def wipe_all(self) -> Dict[str, int]:
         """Delete EVERYTHING in the Dify workspace: all apps, knowledge, endpoints and plugins (with
@@ -472,7 +482,7 @@ class Setup:
         return n
 
     def inventory(self) -> Dict[str, list]:
-        """列出工作區裡現有的東西（只有名稱，不含金鑰），用來確認重設或清空後已經沒有舊資料。"""
+        """List what is in the workspace (names only, no keys), to confirm no old data is left after a reset or wipe."""
         inv: Dict[str, list] = {}
         inv["apps"] = [a.get("name") for a in self.con.get("/apps", params={"page": 1, "limit": 100}).get("data", [])]
         inv["knowledge"] = [d.get("name") for d in
@@ -546,26 +556,31 @@ class Setup:
         else:
             raise ValueError(f"unknown task {task}")
 
-    def delete_model_credentials(self) -> None:
-        """Remove the credentials an earlier run added (only ours, by name)."""
+    def delete_model_credentials(self) -> int:
+        """Remove the credentials an earlier run added (only ours, by name); returns how many."""
         try:
             providers = self.con.get("/workspaces/current/model-providers").get("data", [])
         except Exception:
-            return
+            return 0
         prov = next((p for p in providers if p.get("provider") == OR_PROVIDER), None)
         if not prov:
-            return
+            return 0
+        count = 0
         custom = prov.get("custom_configuration") or {}
         for cred in custom.get("available_credentials") or []:
             if cred.get("credential_name") == CRED_NAME:
                 self.con.delete(f"/workspaces/current/model-providers/{OR_PROVIDER}/credentials",
                                 body={"credential_id": cred["credential_id"]})
+                count += 1
         for model in custom.get("custom_models") or []:
             names = [c.get("credential_name") for c in model.get("available_model_credentials") or []]
             if CRED_NAME in names:
                 self.con.delete(f"/workspaces/current/model-providers/{OR_PROVIDER}/models",
                                 body={"model": model["model"], "model_type": model["model_type"]})
-        say("2/7", "removed old OpenRouter credentials named " + CRED_NAME)
+                count += 1
+        if count:
+            say("2/7", f"removed {count} old OpenRouter credential(s) / model(s) named {CRED_NAME}")
+        return count
 
     # 3. OpenRouter
     def setup_models(self) -> Tuple[str, str]:

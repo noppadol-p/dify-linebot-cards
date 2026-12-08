@@ -1,6 +1,6 @@
 """
-scripts/build_difypkg.py 的測試：套件包含外掛需要的檔案，排除 .difyignore 列出的內容
-（docs、scripts、tests、.env、.venv），而且不會帶入任何密鑰檔。
+Tests for scripts/build_difypkg.py: the package contains the files the plugin needs, excludes what .difyignore lists
+(docs, scripts, tests, .env, .venv), and never includes any secret file.
 """
 import zipfile
 

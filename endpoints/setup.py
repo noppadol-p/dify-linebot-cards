@@ -1,13 +1,13 @@
 """
-一鍵設定 Webhook 端點：GET /setup 顯示表單、POST /setup 執行設定。
+One-click webhook setup endpoint: GET /setup shows the form, POST /setup applies the settings.
 
-使用者在 Dify 填好 Channel Secret / Access Token 後，用瀏覽器開啟本端點：
-  1. GET：預先算好本外掛的 Webhook URL（取自 Dify-Hook-Url，退回 Host 標頭），顯示確認表單
-  2. POST：核對使用者輸入的 Channel Secret → 呼叫 LINE API 設定 Webhook URL → 請 LINE 送測試事件
-     → 顯示結果（含 LINE 上「Use webhook」是否已開啟）
+After the user enters the Channel Secret / Access Token in Dify, they open this endpoint in a browser:
+    1. GET: work out this plugin's webhook URL in advance (from Dify-Hook-Url, falling back to the Host header) and show a confirmation form
+    2. POST: check the Channel Secret the user entered -> call the LINE API to set the webhook URL -> ask LINE to send a test event
+          -> show the result (including whether "Use webhook" is on in LINE)
 
-安全性：請求標頭可能被偽造（例如把 Host 改成攻擊者網域，藉此把客戶訊息導走），
-所以一定要先輸入正確的 Channel Secret 才會動到 LINE 的設定；Secret 走 POST 內容，不放在網址。
+Security: request headers can be forged (e.g. Host changed to an attacker's domain to divert customer messages),
+so LINE's settings are only touched after the correct Channel Secret is entered; the secret goes in the POST body, never in the URL.
 """
 import hmac
 import html
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 
 def derive_webhook_url(request: Request) -> str:
-    """推算本外掛 webhook（POST /）的公開網址；推算不出來時回傳空字串讓使用者自行填寫。"""
+    """Work out the public URL of this plugin's webhook (POST /); return an empty string when it cannot, so the user fills it in."""
     hook = (request.headers.get("Dify-Hook-Url") or "").strip().split("?", 1)[0].rstrip("/")
     if hook:
         if hook.endswith(SETUP_PATH):
@@ -66,7 +66,7 @@ def _form(webhook_url: str, error: str = "", status: int = 200) -> Response:
 
 
 class SetupEndpoint(Endpoint):
-    """用瀏覽器一鍵把 LINE 的 Webhook URL 設成本外掛。"""
+    """Set LINE's webhook URL to this plugin with one click in the browser."""
 
     def _invoke(self, request: Request, values: Mapping, settings: Mapping) -> Response:
         secret = settings.get("channel_secret") or ""

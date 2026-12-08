@@ -1,9 +1,9 @@
 """
-LINE Messaging API 封裝。
+LINE Messaging API wrapper.
 
-以 requests 直接呼叫 REST API，不依賴已棄用的 line-bot-sdk v1 介面。
-所有方法都不會把網路錯誤往外拋（除了 download_content），
-因為送訊息失敗時外掛仍必須對 LINE webhook 回 200。
+Calls the REST API directly with requests instead of the deprecated line-bot-sdk v1 interface.
+No method raises network errors to the caller (except download_content),
+because the plugin must still return 200 to the LINE webhook when sending a message fails.
 """
 import base64
 import hashlib
@@ -21,12 +21,12 @@ logger = logging.getLogger(__name__)
 
 
 def verify_signature(channel_secret: str, body: str, signature: str) -> bool:
-    """模組層級的簽名驗證函式，方便在 controller 直接匯入使用。"""
+    """Module-level signature check function, so the controller can import it directly."""
     return LineClient.verify_signature(channel_secret, body, signature)
 
 
 def push_target(source: dict) -> dict:
-    """由 webhook 事件的 source 決定 push 的目標（群組 > 聊天室 > 使用者）。"""
+    """Pick the push target from the webhook event source (group > room > user)."""
     if source.get("groupId"):
         return {"type": "group", "id": source["groupId"]}
     if source.get("roomId"):
@@ -35,39 +35,39 @@ def push_target(source: dict) -> dict:
 
 
 class LineClient:
-    """對單一 LINE 官方帳號（一組 channel access token）的 API 客戶端。"""
+    """API client for a single LINE Official Account (one channel access token)."""
 
     def __init__(self, channel_access_token: str):
         self.token = channel_access_token
-        # 所有請求共用的授權標頭
+        # Authorization header shared by all requests
         self._headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {channel_access_token}",
         }
 
-    # ── 簽名 ──────────────────────────────────────────
+    # ── Signature ──────────────────────────────────────
 
     @staticmethod
     def sign(channel_secret: str, body: str) -> str:
-        """依 LINE 規範計算 body 的 HMAC-SHA256 簽名（base64）。"""
+        """Compute the HMAC-SHA256 signature (base64) of the body as LINE specifies."""
         digest = hmac.new(channel_secret.encode("utf-8"), body.encode("utf-8"), hashlib.sha256).digest()
         return base64.b64encode(digest).decode("utf-8")
 
     @staticmethod
     def verify_signature(channel_secret: str, body: str, signature: str) -> bool:
-        """以常數時間比對驗證 X-Line-Signature，避免時序攻擊。"""
+        """Verify X-Line-Signature with a constant-time comparison to prevent timing attacks."""
         if not signature:
             return False
         return hmac.compare_digest(LineClient.sign(channel_secret, body), signature)
 
-    # ── 送訊息 ────────────────────────────────────────
+    # ── Sending messages ──────────────────────────────
 
     def send(self, target: dict, reply_token: Optional[str], messages: List[dict]) -> bool:
         """
-        送出訊息：有 reply token 就先用 reply（免費），失敗（例如 token 過期）再改 push。
+        Send messages: use reply (free) first when there is a reply token; on failure (e.g. the token expired) use push.
 
         Returns:
-            是否成功送出
+            whether the messages were sent
         """
         messages = messages[:LINE_MAX_MESSAGES]
         if reply_token and self.reply(reply_token, messages):
@@ -75,7 +75,7 @@ class LineClient:
         return self.push(target["id"], messages)
 
     def reply(self, reply_token: str, messages: List[dict]) -> bool:
-        """以 reply token 回覆；LINE 回非 200 時回傳 False 讓呼叫端改用 push。"""
+        """Reply with the reply token; return False when LINE returns non-200 so the caller uses push."""
         try:
             resp = requests.post(
                 f"{LINE_API}/bot/message/reply", headers=self._headers,
@@ -89,7 +89,7 @@ class LineClient:
         return False
 
     def push(self, to: str, messages: List[dict]) -> bool:
-        """主動推送訊息（計入官方帳號每月額度）。"""
+        """Push messages proactively (counts toward the Official Account's monthly quota)."""
         try:
             resp = requests.post(
                 f"{LINE_API}/bot/message/push", headers=self._headers,
@@ -102,10 +102,10 @@ class LineClient:
             logger.error("LINE push error: %s", e)
         return False
 
-    # ── 輔助 API ──────────────────────────────────────
+    # ── Helper APIs ───────────────────────────────────
 
     def show_loading(self, chat_id: str, seconds: int = 20) -> None:
-        """顯示「正在輸入」載入動畫；只對一對一聊天有效，任何錯誤都忽略。"""
+        """Show the "typing" loading animation; works only in one-on-one chats, all errors are ignored."""
         try:
             resp = requests.post(
                 f"{LINE_API}/bot/chat/loading/start", headers=self._headers,
@@ -118,11 +118,11 @@ class LineClient:
 
     def get_quota(self) -> Optional[Dict]:
         """
-        查詢本月訊息額度。
+        Get this month's message quota.
 
         Returns:
             {"type": "limited"|"none", "limit": int|None, "used": int, "remaining": int|None}
-            API 失敗時回傳 None。type 為 none 表示無上限，remaining 為 None。
+            Returns None when the API fails. type none means no limit, and remaining is None.
         """
         try:
             q = requests.get(f"{LINE_API}/bot/message/quota", headers=self._headers, timeout=LINE_HTTP_TIMEOUT)
@@ -148,7 +148,7 @@ class LineClient:
             return None
 
     def get_profile(self, source: dict) -> Tuple[Optional[str], Optional[str]]:
-        """取得使用者顯示名稱與頭像網址；群組與聊天室要走成員專用端點。"""
+        """Get the user's display name and profile picture URL; groups and rooms use the member-specific endpoints."""
         uid = source.get("userId")
         if not uid:
             return None, None
@@ -167,10 +167,10 @@ class LineClient:
             logger.debug("LINE profile error: %s", e)
         return None, None
 
-    # ── Webhook 設定（給 /setup 端點用）────────────────
+    # ── Webhook settings (for the /setup endpoint) ───────
 
     def set_webhook(self, url: str) -> Tuple[bool, str]:
-        """把官方帳號的 Webhook URL 設成 url；回傳 (是否成功, 錯誤說明)。"""
+        """Set the Official Account's webhook URL to url; return (success, error message)."""
         try:
             resp = requests.put(
                 f"{LINE_API}/bot/channel/webhook/endpoint", headers=self._headers,
@@ -185,7 +185,7 @@ class LineClient:
             return False, str(e)
 
     def get_webhook_info(self) -> Optional[Dict]:
-        """查詢目前的 Webhook 設定：{"endpoint": str, "active": bool}；失敗回傳 None。"""
+        """Get the current webhook settings: {"endpoint": str, "active": bool}; return None on failure."""
         try:
             resp = requests.get(f"{LINE_API}/bot/channel/webhook/endpoint",
                                 headers=self._headers, timeout=LINE_HTTP_TIMEOUT)
@@ -197,7 +197,7 @@ class LineClient:
         return None
 
     def test_webhook(self, url: str) -> Optional[Dict]:
-        """請 LINE 對 url 送一次測試事件；回傳 LINE 的結果（含 success），失敗回傳 None。"""
+        """Ask LINE to send one test event to url; return LINE's result (including success), or None on failure."""
         try:
             resp = requests.post(f"{LINE_API}/bot/channel/webhook/test", headers=self._headers,
                                  json={"endpoint": url}, timeout=LINE_HTTP_TIMEOUT)
@@ -209,7 +209,7 @@ class LineClient:
         return None
 
     def download_content(self, message_id: str) -> bytes:
-        """下載使用者傳來的圖片或檔案內容；失敗時拋出例外由呼叫端處理。"""
+        """Download the image or file content the user sent; raises on failure for the caller to handle."""
         resp = requests.get(
             f"{LINE_DATA_API}/bot/message/{message_id}/content",
             headers={"Authorization": f"Bearer {self.token}"}, timeout=LINE_DOWNLOAD_TIMEOUT,

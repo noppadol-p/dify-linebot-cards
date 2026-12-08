@@ -1,6 +1,6 @@
 """
-scripts/browser_util.py 的測試（不開瀏覽器）：關閉瀏覽器前儲存 cookie（包含 session cookie），
-下次開啟時放回，過期的略過；瀏覽器已被使用者關閉時保留上次的檔案。
+Tests for scripts/browser_util.py (no browser opened): cookies (including session cookies) are saved before the browser closes,
+restored on the next start with expired ones skipped; if the user already closed the browser, the previous file is kept.
 """
 import json
 import time
@@ -41,7 +41,7 @@ def test_close_saves_session_cookies_and_launch_restores_them(tmp_path):
 def test_closed_browser_keeps_last_saved_cookies(tmp_path):
     bu.save_cookies(FakeCtx([SESSION]), tmp_path)
     assert bu.save_cookies(FakeCtx(closed=True), tmp_path) is False
-    bu.close_chrome(FakeCtx(closed=True), tmp_path)       # 不拋例外
+    bu.close_chrome(FakeCtx(closed=True), tmp_path)       # does not raise
     saved = json.loads((tmp_path / "saved-cookies.json").read_text(encoding="utf-8"))
     assert saved == [SESSION]
 
@@ -61,29 +61,29 @@ def test_click_guard_limits_repeats_and_backs_off():
     now = [1000.0]
     slept = []
     g = bu.ClickGuard(cooldown=45, max_tries=3, clock=lambda: now[0], sleep=slept.append)
-    assert g.allow("google") and not g.allow("google")          # 45 秒內不重按
+    assert g.allow("google") and not g.allow("google")          # no re-click within 45 seconds
     now[0] += 46
     assert g.allow("google")
     now[0] += 46
     assert g.allow("google")
     now[0] += 46
-    assert not g.allow("google")                                # 每次執行最多 3 次
+    assert not g.allow("google")                                # at most 3 times per run
     assert g.allow("other")
     g.wait(say=lambda m: None)
     g.wait(say=lambda m: None)
-    assert slept == [60, 120]                                   # 429 時等待時間加倍
+    assert slept == [60, 120]                                   # wait time doubles on 429
 
 
 def test_click_guard_counts_only_clicks_that_happened():
     now = [0.0]
     g = bu.ClickGuard(cooldown=45, clock=lambda: now[0])
-    assert not g.click("sign-in", lambda: False)     # 頁面還沒載好：不算一次
-    assert g.click("sign-in", lambda: True)          # 馬上可以再試
-    assert not g.click("sign-in", lambda: True)      # 真的按過了才進冷卻
+    assert not g.click("sign-in", lambda: False)     # page not loaded yet: does not count as a click
+    assert g.click("sign-in", lambda: True)          # can retry right away
+    assert not g.click("sign-in", lambda: True)      # cooldown starts only after a real click
 
 
 def test_shared_chrome_tabs_are_per_script(monkeypatch):
-    """多個 setup 腳本共用同一個 Chrome：每個腳本只看到、只關閉自己的分頁。"""
+    """Several setup scripts share one Chrome: each script sees and closes only its own tabs."""
     class P:
         def __init__(self, url="about:blank"):
             self.url, self.closed = url, False
@@ -115,12 +115,13 @@ def test_open_tabs_unsure_keeps_chrome(monkeypatch):
 
 
 def test_dify_menus_use_the_account_language():
-    # Dify 的語言取自 locale cookie；本專案的 Chrome 是 en-US，所以照帳號語言設定 cookie（手冊截圖是泰文）
+    # Dify reads the locale cookie only on the first load and then deletes it; other pages use the browser language (this project's Chrome is en-US).
+    # So requests to the Dify domain send Accept-Language, and navigator.language is also set to the account language (manual screenshots are in Thai)
     from scripts import dify_console as dc
 
     class Ctx:
         def __init__(self):
-            self.jar = []
+            self.jar, self.scripts, self.routes, self.pages = [], [], [], []
 
         def cookies(self):
             return list(self.jar)
@@ -128,17 +129,39 @@ def test_dify_menus_use_the_account_language():
         def add_cookies(self, cs):
             self.jar += cs
 
+        def add_init_script(self, js):
+            self.scripts.append(js)
+
+        def route(self, pattern, handler):
+            self.routes.append((pattern, handler))
+
     ctx = Ctx()
-    ctx.pages = []
     assert dc.use_account_language(ctx, "https://cloud.dify.ai", "th-TH") is True
     assert ctx.jar == [{"name": "locale", "value": "th-TH", "domain": "cloud.dify.ai", "path": "/"}]
+    assert [p for p, _ in ctx.routes] == ["https://cloud.dify.ai/**"]        # only the Dify site
+    assert "'cloud.dify.ai'" in ctx.scripts[0] and "'th-TH'" in ctx.scripts[0]
+
+    class Route:
+        class request:
+            headers = {"accept-language": "en-US,en;q=0.9", "x": "1"}
+
+        def continue_(self, headers):
+            self.sent = headers
+
+    r = Route()
+    ctx.routes[0][1](r)
+    assert r.sent == {"accept-language": "th-TH,th;q=0.9", "x": "1"}
     assert dc.use_account_language(ctx, "https://cloud.dify.ai", "th-TH") is False     # already set
     assert dc.use_account_language(ctx, "https://cloud.dify.ai", None) is False
+    assert len(ctx.routes) == 1
     assert dc.DEFAULT_LANGUAGE == "th-TH"
+    fresh = Ctx()
+    dc.default_language(fresh, "https://cloud.dify.ai")
+    assert fresh._dify_language == "th-TH" and len(fresh.routes) == 1
 
 
 def test_dify_is_never_signed_in_automatically():
-    # 使用者決定：Dify 不自動登入，START.MD 先檢查；setup 只等待使用者自己登入
+    # User's decision: Dify is not signed in automatically; START.MD checks first, and setup only waits for the user to sign in
     import inspect
     from scripts import dify_console as dc, dify_setup as ds
     assert inspect.signature(dc.open_console).parameters["auto_login"].default is False
@@ -146,7 +169,7 @@ def test_dify_is_never_signed_in_automatically():
 
 
 def test_a_visible_line_secret_means_no_picture():
-    # 未遮蔽的 LINE Channel secret（32 位十六進位）或長 token 出現在畫面上時不截圖
+    # Do not take a screenshot while an unmasked LINE Channel secret (32 hex digits) or a long token is on screen
     from scripts import browser_util as bu
 
     class Loc:

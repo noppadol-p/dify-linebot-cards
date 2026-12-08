@@ -1,6 +1,6 @@
 """
-scripts/auto_setup.py 的測試：任務依序執行、失敗就停下並告知從哪個任務繼續，
---continue / --from / --only 只跑尚未完成或指定的任務，--resume 會傳給各步驟。
+Tests for scripts/auto_setup.py: tasks run in order; on failure it stops and says which task to continue from;
+--continue / --from / --only run only unfinished or chosen tasks; --resume is passed on to each step.
 """
 from scripts import auto_setup as au
 
@@ -35,7 +35,7 @@ def test_stops_and_says_how_to_continue(tmp_path, capsys):
     assert "STOPPED at task 7/11 dify-knowledge" in out and "--from dify-knowledge" in out
     assert au.load_done(prog) == ["crawl", "openrouter", "knowledge-check", "line", "dify-reset", "dify-models"]
 
-    # 從失敗的任務繼續：前面完成的不再跑
+    # Continue from the failed task: tasks finished before it do not run again
     seen.clear()
     assert au.run(["--continue"], runner=lambda cmd, cwd: seen.append(cmd) or 0, progress=prog) == 0
     assert [n[1] for n in names(seen)] == ["knowledge", "app", "plugin", "endpoint", ""]

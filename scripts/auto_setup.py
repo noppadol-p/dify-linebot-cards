@@ -28,6 +28,17 @@ from typing import List, Tuple
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+
+
+def python_cmd(exe: str = None, root: Path = None) -> str:
+    """The python to type in a "continue with" message: the project .venv one (e.g. .venv\\Scripts\\python),
+    not a bare "python", which may be another Python without the packages."""
+    exe, root = Path(exe or sys.executable), Path(root or ROOT)
+    try:
+        rel = exe.resolve().relative_to(root.resolve())
+    except (ValueError, OSError):
+        return "python"
+    return str(rel.with_suffix("")) if rel.suffix.lower() == ".exe" else str(rel)
 PROGRESS = ROOT / ".setup.progress.json"
 
 # (task id, Thai title, script + args)
@@ -185,7 +196,7 @@ def run(argv=None, runner=watched_call, progress: Path = PROGRESS) -> int:
         title, task_args = TASKS[i - 1][1], TASKS[i - 1][2]
         print(f"\n=== task {i}/{len(TASKS)} {tid}: {title} ===", flush=True)
         os.environ["SETUP_TASK"] = tid
-        set_status(state="running", task=tid, index=i, total=len(TASKS), title=title, task_started=time.time(),
+        set_status(state="running", python=python_cmd(), task=tid, index=i, total=len(TASKS), title=title, task_started=time.time(),
                    last_line="", last_output=time.time(), recent=[])
         run_log(f"=== task {i}/{len(TASKS)} {tid}: {title} ===")
         t0 = time.time()
@@ -193,10 +204,11 @@ def run(argv=None, runner=watched_call, progress: Path = PROGRESS) -> int:
         code = runner([sys.executable, str(HERE / cmd[0]), *cmd[1:]], cwd=str(ROOT))
         if code != 0:
             run_log(f"STOPPED, exit code {code}")
-            set_status(state="failed", exit_code=code, next_command=f"python scripts/auto_setup.py --from {tid}")
+            nxt = f"{python_cmd()} scripts/auto_setup.py --from {tid}"
+            set_status(state="failed", exit_code=code, next_command=nxt)
             print(f"\nSTOPPED at task {i}/{len(TASKS)} {tid} ({title}), exit code {code}.\n"
                   f"Fix the problem, then continue from this task:\n"
-                  f"  python scripts/auto_setup.py --from {tid}")
+                  f"  {nxt}")
             return code
         done.append(tid)
         save_done(done, progress, run_id)

@@ -1,8 +1,8 @@
 """
-session.storage 的封裝：對話 ID 持久化、webhook 事件去重、圖片暫存。
+Wrapper around session.storage: conversation ID persistence, webhook event de-duplication, image cache.
 
-儲存層是簡單的 key-value（值為 bytes），任何錯誤都不往外拋，
-因為儲存失敗不應讓使用者收不到回覆。
+The storage layer is a simple key-value store (values are bytes); no error is raised to the caller,
+because a storage failure should not keep the user from getting a reply.
 """
 import hashlib
 import hmac
@@ -19,15 +19,15 @@ logger = logging.getLogger(__name__)
 
 def conversation_key(channel_secret: str, source: dict) -> str:
     """
-    對話 ID 的儲存 key。群組 > 聊天室 > 使用者。
-    格式沿用 0.0.5 版（channel_secret + "_" + id），升級後既有對話才能延續。
+    Storage key for the conversation ID. Group > room > user.
+    Keeps the 0.0.5 format (channel_secret + "_" + id) so existing conversations continue after an upgrade.
     """
     target = source.get("groupId") or source.get("roomId") or source.get("userId")
     return f"{channel_secret}_{target}"
 
 
 class ConversationStore:
-    """每個 LINE 對象（使用者／群組／聊天室）對應一個 Dify conversation_id。"""
+    """Each LINE target (user / group / room) maps to one Dify conversation_id."""
 
     def __init__(self, storage, channel_secret: str):
         self.storage = storage
@@ -58,18 +58,18 @@ class ConversationStore:
 
 class EventDeduper:
     """
-    以 webhookEventId 去重，避免 LINE 重送同一事件時重複呼叫 Dify。
-    清單存在 storage 內，只保留最近 max_items 筆。
+    De-duplicate by webhookEventId so Dify is not called twice when LINE redelivers the same event.
+    The list is kept in storage, holding only the latest max_items entries.
     """
 
     def __init__(self, storage, channel_secret: str, max_items: int = DEDUP_MAX_ITEMS):
         self.storage = storage
-        # 以 secret 雜湊當命名空間，避免不同端點互相干擾，也不把 secret 寫進 key
+        # Use a hash of the secret as namespace so endpoints do not interfere, and the secret is never written into a key
         self.key = f"{hashlib.sha256(channel_secret.encode('utf-8')).hexdigest()[:8]}_dedup"
         self.max_items = max_items
 
     def is_duplicate(self, event_id: Optional[str]) -> bool:
-        """已處理過回傳 True；否則記錄後回傳 False。沒有 ID 的事件一律視為新事件。"""
+        """Return True if already processed; otherwise record it and return False. Events without an ID are always treated as new."""
         if not event_id:
             return False
         try:
@@ -91,10 +91,10 @@ class EventDeduper:
 
 class ImageCache:
     """
-    暫存 LINE 圖片，讓 Dify 能以外掛自己的公開網址抓取（不需 Dify API 金鑰）。
+    Cache LINE images so Dify can fetch them from the plugin's own public URL (no Dify API key needed).
 
-    token 格式：<nonce>.<expiry>.<sig>，sig 為以 channel_secret 對 nonce 與 expiry 做的 HMAC，
-    因此 token 無法被猜出或竄改，且有時效；圖片內容存在 storage，key 只含 nonce。
+    Token format: <nonce>.<expiry>.<sig>, where sig is an HMAC of nonce and expiry keyed with channel_secret,
+    so the token cannot be guessed or tampered with and it expires; the image content is in storage, and the key holds only the nonce.
     """
 
     def __init__(self, storage, channel_secret: str, ttl_seconds: int = IMAGE_CACHE_TTL_SECONDS):
@@ -110,7 +110,7 @@ class ImageCache:
         return f"{self.ns}_img_{nonce}"
 
     def _parse(self, token: str) -> Optional[str]:
-        """驗證 token 的簽名與時效；有效時回傳 nonce，否則 None。"""
+        """Verify the token's signature and expiry; return the nonce when valid, otherwise None."""
         try:
             nonce, expiry, sig = token.split(".")
         except (ValueError, AttributeError):
@@ -125,16 +125,16 @@ class ImageCache:
         return nonce
 
     def put(self, content: bytes, mimetype: str) -> str:
-        """存入圖片並回傳可放進網址的 token。"""
+        """Store the image and return a token that can be put in a URL."""
         nonce = secrets.token_hex(16)
         expiry = str(int(time.time()) + self.ttl)
         token = f"{nonce}.{expiry}.{self._sign(nonce, expiry)}"
-        # 內容格式：mimetype + 換行 + 二進位內容
+        # Content format: mimetype + newline + binary content
         self.storage.set(self._key(nonce), mimetype.encode("utf-8") + b"\n" + content)
         return token
 
     def get(self, token: str) -> Optional[Tuple[bytes, str]]:
-        """以 token 取回 (內容, mimetype)；token 無效、過期或已刪除時回傳 None。"""
+        """Get (content, mimetype) by token; return None when the token is invalid, expired or deleted."""
         nonce = self._parse(token)
         if not nonce:
             return None

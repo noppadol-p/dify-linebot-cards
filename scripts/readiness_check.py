@@ -50,7 +50,7 @@ def read_env(path: Path) -> Dict[str, str]:
 
 
 def debug_env(root: Path) -> Dict[str, str]:
-    """remote debug 的值：scripts/fetch_debug_key.py 寫在 .setup.env（自動產生）；.env 有值時以 .env 為準。"""
+    """Remote-debug values: scripts/fetch_debug_key.py writes them to .setup.env (generated); a value in .env wins."""
     env: Dict[str, str] = {}
     for name in (".setup.env", ".env"):
         if (root / name).exists():
@@ -124,7 +124,7 @@ def check_dependencies() -> Check:
     where = "virtual env" if sys.prefix != getattr(sys, "base_prefix", sys.prefix) else "system Python (not a .venv)"
     if missing:
         return Check("dependencies", FAIL, f"missing in {where}: " + ", ".join(missing),
-                     "Create .venv, then run: <venv python> -m pip install -r requirements.txt pytest")
+                     "Create .venv, then run: <venv python> -m pip install -r requirements-setup.txt")
     status = PASS if where == "virtual env" else WARN
     return Check("dependencies", status, f"all installed ({where})",
                  "" if status == PASS else "Prefer a project .venv so other projects are not affected")
@@ -132,7 +132,7 @@ def check_dependencies() -> Check:
 
 def check_tests(root: Path) -> Check:
     if importlib.util.find_spec("pytest") is None:
-        return Check("tests", FAIL, "pytest not installed", "Run: <venv python> -m pip install pytest")
+        return Check("tests", FAIL, "pytest not installed", "Run: <venv python> -m pip install -r requirements-setup.txt")
     proc = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
                           cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     last = (proc.stdout.strip().splitlines() or ["(no output)"])[-1]

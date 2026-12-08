@@ -1,5 +1,5 @@
 """
-Dify 端的服務：透過外掛 SDK 反向呼叫 Chatflow，以及上傳檔案。
+Dify-side services: invoke the Chatflow through the plugin SDK (reverse call) and upload files.
 """
 import logging
 import traceback
@@ -18,11 +18,11 @@ logger = logging.getLogger(__name__)
 
 
 class DifyTimeoutError(Exception):
-    """Dify 在限定秒數內沒有回應。"""
+    """Dify did not respond within the time limit."""
 
 
 class DifyChatService:
-    """以 session.app.chat.invoke 呼叫使用者在端點設定中選擇的 App。"""
+    """Invokes the App the user selected in the endpoint settings via session.app.chat.invoke."""
 
     def __init__(self, session, app_id: str, timeout: float = DIFY_TIMEOUT_SECONDS):
         self.session = session
@@ -32,12 +32,12 @@ class DifyChatService:
     def chat(self, query: str, inputs: Dict[str, Any],
              conversation_id: Optional[str]) -> Tuple[str, Optional[str]]:
         """
-        送一則訊息給 Dify App（blocking 模式），最多等待 self.timeout 秒。
+        Send one message to the Dify App (blocking mode), waiting at most self.timeout seconds.
 
         Returns:
             (answer, conversation_id)
         Raises:
-            DifyTimeoutError: 超過逾時秒數
+            DifyTimeoutError: the timeout was exceeded
         """
         params: Dict[str, Any] = {
             "app_id": self.app_id,
@@ -48,7 +48,7 @@ class DifyChatService:
         if conversation_id:
             params["conversation_id"] = conversation_id
 
-        # SDK 已 monkey-patch gevent，gevent.Timeout 能中斷等待中的網路 I/O
+        # The SDK has monkey-patched gevent, so gevent.Timeout can interrupt network I/O that is waiting
         timer = gevent.Timeout(self.timeout, DifyTimeoutError(
             f"Dify did not answer within {self.timeout:g}s"))
         timer.start()
@@ -61,11 +61,11 @@ class DifyChatService:
 
 class FileUploader:
     """
-    負責把 LINE 收到的檔案上傳到 Dify，並轉成 Chatflow 檔案變數所需的參數格式。
+    Uploads files received from LINE to Dify and turns them into the parameter format a Chatflow file variable needs.
 
-    上傳策略：
-    1. 優先使用外掛 SDK 的 session.file.upload（反向呼叫，不需 API 金鑰）。
-    2. 若 SDK 上傳失敗且使用者有填 Dify API 金鑰，退回呼叫 /files/upload REST API。
+    Upload strategy:
+    1. Prefer the plugin SDK's session.file.upload (reverse call, no API key needed).
+    2. If the SDK upload fails and the user has entered a Dify API key, fall back to the /files/upload REST API.
     """
 
     def __init__(self, session=None, dify_base_url="https://api.dify.ai/v1", dify_api_key=None):
@@ -77,15 +77,15 @@ class FileUploader:
     def _to_app_parameter(file_id: str, mimetype: str, via_sdk: bool,
                           preview_url: Optional[str] = None) -> Dict[str, Any]:
         """
-        把上傳結果組成 app.chat.invoke inputs 需要的檔案參數。
+        Build the file parameter that app.chat.invoke inputs need from the upload result.
 
-        三種引用方式（實測於 Dify Cloud 2026-09）：
-        - REST /files/upload 的檔案在 upload_files 表 → local_file + upload_file_id。
-        - SDK session.file.upload 的檔案在 tool_files 表，擁有者是 daemon 用的匿名 EndUser，
-          而 App 執行時會換成該 App 專屬的 EndUser，tool_file 引用會因擁有者不符被拒
-          （"ToolFile ... not found"）；local_file 則直接 "Invalid upload file"。
-        - 因此 SDK 路徑優先用 Dify 回傳的簽名預覽網址以 remote_url 引用，Dify 會自行抓取，
-          不經資料庫擁有者檢查；沒有預覽網址時才退回 tool_file。
+        Three ways to reference a file (tested on Dify Cloud 2026-09):
+        - Files from REST /files/upload are in the upload_files table -> local_file + upload_file_id.
+        - Files from SDK session.file.upload are in the tool_files table, owned by the daemon's anonymous EndUser,
+            but the App runs as its own EndUser, so a tool_file reference is rejected because the owner differs
+            ("ToolFile ... not found"); local_file fails right away with "Invalid upload file".
+        - So the SDK path prefers the signed preview URL returned by Dify, referenced as remote_url; Dify fetches it itself,
+            without the database owner check; only without a preview URL does it fall back to tool_file.
         """
         file_type = UploadFileResponse.Type.from_mime_type(mimetype).value
         if not via_sdk:
@@ -96,13 +96,13 @@ class FileUploader:
 
     def upload_file(self, filename: str, content: bytes, mimetype: str) -> Optional[Dict[str, Any]]:
         """
-        上傳檔案到 Dify 並回傳 Chatflow 檔案參數；全部失敗回傳 None。
+        Upload a file to Dify and return the Chatflow file parameter; return None if everything fails.
 
-        順序：
-        1. 有 API 金鑰時走 REST /files/upload，並帶 user=<daemon 呼叫 App 用的匿名 EndUser id>，
-           讓上傳者與 App 執行者是同一個 EndUser，通過 Dify 的檔案擁有者檢查（Dify Cloud 實測必要）。
-        2. 否則（或 REST 失敗）走 SDK session.file.upload；在有擁有者檢查的 Dify 上會被拒，
-           但舊版／自架 Dify 仍可用。
+        Order:
+        1. With an API key use REST /files/upload with user=<the anonymous EndUser id the daemon uses to invoke the App>,
+              so the uploader and the App runner are the same EndUser and pass Dify's file owner check (required on Dify Cloud, tested).
+        2. Otherwise (or if REST fails) use SDK session.file.upload; it is rejected on Dify versions with the owner check,
+              but still works on older / self-hosted Dify.
         """
         if self.dify_api_key and self.session is not None:
             user_id = self._resolve_dify_user_id(filename, mimetype)
@@ -122,11 +122,11 @@ class FileUploader:
 
     def _resolve_dify_user_id(self, filename: str, mimetype: str) -> Optional[str]:
         """
-        取得 daemon 對本端點做反向呼叫時使用的 EndUser id。
+        Get the EndUser id the daemon uses for reverse calls from this endpoint.
 
-        SDK 沒有直接提供，但「請求簽名上傳網址」的回應網址內含 user_id 查詢參數，
-        而呼叫 App 時 Dify 會以同一個 id 對應（或建立）該 App 的 EndUser，
-        所以用它當 REST 上傳的 user 就能讓檔案擁有者一致。
+        The SDK does not expose it directly, but the URL returned by "request a signed upload URL" contains a user_id query parameter,
+        and when invoking the App, Dify maps (or creates) the App's EndUser with the same id,
+        so using it as the user for the REST upload makes the file owners match.
         """
         try:
             for response in self.session.file._backwards_invoke(
@@ -142,7 +142,7 @@ class FileUploader:
         return None
 
     def upload_file_via_session(self, filename: str, content: bytes, mimetype: str) -> Optional[Dict[str, Any]]:
-        """透過外掛 SDK 的 session.file.upload 上傳檔案（不需 API 金鑰）。"""
+        """Upload a file through the plugin SDK's session.file.upload (no API key needed)."""
         if self.session is None:
             return None
         try:
@@ -159,10 +159,10 @@ class FileUploader:
     def upload_file_via_api(self, filename: str, content: bytes, mimetype: str,
                             user: Optional[str] = None) -> Optional[Dict[str, Any]]:
         """
-        呼叫 Dify /files/upload REST API（需 App API 金鑰）。內容以 bytes 傳遞，不寫暫存檔。
+        Call the Dify /files/upload REST API (needs the App API key). Content is passed as bytes; no temp file is written.
 
         Args:
-            user: 上傳者的 end user 識別；須與之後呼叫 App 的 EndUser 相同，檔案才可被 App 讀取
+            user: end user identifier of the uploader; must be the same EndUser that later invokes the App, or the App cannot read the file
         """
         if not self.dify_base_url or not self.dify_api_key:
             return None

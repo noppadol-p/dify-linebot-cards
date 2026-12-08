@@ -118,7 +118,7 @@ def main(argv=None) -> int:
                         except Exception:
                             pass
                         break
-                # 一行列出還沒登入的系統，AI 依此用紅字提醒使用者
+                # one line listing the systems not signed in yet; the AI uses it for the red warning to the user
                 print("WAITING: not signed in: " + ", ".join(waiting) + " (sign in on these tabs of the Chrome "
                       "window; the tabs stay open; run this script again to check)", flush=True)
                 code = 3

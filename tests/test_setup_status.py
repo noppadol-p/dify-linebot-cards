@@ -1,5 +1,5 @@
 """
-scripts/setup_status.py 的測試：能分辨執行中、計畫內等待、卡住、程式已結束、失敗與已知原因。
+Tests for scripts/setup_status.py: tells apart running, planned wait, stalled, process ended, failed, and known causes.
 """
 from scripts import setup_status as ss
 
@@ -58,3 +58,23 @@ def test_auto_setup_writes_status(tmp_path, monkeypatch):
     au.run(["--only", "crawl"], runner=lambda cmd, cwd: 0, progress=tmp_path / "p.json")
     data = ss.load(status)
     assert data["state"] == "done" and "crawl" in data["done"]
+
+
+def test_continue_command_uses_the_venv_python(tmp_path):
+    # The "ทำต่อด้วย" command must use the project's .venv python, not the system python
+    from scripts import auto_setup as au
+    exe = tmp_path / ".venv" / "Scripts" / "python.exe"
+    exe.parent.mkdir(parents=True)
+    exe.write_text("", encoding="utf-8")
+    assert au.python_cmd(str(exe), tmp_path).replace("\\", "/") == ".venv/Scripts/python"
+    assert au.python_cmd(str(tmp_path.parent / "python.exe"), tmp_path) == "python"
+    info = ss.diagnose(st(python=r".venv\Scripts\python"), NOW, dead)
+    assert info["next"] == r".venv\Scripts\python scripts/auto_setup.py --from dify-knowledge"
+
+
+def test_messaging_api_step_prints_progress():
+    # Enabling Messaging API takes several minutes: every step must print output, or auto_setup wrongly reports STALLED
+    import inspect
+    from scripts import line_setup as ls
+    src = inspect.getsource(ls.enable_messaging_api)
+    assert src.count("say(") >= 3

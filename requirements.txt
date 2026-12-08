@@ -1,11 +1,23 @@
-# Dify Marketplace 提交規範要求 dify_plugin >= 0.9.0；0.9.x 起需要 Python >= 3.12（manifest.yaml 的
-# meta.runner.version 已宣告 3.12，與 Dify 實際執行環境一致）
+# ── Plugin runtime dependencies ─────────────────────────────────────────────
+# This file is packed into linebot_cards.difypkg; Dify installs these packages on its server
+# when it installs the plugin, so only packages the plugin needs at run time belong here.
+# Setup / test tools (Playwright, pytest) go in requirements-setup.txt, never here
+# (they would make the plugin install on Dify slow or make it fail).
+#
+# Summary of what this repo needs (see README.md "Requirements"):
+#   System : Python 3.12+ · Google Chrome (setup automation) · git (optional, to clone)
+#   Plugin : this file (dify_plugin, Werkzeug, gevent, requests, markdown-it-py)
+#   Setup  : requirements-setup.txt = this file + playwright, pytest, PyYAML
+#   Install: <venv python> -m pip install -r requirements-setup.txt
+#
+# Dify Marketplace submission rules require dify_plugin >= 0.9.0; 0.9.x needs Python >= 3.12
+# (manifest.yaml meta.runner.version declares 3.12, the same as Dify's runtime)
 dify_plugin>=0.9.0,<0.11
-# 修補 safe_join Windows 裝置名漏洞（CVE-2026-27199 / CVE-2026-21860）；0.9.x 起 dify_plugin 鎖 Werkzeug>=3.1.8
+# Fixes the safe_join Windows device-name issue (CVE-2026-27199 / CVE-2026-21860); dify_plugin 0.9.x pins Werkzeug>=3.1.8
 Werkzeug>=3.1.8,<3.2
-# dify_plugin 0.9.x 起鎖定的下限，一併跟著升，避免與 SDK 內部相依衝突
+# Lower bounds pinned by dify_plugin 0.9.x, raised here too to avoid conflicts with the SDK's own dependencies
 gevent>=26.4.0
 requests>=2.33.1
-# LINE Messaging API 直接以 requests 呼叫（dify_plugin 已相依 requests）
-# Markdown 解析，用於 Markdown 轉 FlexMessage
+# The LINE Messaging API is called directly with requests (dify_plugin already depends on it)
+# Markdown parser, used to turn Markdown into a Flex message
 markdown-it-py~=3.0.0

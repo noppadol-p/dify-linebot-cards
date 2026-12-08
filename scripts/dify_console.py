@@ -87,30 +87,64 @@ class Console:
                          multipart={field: {"name": filename, "mimeType": mime, "buffer": data}})
 
 
-LOCALE_COOKIE = "locale"     # Dify 網頁的介面語言取自這個 cookie，沒有時用瀏覽器語言（本專案的 Chrome 是 en-US）
-DEFAULT_LANGUAGE = "th-TH"   # 使用者與手冊都是泰文
+LOCALE_COOKIE = "locale"     # Dify's UI language comes from this cookie; without it, the browser language (this project's Chrome is en-US)
+DEFAULT_LANGUAGE = "th-TH"   # users and the manual are in Thai
+
+
+LANG_JS = """(() => {
+  if (location.hostname !== %r) return;
+  const l = %r;
+  Object.defineProperty(navigator, 'language', {get: () => l});
+  Object.defineProperty(navigator, 'languages', {get: () => [l, l.split('-')[0]]});
+})()"""
+
+
+def dify_language(ctx, dify_url: str, language: str) -> bool:
+    """Make every Dify page in this context use `language` (e.g. th-TH).
+
+    Dify reads the locale cookie only on the first load and then deletes it; later pages use the browser
+    language (this project's Chrome is en-US), so setting only the cookie turns later screens (manual
+    screenshots) back to English. For the Dify domain only, this adds Accept-Language to requests and sets
+    the page's navigator.language to `language`; Google / OpenRouter / LINE are unchanged.
+    Set up once per context; a language change switches to the new value. Returns True when something changed."""
+    from urllib.parse import urlparse
+    host = urlparse(dify_url).hostname or ""
+    if not (host and language):
+        return False
+    state = getattr(ctx, "_dify_language", None)
+    if state == language:
+        return False
+    accept = f"{language},{language.split('-')[0]};q=0.9"
+
+    def handle(route):
+        try:
+            route.continue_(headers={**route.request.headers, "accept-language": getattr(ctx, "_dify_accept", accept)})
+        except Exception:
+            pass
+
+    ctx._dify_accept = accept
+    ctx.add_init_script(LANG_JS % (host, language))
+    if state is None:
+        ctx.route(f"https://{host}/**", handle)
+    ctx.add_cookies([{"name": LOCALE_COOKIE, "value": language, "domain": host, "path": "/"}])
+    ctx._dify_language = language
+    return True
 
 
 def default_language(ctx, dify_url: str) -> None:
-    """登入前還不知道帳號語言：先用 DEFAULT_LANGUAGE，讓登入畫面（手冊截圖）也是泰文；登入後改成帳號的語言。"""
-    from urllib.parse import urlparse
-    host = urlparse(dify_url).hostname or ""
-    if host and not any(c["name"] == LOCALE_COOKIE and host.endswith(c["domain"].lstrip(".")) for c in ctx.cookies()):
-        ctx.add_cookies([{"name": LOCALE_COOKIE, "value": DEFAULT_LANGUAGE, "domain": host, "path": "/"}])
+    """Before sign-in the account language is unknown: use DEFAULT_LANGUAGE so the sign-in screen (manual screenshots) is Thai too; after sign-in switch to the account's language."""
+    if getattr(ctx, "_dify_language", None) is None:
+        dify_language(ctx, dify_url, DEFAULT_LANGUAGE)
 
 
 def use_account_language(ctx, dify_url: str, language: Optional[str]) -> bool:
-    """讓 Dify 選單用帳號設定的語言（例如 th-TH），與使用者平常看到的一樣，截圖也一致。
-    只改 Dify 網域的 cookie，不改 Chrome 語言（Google / OpenRouter / LINE 的按鈕文字不變）。"""
+    """Show Dify menus in the account's language (e.g. th-TH), as the user normally sees them, so screenshots match.
+    Changes only the Dify domain, not the Chrome language (Google / OpenRouter / LINE button texts stay the same)."""
     from urllib.parse import urlparse
     from browser_util import own_pages
-    if not language:
+    if not dify_language(ctx, dify_url, language or ""):
         return False
     host = urlparse(dify_url).hostname or ""
-    if any(c["name"] == LOCALE_COOKIE and c["value"] == language and host.endswith(c["domain"].lstrip("."))
-           for c in ctx.cookies()):
-        return False
-    ctx.add_cookies([{"name": LOCALE_COOKIE, "value": language, "domain": host, "path": "/"}])
     for page in own_pages(ctx):
         if host and host in page.url:
             try:
@@ -124,8 +158,9 @@ def use_account_language(ctx, dify_url: str, language: Optional[str]) -> bool:
 def open_console(ctx, dify_url: str, timeout: int = 600, auto_login: bool = False) -> Console:
     """Open Dify in the browser and wait until the user is signed in; return a Console.
 
-    Dify 不自動登入（auto_login=False，使用者決定）：START.MD 先檢查 LINE 與 Dify 都已登入才開始安裝；
-    若中途登出，這裡只等待使用者在 Chrome 裡自己登入，不點 Google 按鈕。"""
+    Dify is never signed in automatically (auto_login=False, the user's decision): START.MD checks that LINE and
+    Dify are both signed in before the setup starts; if signed out mid-run, this only waits for the user to sign
+    in in Chrome and never clicks the Google button."""
     from browser_util import ClickGuard, PageShots, click_google_button, google_account_step, guarded, live_page, \
         own_pages, save_cookies
 

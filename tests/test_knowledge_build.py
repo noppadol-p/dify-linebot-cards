@@ -1,6 +1,6 @@
 """
-scripts/knowledge_build.py / knowledge_check.py 的測試：給 Dify 的檔案一段（空行之間）就是一個 chunk，
-內容完整、第一行說明是什麼；過長的段落在這裡切開並保留第一行；分段方式與 Dify 相同。
+Tests for scripts/knowledge_build.py / knowledge_check.py: in the files for Dify, one block (between blank lines) is one chunk,
+complete, with a first line saying what it is; overlong blocks are split here keeping the first line; splitting matches Dify's.
 """
 from scripts import knowledge_build as kb
 from scripts import knowledge_check as kc

@@ -1,6 +1,6 @@
 """
-scripts/fetch_debug_key.py 的測試（不開瀏覽器）：console API 前綴辨識、回應驗證、
-寫入 .env 時保留其他行、從 .env.example 建立 .env。
+Tests for scripts/fetch_debug_key.py (no browser opened): console API prefix detection, response validation,
+other lines kept when writing .env, and .env created from .env.example.
 """
 import pytest
 

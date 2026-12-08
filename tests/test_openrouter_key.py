@@ -1,6 +1,6 @@
 """
-scripts/openrouter_key.py 的測試（不連網）：從頁面文字找出金鑰、有效金鑰不會重建、
-輸出不含金鑰。
+Tests for scripts/openrouter_key.py (offline): finding the key in the page text, a valid key is not recreated,
+and the output never contains the key.
 """
 from scripts import openrouter_key as ok
 
@@ -100,7 +100,7 @@ def test_google_icon_button_by_aria_label():
 
 
 def test_keys_page_and_new_key_button():
-    # 2026-12：金鑰頁變成 /workspace-redirect/keys，按鈕叫 "New key"
+    # 2026-12: the keys page moved to /workspace-redirect/keys and the button is called "New key"
     assert ok.on_keys_page("https://openrouter.ai/workspace-redirect/keys")
     assert ok.on_keys_page("https://openrouter.ai/settings/keys")
     assert not ok.on_keys_page("https://openrouter.ai/keys-docs") and not ok.on_keys_page("https://openrouter.ai/")

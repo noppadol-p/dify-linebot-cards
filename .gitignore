@@ -170,7 +170,7 @@ cython_debug/
 # Vscode
 .vscode/
 
-# 遠端除錯輸出
+# remote-debug output
 remote_debug.log*
 exit.code
 

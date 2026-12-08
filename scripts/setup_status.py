@@ -117,9 +117,8 @@ def diagnose(st: Dict, now: float = None, alive=pid_alive) -> Dict:
         return info
     if alive(st.get("pid")) is False:
         info["state"] = "dead"
-        info["say"] = (f"โปรแกรมหยุดไปแล้วโดยไม่ได้แจ้ง (task {st.get('task')}) "
-                       f"ทำต่อด้วย: python scripts/auto_setup.py --from {st.get('task')}")
-        info["next"] = f"python scripts/auto_setup.py --from {st.get('task')}"
+        info["next"] = f"{st.get('python') or 'python'} scripts/auto_setup.py --from {st.get('task')}"
+        info["say"] = f"โปรแกรมหยุดไปแล้วโดยไม่ได้แจ้ง (task {st.get('task')}) ทำต่อด้วย: {info['next']}"
         return info
     for pat, todo in USER_ACTION:
         if re.search(pat, st.get("last_line", ""), re.I):

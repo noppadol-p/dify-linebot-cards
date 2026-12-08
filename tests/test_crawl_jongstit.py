@@ -1,6 +1,6 @@
 """
-scripts/crawl_jongstit.py 的測試（不連網）：商品頁解析、重量單位修正、圖片網址編碼、
-每次執行先清掉舊資料。
+Tests for scripts/crawl_jongstit.py (offline): product page parsing, weight unit fix, image URL encoding,
+and clearing old data on every run.
 """
 from scripts import crawl_jongstit as cj
 
@@ -27,7 +27,7 @@ def test_parse_product():
     assert p.specs["น้ำหนักผ้า"] == "234 GSM (ปรับได้)" and p.gsm == "234 gsm"
     assert p.fabric_types == ["ผ้าถัก Circular Knit"] and p.fabric_slug == "circular-knit-fabric"
     assert p.applications == ["ผ้าสำหรับทำ ชุดกีฬา"]
-    # 卡片用 og 圖片的 .jpg 版本（LINE 不支援 WebP）
+    # Cards use the .jpg version of the og image (LINE does not support WebP)
     assert p.image == "https://www.jongstit.com/th/images/og-8691-19162.jpg"
 
 
@@ -49,10 +49,10 @@ def test_write_all_clears_crawled_data_and_keeps_company_docs(tmp_path, monkeypa
     (out / "company" / "ข้อมูลบริษัท.md").write_text("# ข้อมูลบริษัท", encoding="utf-8")
     p = cj.parse_product(PRODUCT, "https://www.jongstit.com/th/product/rib-fabric-r106-bb4227")
     counts = cj.write_all([p], [], [], [])
-    assert not stale.exists()                                  # 爬蟲資料每次重建
+    assert not stale.exists()                                  # crawled data is rebuilt every run
     md = (out / "products" / "circular-knit-fabric.md").read_text(encoding="utf-8")
     assert "## ผ้าริบ | R106-BB4227" in md and "ลิงก์สินค้า: https://" in md
-    # 公司文件是人工撰寫的，保留不動
+    # Company documents are hand-written and are kept untouched
     assert (out / "company" / "ข้อมูลบริษัท.md").read_text(encoding="utf-8") == "# ข้อมูลบริษัท"
     assert counts["products"] == 1 and counts["company_docs"] == 1
 

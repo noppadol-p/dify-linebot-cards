@@ -1,6 +1,6 @@
 """
-scripts/line_setup.py 的測試（不開瀏覽器）：從頁面文字取出 Channel ID / secret / token，
-.env 的 LINE 設定與預設值，以及只認名稱完全相同的 OA。
+Tests for scripts/line_setup.py (no browser opened): Channel ID / secret / token taken from the page text,
+LINE settings in .env and their defaults, and only an OA with exactly the same name is accepted.
 """
 from scripts import line_setup as ls
 
@@ -30,7 +30,7 @@ def test_settings_defaults_and_channel_name(tmp_path):
 def test_switch_labels():
     assert ls.GREETING.search("ข้อความทักทายเพื่อนใหม่ ส่งข้อความอัตโนมัติ...")
     assert ls.AUTO_REPLY.search("ข้อความตอบกลับอัตโนมัติ ส่งข้อความตอบอัตโนมัติ...")
-    # 「แชท」列的說明提到其他功能也不能誤判
+    # A description in the "แชท" row that mentions other features must not be misread either
     assert not ls.AUTO_REPLY.search("ข้อความทักทายเพื่อนใหม่ เปิดหน้าจอตั้งค่าข้อความตอบกลับอัตโนมัติ")
     assert ls.WEBHOOK.search("Webhook โปรดตั้งค่า URL Webhook")
 

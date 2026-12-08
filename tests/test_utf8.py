@@ -1,5 +1,5 @@
 """
-所有腳本讀寫文字檔、子程序輸出都要明確使用 UTF-8（Windows 預設編碼不是 UTF-8，泰文會變亂碼）。
+Every script must use UTF-8 explicitly for text file I/O and subprocess output (the Windows default encoding is not UTF-8, so Thai text gets garbled).
 """
 import re
 from pathlib import Path
@@ -10,7 +10,7 @@ CALL = re.compile(r"\.(read_text|write_text)\(|\bopen\(|subprocess\.(run|Popen|c
 
 
 def calls(text):
-    """每個呼叫連同括號內參數（跨行）一起取出。"""
+    """Extract each call together with its parenthesized arguments (across lines)."""
     for m in CALL.finditer(text):
         depth, i = 0, m.end() - 1
         while i < len(text):

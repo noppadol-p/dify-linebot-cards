@@ -1,6 +1,6 @@
 """
-LineClient 的單元測試：簽名驗證、reply 失敗改 push、載入動畫、額度查詢、內容下載。
-所有 HTTP 呼叫都以 patch requests 取代，不會真的連到 LINE。
+Unit tests for LineClient: signature check, push when reply fails, loading animation, quota lookup, content download.
+All HTTP calls are replaced by patching requests; nothing really connects to LINE.
 """
 import base64
 import hashlib
@@ -15,13 +15,13 @@ TOKEN = "test-token"
 
 
 def _resp(status=200, json_data=None, text=""):
-    """建立假的 requests.Response。"""
+    """Create a fake requests.Response."""
     r = MagicMock(status_code=status, text=text)
     r.json.return_value = json_data if json_data is not None else {}
     return r
 
 
-# ── 簽名 ──────────────────────────────────────────────
+# ── Signature ──────────────────────────────────────────────
 
 def test_verify_signature_accepts_valid_signature():
     body = '{"events":[]}'
@@ -39,7 +39,7 @@ def test_verify_signature_rejects_empty_signature():
     assert LineClient.verify_signature(SECRET, "{}", "") is False
 
 
-# ── 送訊息：reply 優先，失敗改 push ─────────────────────
+# ── Sending messages: reply first, push on failure ─────────────────────
 
 def test_send_uses_reply_when_reply_succeeds():
     client = LineClient(TOKEN)
@@ -77,7 +77,7 @@ def test_send_caps_messages_at_line_limit_of_five():
     assert len(post.call_args.kwargs["json"]["messages"]) == 5
 
 
-# ── 載入動畫 ──────────────────────────────────────────
+# ── Loading animation ──────────────────────────────────────────
 
 def test_show_loading_posts_chat_id_and_seconds_and_swallows_errors():
     client = LineClient(TOKEN)
@@ -85,12 +85,12 @@ def test_show_loading_posts_chat_id_and_seconds_and_swallows_errors():
         client.show_loading("U1", seconds=30)
     assert post.call_args.args[0].endswith("/bot/chat/loading/start")
     assert post.call_args.kwargs["json"] == {"chatId": "U1", "loadingSeconds": 30}
-    # 網路錯誤不得往外拋，載入動畫只是輔助
+    # Network errors must not propagate; the loading animation is only a helper
     with patch("core.line_client.requests.post", side_effect=ConnectionError("down")):
         client.show_loading("U1")
 
 
-# ── 額度查詢 ──────────────────────────────────────────
+# ── Quota lookup ──────────────────────────────────────────
 
 def test_get_quota_returns_remaining_for_limited_plan():
     client = LineClient(TOKEN)
@@ -115,7 +115,7 @@ def test_get_quota_returns_none_on_api_error():
         assert client.get_quota() is None
 
 
-# ── 個人資料與內容下載 ────────────────────────────────
+# ── Profile and content download ────────────────────────────────
 
 def test_get_profile_uses_group_member_endpoint_in_group():
     client = LineClient(TOKEN)

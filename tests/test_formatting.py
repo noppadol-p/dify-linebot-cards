@@ -1,6 +1,6 @@
 """
-build_messages 的單元測試：把 Dify 回答轉成 LINE 訊息陣列。
-涵蓋文字切段（5000 字）、圖片抽取、5 則上限、FlexMessage 開關與失敗降級。
+Unit tests for build_messages: turns a Dify answer into a list of LINE messages.
+Covers text splitting (5000 characters), image extraction, the 5-message limit, the FlexMessage switch and fallback on failure.
 """
 from unittest.mock import patch
 

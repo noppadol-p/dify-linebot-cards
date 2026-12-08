@@ -1,0 +1,20 @@
+# ── Setup, automation and test dependencies (this computer only) ────────────
+# Install: <venv python> -m pip install -r requirements-setup.txt
+# Not packed into the plugin (the .difypkg only carries requirements.txt).
+#
+# System programs (install them first if the computer does not have them; see README.md "Requirements"):
+#   - Python 3.12 or newer  (Windows: py -3.12 / macOS, Linux: python3)
+#   - Google Chrome         (the setup scripts drive it through Playwright with channel="chrome";
+#                            no "playwright install" download is needed)
+#   - tkinter               (only for the optional env_check.py --ask window; built into Python on
+#                            Windows/macOS, Linux: sudo apt install python3-tk)
+
+# the plugin itself (also needed to run main.py / the tests)
+-r requirements.txt
+
+# browser automation: open_logins, line_setup, dify_setup, openrouter_key, fetch_debug_key
+playwright>=1.49
+# unit tests (tests/) and readiness_check.py
+pytest>=8
+# dify_setup.py reads manifest.yaml (also installed with dify_plugin)
+PyYAML>=6

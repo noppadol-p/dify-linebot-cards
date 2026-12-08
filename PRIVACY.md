@@ -27,7 +27,7 @@ This plugin interacts with the following third-party service:
     - Line Official Account Platform
         Shared Data: User messages, AI responses.
         Purpose: Enabling message sending and receiving for the Line Official Account.
-        Privacy Policy：[Line Official Account Service Agreement](https://www.lycorp.co.jp/zh-TW/company/privacypolicy/)
+        Privacy Policy: [Line Official Account Service Agreement](https://www.lycorp.co.jp/zh-TW/company/privacypolicy/)
 
 This plugin does not share your data with any third parties beyond those mentioned above.
 

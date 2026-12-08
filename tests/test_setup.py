@@ -1,7 +1,7 @@
 """
-SetupEndpoint 的測試：GET 顯示表單並推算 Webhook URL、Secret 錯誤不動 LINE、
-成功時設定並測試 Webhook、未開 Use webhook 時提示、非 https 網址被拒。
-也測 LineClient 新增的 webhook API（patch requests，不會真的連到 LINE）。
+Tests for SetupEndpoint: GET shows the form and derives the Webhook URL, a wrong Secret leaves LINE untouched,
+on success the Webhook is set and tested, a hint when Use webhook is off, non-https URLs are rejected.
+Also tests the new LineClient webhook API (patching requests; nothing really connects to LINE).
 """
 from unittest.mock import MagicMock, patch
 
@@ -38,7 +38,7 @@ def env():
         yield ep, line
 
 
-# ── 推算 Webhook URL ────────────────────────────────
+# ── Derive the Webhook URL ────────────────────────────────
 
 def test_derive_url_strips_setup_path_from_hook_url():
     req = _get({"Dify-Hook-Url": "https://dify.example.com/e/hook1/setup"})
@@ -53,7 +53,7 @@ def test_derive_url_falls_back_to_host_header():
     assert derive_webhook_url(_get({"Host": "abc123.ai-plugin.io"})) == URL
 
 
-# ── 端點 ──────────────────────────────────────────
+# ── Endpoint ──────────────────────────────────────────
 
 def test_get_shows_form_with_derived_url(env):
     ep, line = env
