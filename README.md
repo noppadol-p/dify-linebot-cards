@@ -131,7 +131,7 @@ py -3 scripts/env_check.py                          # Windows (macOS/Linux: pyth
 - Run one setup at a time: two runs share the same Chrome and Dify workspace and break each other.
 - Free Dify plan: each knowledge upload reserves vector space for 30 minutes. If `dify-knowledge` fails, follow the troubleshooting table in `setup.md` instead of retrying at once.
 - Default models (in `.env.example`): LLM `z-ai/glm-5.3-flash`; only models listed in `.env` are used. The setup also saves the OpenRouter key at provider level in Dify (name `linebot-cards`); without it the bot answers "Sorry, something went wrong" (Dify log: `Model is not configured`). Fix an installed system with `--only dify-models`.
-- The crawled product files (`docs/knowledge/jongstit/products/`, `categories/`) change after every run; that is normal. Commit them only to keep the latest product data in git.
+- The crawled product files (`docs/knowledge/jongstit/products/`, `categories/`) are not in git: the `crawl` task builds them fresh on every run. `company/` (hand-written) stays in git.
 - If a secret was ever shown (chat, screenshot), issue a new one (LINE Developers > Basic settings > Channel secret > Issue) and continue with `--from line`.
 - Problems met in live runs and how the setup handles them: [docs/prompts/setup.md](docs/prompts/setup.md) "ปัญหาที่เคยเจอและระบบจัดการเองแล้ว"; user troubleshooting: [docs/manual/README.md](docs/manual/README.md) section 9.
 

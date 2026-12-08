@@ -574,14 +574,37 @@ class Setup:
                                 body={"credential_id": cred["credential_id"]})
                 count += 1
         for model in custom.get("custom_models") or []:
-            names = [c.get("credential_name") for c in model.get("available_model_credentials") or []]
-            if CRED_NAME in names:
-                self.con.delete(f"/workspaces/current/model-providers/{OR_PROVIDER}/models",
-                                body={"model": model["model"], "model_type": model["model_type"]})
-                count += 1
+            count += self.delete_model_entry(model)
         if count:
             say("2/7", f"removed {count} old OpenRouter credential(s) / model(s) named {CRED_NAME}")
         return count
+
+    def delete_model_entry(self, model: dict, unused_only: bool = False) -> int:
+        """Delete one OpenRouter custom model of ours: its credentials named CRED_NAME, then the row.
+        Deleting only the row leaves the credential, and Dify keeps listing the model name
+        (unadded_to_model_list); seen 2026-12-08 with deepseek / nemotron after a reset."""
+        if unused_only and not model.get("unadded_to_model_list"):
+            return 0
+        ours = [c for c in model.get("available_model_credentials") or [] if c.get("credential_name") == CRED_NAME]
+        if not ours:
+            return 0
+        base = f"/workspaces/current/model-providers/{OR_PROVIDER}/models"
+        ref = {"model": model["model"], "model_type": model["model_type"]}
+        if not model.get("unadded_to_model_list"):
+            self.con.delete(base, body=ref)
+        for c in ours:
+            self.con.delete(f"{base}/credentials", body={**ref, "credential_id": c["credential_id"]})
+        return 1
+
+    def delete_unused_models(self) -> int:
+        """Remove our model settings that are no longer in the model list (left by tried models)."""
+        try:
+            providers = self.con.get("/workspaces/current/model-providers").get("data", [])
+        except Exception:
+            return 0
+        prov = next((p for p in providers if p.get("provider") == OR_PROVIDER), None) or {}
+        models = (prov.get("custom_configuration") or {}).get("custom_models") or []
+        return sum(self.delete_model_entry(m, unused_only=True) for m in models)
 
     # 3. OpenRouter
     def setup_models(self) -> Tuple[str, str]:
@@ -621,6 +644,9 @@ class Setup:
             {"model_type": "llm", "provider": OR_PROVIDER, "model": llm},
             {"model_type": "text-embedding", "provider": OR_PROVIDER, "model": emb}]})
         self.state.update({"llm": llm, "embedding": emb, "paid_models": paid})
+        n = self.delete_unused_models()
+        if n:
+            say("3/7", f"removed {n} unused model setting(s) (models tried but not used)")
         say("3/7", "OpenRouter key and models are set (key hidden)")
         return llm, emb
 

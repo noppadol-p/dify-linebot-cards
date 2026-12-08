@@ -119,7 +119,11 @@ class FakeCon:
                 "available_credentials": [{"credential_id": "c1", "credential_name": ds.CRED_NAME},
                                           {"credential_id": "c2", "credential_name": "user-own"}],
                 "custom_models": [{"model": "m1", "model_type": "llm",
-                                   "available_model_credentials": [{"credential_name": ds.CRED_NAME}]}]}}]}
+                                   "available_model_credentials": [{"credential_id": "mc1", "credential_name": ds.CRED_NAME}]},
+                                  {"model": "m2", "model_type": "llm", "unadded_to_model_list": True,
+                                   "available_model_credentials": [{"credential_id": "mc2", "credential_name": ds.CRED_NAME}]},
+                                  {"model": "m3", "model_type": "llm", "unadded_to_model_list": True,
+                                   "available_model_credentials": [{"credential_id": "mc3", "credential_name": "user-own"}]}]}}]}
         return {}
 
     def post(self, path, body=None, **kw):
@@ -140,10 +144,21 @@ def test_reset_deletes_only_what_setup_made():
     assert ("DELETE", "/datasets/d1", None) in con.calls and ("DELETE", "/datasets/d2", None) not in con.calls
     assert ("POST", "/workspaces/current/endpoints/delete", {"endpoint_id": "e1"}) in con.calls
     assert ("POST", "/workspaces/current/plugin/uninstall", {"plugin_installation_id": "p1"}) in con.calls
-    deleted_creds = [b["credential_id"] for m, p, b in con.calls if p.endswith("/credentials") and m == "DELETE"]
+    base = f"/workspaces/current/model-providers/{ds.OR_PROVIDER}"
+    deleted_creds = [b["credential_id"] for m, p, b in con.calls if p == f"{base}/credentials" and m == "DELETE"]
     assert deleted_creds == ["c1"]                                # the user's own keys are untouched
-    assert ("DELETE", f"/workspaces/current/model-providers/{ds.OR_PROVIDER}/models",
-            {"model": "m1", "model_type": "llm"}) in con.calls
+    assert ("DELETE", f"{base}/models", {"model": "m1", "model_type": "llm"}) in con.calls
+    # the model's own credential is deleted too, or Dify keeps listing the model name
+    model_creds = [b["credential_id"] for m, p, b in con.calls if p == f"{base}/models/credentials"]
+    assert model_creds == ["mc1", "mc2"]                          # m3 belongs to the user
+
+
+def test_unused_models_are_removed_after_setup():
+    # models tried but not used stay as "unadded" entries with our credential; only those are removed
+    con = FakeCon()
+    assert ds.Setup(con, {}, resume=False).delete_unused_models() == 1
+    base = f"/workspaces/current/model-providers/{ds.OR_PROVIDER}/models"
+    assert con.calls == [("DELETE", f"{base}/credentials", {"model": "m2", "model_type": "llm", "credential_id": "mc2"})]
 
 
 def test_resume_deletes_nothing():

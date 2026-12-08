@@ -188,3 +188,7 @@ screenshot/
 
 # knowledge files built for Dify on every setup run (scripts/knowledge_build.py)
 docs/knowledge/dify/
+
+# Crawled product data: rebuilt by scripts/crawl_jongstit.py on every setup run
+docs/knowledge/jongstit/products/
+docs/knowledge/jongstit/categories/
