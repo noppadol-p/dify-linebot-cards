@@ -599,7 +599,15 @@ class Setup:
         paid, llms, embeds = openrouter_models(key)
         say("3/7", f"key has credits: {'yes' if paid else 'no (free models)'}")
         base = f"/workspaces/current/model-providers/{OR_PROVIDER}"
-        # no provider-level key: Dify would test it by calling a default model we did not choose
+        # Settings of earlier runs come back when the plugin is installed again (reset could not see them
+        # while the plugin was gone), so remove ours now, before adding.
+        n = self.delete_model_credentials()
+        if n:
+            say("3/7", f"removed {n} OpenRouter setting(s) left from an earlier run")
+        # Provider-level key (the user's decision, 2026-12-08): the OpenRouter plugin lists some models
+        # (e.g. z-ai/glm-5.3-flash) as its own predefined models; Dify uses that entry for the app and
+        # it needs the provider key, otherwise the app fails with "Model is not configured".
+        self.set_provider_key(base, key)
         lists = model_lists()
         llm = self.add_model(base, "llm", model_candidates(lists["PAID_LLM"] if paid else lists["FREE_LLM"], llms),
                              llms,
@@ -615,6 +623,11 @@ class Setup:
         self.state.update({"llm": llm, "embedding": emb, "paid_models": paid})
         say("3/7", "OpenRouter key and models are set (key hidden)")
         return llm, emb
+
+    def set_provider_key(self, base: str, key: str) -> None:
+        """Save the OpenRouter key for the whole provider (name CRED_NAME); the key is never printed."""
+        self.con.post(f"{base}/credentials", {"credentials": {"api_key": key}, "name": CRED_NAME})
+        say("3/7", f"OpenRouter provider key saved as {CRED_NAME!r} (key hidden)")
 
     def add_model(self, base: str, model_type: str, candidates: List[str], contexts: Dict[str, int],
                   credentials, rounds: int = 3, wait: int = 60) -> str:
