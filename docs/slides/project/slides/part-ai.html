@@ -4,24 +4,35 @@
 <div class="side-top">
 <p class="side-num">ส่วนที่ 3</p>
 <h2>AI Model</h2>
-<p class="side-sub">ผู้ให้บริการ AI ที่เลือกใช้</p>
+<p class="side-sub">ใช้ AI 2 จุด ทำงานต่อกัน</p>
 </div>
 <svg class="side-ic" width="112" height="112" viewBox="0 0 24 24" aria-label="หลอดไฟ"><path d="M9 18h6M10 21h4" fill="none" stroke="#F6F7F3" stroke-width="1.6" stroke-linecap="round"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="#F6F7F3" stroke-width="1.6" stroke-linejoin="round"/></svg>
 </div>
-<div class="part-body">
-<div class="row rise" style="--i:1">
-<p class="row-label">ทำหน้าที่</p>
-<p class="row-text">เข้าใจคำถามภาษาคน แล้วเรียบเรียงคำตอบ จากข้อมูลสินค้าใน Dify</p>
+<div class="ai-body">
+<div class="duo">
+<div class="card card-tight rise" style="--i:1">
+<div class="bar bar-ai"></div>
+<p class="tag tag-ai">จุดที่ 1 · ค้นหา</p>
+<h3>Embedding Model</h3>
+<p class="card-text">แปลงเอกสารความรู้ และคำถามของลูกค้า ให้ค้นหาข้อมูล ที่ตรงเรื่องที่สุดได้</p>
+<p><b>ใช้เมื่อ:</b> อัปโหลดเอกสาร และทุกครั้งที่ลูกค้าถาม</p>
+<p>เปรียบเหมือน บรรณารักษ์ ที่หยิบหนังสือให้ถูกเล่ม</p>
 </div>
-<div class="row rise" style="--i:2">
-<p class="row-label">เปรียบเหมือน</p>
-<p class="row-text">“พนักงานที่อ่านคู่มือแล้ว ตอบลูกค้า” ด้วยภาษาที่เป็นธรรมชาติ</p>
+<svg class="arrow" width="56" height="24" viewBox="0 0 56 24" aria-label="ส่งข้อมูลที่ค้นเจอต่อไป"><path d="M2 12h46M38 3l11 9-11 9" fill="none" stroke="#4A5568" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="card card-tight rise" style="--i:2">
+<div class="bar bar-ai"></div>
+<p class="tag tag-ai">จุดที่ 2 · ตอบ</p>
+<h3>Main AI Agent</h3>
+<p class="card-text">อ่านข้อมูลที่ค้นเจอ เข้าใจคำถาม แล้วเรียบเรียงคำตอบ และเลือกสินค้าลงการ์ด</p>
+<p><b>ใช้เมื่อ:</b> ทุกครั้ง ที่ตอบลูกค้า</p>
+<p>เปรียบเหมือน พนักงานขาย ที่อ่านข้อมูลแล้วตอบ</p>
 </div>
-<div class="row row-end rise" style="--i:3">
-<p class="row-label">สิ่งที่ต้องดูแล</p>
-<p class="row-text">เลือกผู้ให้บริการและรุ่นโมเดล ค่าใช้จ่ายตามปริมาณการใช้งาน เปลี่ยนรุ่นได้ โดยไม่กระทบส่วนอื่น</p>
+</div>
+<div class="return rise" style="--i:3">
+<svg class="ic" width="56" height="56" viewBox="0 0 24 24" aria-label="ข้อสังเกต"><circle cx="12" cy="12" r="9" fill="none" stroke="#047A34" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" fill="none" stroke="#047A34" stroke-width="2" stroke-linecap="round"/></svg>
+<p class="return-text"><b>สิ่งที่ต้องดูแล:</b> เลือกทั้ง 2 โมเดลในการตั้งค่า Dify คิดค่าใช้จ่าย ตามการใช้งาน ถ้าเปลี่ยน Embedding Model ต้องประมวลผลเอกสารความรู้ใหม่</p>
 </div>
 </div>
 </div>
-<aside>AI Model เป็นส่วนที่เปลี่ยนได้ง่าย ถ้ามีรุ่นที่ดีกว่าหรือถูกกว่า เปลี่ยนในหน้าตั้งค่าของ Dify ได้เลย โดยไม่ต้องแก้ LINE หรือข้อมูลสินค้า</aside>
+<aside>งานนี้ใช้ AI 2 ตัวทำงานต่อกัน ตัวแรกคือ Embedding Model ทำหน้าที่ค้นหา: เปลี่ยนเอกสารและคำถามให้อยู่ในรูปที่ค้นหาตามความหมายได้ เพื่อหยิบข้อมูลสินค้าที่ตรงคำถาม ตัวที่สองคือ Main AI Agent ทำหน้าที่ตอบ: อ่านข้อมูลที่ค้นเจอแล้วเขียนคำตอบให้ลูกค้า ทั้งสองตัวเลือกได้ในหน้าตั้งค่าของ Dify ข้อควรรู้คือถ้าเปลี่ยน Embedding Model ต้องประมวลผลเอกสารในคลังความรู้ใหม่ทั้งหมด</aside>
 </section>

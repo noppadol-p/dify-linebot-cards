@@ -1,0 +1,31 @@
+<section id="connect" data-transition="fade">
+<div class="head">
+<p class="eyebrow">การเชื่อมต่อ</p>
+<h2>LINE กับ Dify เชื่อมกันด้วย 3 อย่าง</h2>
+</div>
+<div class="cards3">
+<div class="card card-tight rise" style="--i:1">
+<p class="tag tag-dify">LINE → Dify</p>
+<h3>Webhook URL</h3>
+<p class="card-text">ที่อยู่ที่ LINE ใช้ส่งข้อความ ของลูกค้ามาให้ Dify</p>
+<p>เปรียบเหมือน ที่อยู่สำหรับส่งจดหมาย</p>
+</div>
+<div class="card card-tight rise" style="--i:2">
+<p class="tag tag-line">Dify → LINE</p>
+<h3>Channel Access Token</h3>
+<p class="card-text">กุญแจที่ให้ระบบ ตอบลูกค้าในนาม บัญชี LINE OA ของบริษัท</p>
+<p>เปรียบเหมือน กุญแจหน้าร้าน</p>
+</div>
+<div class="card card-tight rise" style="--i:3">
+<p class="tag tag-ai">ตรวจสอบ</p>
+<h3>Channel Secret</h3>
+<p class="card-text">รหัสตรวจว่าข้อความ มาจาก LINE จริง ป้องกันการแอบอ้าง</p>
+<p>เปรียบเหมือน ลายเซ็นบนจดหมาย</p>
+</div>
+</div>
+<div class="return warnbar rise" style="--i:4">
+<svg class="ic" width="56" height="56" viewBox="0 0 24 24" aria-label="คำเตือน"><path d="M12 3l10 18H2z" fill="none" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round"/></svg>
+<p class="return-text"><b>ข้อมูลลับ:</b> Access Token และ Secret เทียบเท่ารหัสผ่าน ของบัญชี LINE OA เก็บไว้ในการตั้งค่า Dify เท่านั้น ไม่ส่งต่อทางแชทหรืออีเมล</p>
+</div>
+<aside>ทั้ง 3 อย่างได้มาจาก LINE Developers Console แล้วนำไปใส่ในการตั้งค่าของ Dify: Webhook URL คือทางเข้าของข้อความลูกค้า, Access Token คือสิทธิ์ตอบกลับในนามบริษัท, Secret คือการตรวจว่าข้อความมาจาก LINE จริง ถ้า Token หลุด คนอื่นจะส่งข้อความในนามบริษัทได้ จึงต้องกำหนดผู้ดูแล</aside>
+</section>

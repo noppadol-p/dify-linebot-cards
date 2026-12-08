@@ -1,0 +1,40 @@
+<section id="workflow" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Workflow ใน Dify</p>
+<h2>ขั้นตอนที่บอททำ ทุกครั้งที่ลูกค้าถาม</h2>
+</div>
+<div class="canvas">
+<div class="node rise" style="--i:1">
+<div class="bar bar-line"></div>
+<p class="node-type">Start</p>
+<h3>รับคำถาม</h3>
+<p class="node-desc">รับข้อความลูกค้า ที่ส่งมาจาก LINE</p>
+</div>
+<svg class="arrow" width="56" height="24" viewBox="0 0 56 24" aria-label="ไปขั้นถัดไป"><path d="M2 12h46M38 3l11 9-11 9" fill="none" stroke="#4A5568" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="node rise" style="--i:2">
+<div class="bar bar-dify"></div>
+<p class="node-type">Knowledge Retrieval</p>
+<h3>ค้นคลังความรู้</h3>
+<p class="node-desc">ใช้ Embedding หาข้อมูลสินค้า ที่ตรงคำถาม</p>
+</div>
+<svg class="arrow" width="56" height="24" viewBox="0 0 56 24" aria-label="ไปขั้นถัดไป"><path d="M2 12h46M38 3l11 9-11 9" fill="none" stroke="#4A5568" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="node rise" style="--i:3">
+<div class="bar bar-ai"></div>
+<p class="node-type">LLM</p>
+<h3>สร้างคำตอบ</h3>
+<p class="node-desc">Main AI Agent เขียนคำตอบ และเลือกสินค้า สำหรับการ์ด</p>
+</div>
+<svg class="arrow" width="56" height="24" viewBox="0 0 56 24" aria-label="ไปขั้นถัดไป"><path d="M2 12h46M38 3l11 9-11 9" fill="none" stroke="#4A5568" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="node rise" style="--i:4">
+<div class="bar bar-line"></div>
+<p class="node-type">Answer</p>
+<h3>ตอบกลับ</h3>
+<p class="node-desc">ส่งคำตอบกลับ LINE ปลั๊กอินแปลง เป็นการ์ดสินค้า</p>
+</div>
+</div>
+<div class="return rise" style="--i:5">
+<svg class="ic" width="56" height="56" viewBox="0 0 24 24" aria-label="ข้อสังเกต"><circle cx="12" cy="12" r="9" fill="none" stroke="#047A34" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" fill="none" stroke="#047A34" stroke-width="2" stroke-linecap="round"/></svg>
+<p class="return-text">ทีมงานปรับ workflow นี้ได้เองในหน้าเว็บของ Dify เช่น แก้คำสั่งที่ให้ AI หรือเพิ่มขั้นตอนใหม่</p>
+</div>
+<aside>นี่คือ workflow แบบย่อที่อยู่ใน Dify ทุกครั้งที่ลูกค้าถาม บอทจะทำ 4 ขั้นนี้: รับคำถามจาก LINE, ค้นข้อมูลสินค้าจากคลังความรู้ด้วย Embedding, ให้ Main AI Agent เขียนคำตอบและเลือกสินค้า, แล้วส่งคำตอบกลับ LINE ซึ่งปลั๊กอินจะแปลงรายการสินค้าเป็นการ์ด ชื่อภาษาอังกฤษบนกล่องตรงกับชื่อที่เห็นในหน้าจอของ Dify</aside>
+</section>
