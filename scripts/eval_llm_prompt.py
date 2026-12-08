@@ -56,6 +56,10 @@ def system_prompt() -> str:
 def ask_openrouter(system: str, question: str, model: str) -> str:
     import requests
     key = os.environ.get("OPENROUTER_API_KEY")
+    if not key:     # 與 setup 相同：讀 .env / .setup.env 裡的金鑰（不印出）
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from dify_setup import load_secrets
+        key = load_secrets().get("OPENROUTER_API_KEY")
     if not key:
         raise SystemExit("Set OPENROUTER_API_KEY or use --provider claude-cli")
     r = requests.post("https://openrouter.ai/api/v1/chat/completions", timeout=120,
@@ -100,6 +104,8 @@ def check_answer(answer: str, expect_cards) -> list:
         problems.append("cards block given for a product that is not in the context")
     if "```" in rest:
         problems.append("text after removing cards still contains a code fence")
+    if re.search(r"</?think>", answer, re.I):
+        problems.append("answer contains <think> text (the bot strips it, but the prompt says not to write it)")
     if PRICE_RE.search(answer):
         problems.append("answer quotes a price")
     if flex:
@@ -123,11 +129,11 @@ def main(argv=None) -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles default to a code page
     ap = argparse.ArgumentParser(description="Evaluate the Dify LLM prompt with a real model")
     ap.add_argument("--provider", choices=["openrouter", "claude-cli"], default="openrouter")
-    ap.add_argument("--model", default="", help="default: deepseek/deepseek-v4.1-flash on OpenRouter")
+    ap.add_argument("--model", default="", help="default: z-ai/glm-5.3-flash on OpenRouter")
     ap.add_argument("--show", action="store_true", help="print every answer")
     args = ap.parse_args(argv)
     ask = ask_openrouter if args.provider == "openrouter" else ask_claude_cli
-    model = args.model or ("deepseek/deepseek-v4.1-flash" if args.provider == "openrouter" else "")
+    model = args.model or ("z-ai/glm-5.3-flash" if args.provider == "openrouter" else "")
     system = system_prompt()
     failed = 0
     for case in CASES:

@@ -1,12 +1,13 @@
 """
-Fetch the plugin remote-debug Host / Port / Key from Dify and write them into .env.
+Fetch the plugin remote-debug Host / Port / Key from Dify and write them into .setup.env.
 
 Opens a browser window on Dify. The user signs in there (once; the browser profile
 remembers it). The script then calls the same console API the Plugins > Debug panel
 uses, GET <console api>/workspaces/current/plugin/debugging-key, with that browser's
-cookies, and writes REMOTE_INSTALL_HOST / PORT / KEY into .env.
+cookies, and writes REMOTE_INSTALL_HOST / PORT / KEY into .setup.env
+(values the scripts make; .env holds only the user's settings). main.py loads them.
 
-The key goes straight from Dify into .env: it is never printed, so an AI assistant
+The key goes straight from Dify into .setup.env: it is never printed, so an AI assistant
 running this script does not see it.
 
     python scripts/fetch_debug_key.py                       # Dify Cloud
@@ -23,7 +24,7 @@ from pathlib import Path
 from typing import Dict, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from browser_util import DEFAULT_PROFILE, close_chrome, launch_chrome, live_page, save_cookies  # noqa: E402
+from browser_util import DEFAULT_PROFILE, close_chrome, launch_chrome, live_page, own_pages, save_cookies  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DEBUG_KEY_PATH = "/workspaces/current/plugin/debugging-key"
@@ -94,7 +95,7 @@ def fetch(dify_url: str, profile: Path, timeout: int) -> Dict[str, str]:
                     if resp.status == 403:
                         raise PermissionError("this Dify account is not allowed to debug plugins "
                                               "(ask a workspace admin, or change Plugin debug permission)")
-                if not [p for p in ctx.pages if not p.is_closed()]:
+                if not own_pages(ctx):
                     # the user closed the tab: open Dify again instead of failing
                     live_page(ctx).goto(dify_url.rstrip("/") + "/plugins", wait_until="domcontentloaded")
                 save_cookies(ctx, profile)
@@ -107,7 +108,7 @@ def fetch(dify_url: str, profile: Path, timeout: int) -> Dict[str, str]:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    ap = argparse.ArgumentParser(description="Fetch Dify plugin debug Host/Port/Key into .env")
+    ap = argparse.ArgumentParser(description="Fetch Dify plugin debug Host/Port/Key into .setup.env")
     ap.add_argument("--dify-url", default="https://cloud.dify.ai")
     ap.add_argument("--profile", type=Path, default=DEFAULT_PROFILE, help="browser profile folder (keeps the login)")
     ap.add_argument("--timeout", type=int, default=300, help="seconds to wait for sign-in")
@@ -122,8 +123,8 @@ def main(argv=None) -> int:
     except Exception as e:
         print(f"FAIL: {e}")
         return 1
-    update_env(ROOT / ".env", values, ROOT / ".env.example")
-    print(f"OK: saved REMOTE_INSTALL_HOST/PORT/KEY to .env "
+    update_env(ROOT / ".setup.env", values)
+    print(f"OK: saved REMOTE_INSTALL_HOST/PORT/KEY to .setup.env "
           f"({values['REMOTE_INSTALL_HOST']}:{values['REMOTE_INSTALL_PORT']}, key hidden)")
     return 0
 

@@ -1,7 +1,7 @@
 # Prompt หลัก: ติดตั้งและทดสอบความพร้อม
 
 ไฟล์นี้คือคำสั่งสำหรับ AI ผู้ช่วยที่รันคำสั่งในเครื่องได้ เช่น Claude Desktop (แท็บ Code) หรือ Claude Code
-ผู้ใช้เริ่มด้วย prompt สั้นใน [start.md](start.md) ซึ่งสั่งให้อ่านไฟล์นี้แล้วทำตาม
+ผู้ใช้เริ่มด้วย prompt ใน [START.MD](../../START.MD) ที่โฟลเดอร์หลักของโปรเจค ซึ่งตรวจ `.env` (ต้องมี `OPENROUTER_API_KEY`) และการ login ของ LINE และ Dify ให้ครบก่อน แล้วจึงสั่งให้ทำตามไฟล์นี้ (ผ่าน [start.md](start.md)) ถ้าผู้ใช้วาง start.md ตรงๆ โดยยังไม่ได้ผ่าน START.MD ให้ทำขั้นตรวจของ START.MD ก่อน
 
 ---
 
@@ -11,13 +11,27 @@
 
 ## กติกาที่ต้องทำตามเสมอ
 
-1. ห้ามแสดง คัดลอก หรือขอให้ผู้ใช้พิมพ์ค่าลับในแชท ได้แก่ REMOTE_INSTALL_KEY, Channel Secret, Channel Access Token ให้สคริปต์เขียนลงไฟล์เอง หรือให้ผู้ใช้วางค่าลงไฟล์/หน้าเว็บเอง ห้ามเปิดอ่านไฟล์ `.env`
-2. ห้าม commit หรืออัปโหลดไฟล์ `.env`
+0. **ทำงานผ่าน script ของโปรเจคเท่านั้น** (สำคัญที่สุด โดยเฉพาะใน Claude Desktop): ทุกขั้นมี script ใน `scripts/` อยู่แล้ว ให้รันด้วย `<venv python> scripts/<ชื่อ>.py` ผ่านเครื่องมือรันคำสั่ง (Terminal / Bash / PowerShell) เสมอ ตามตาราง "task กับ script" ในขั้นที่ 4
+   - ห้ามทำขั้นเหล่านี้เองด้วยเครื่องมือ browser ของ AI (Claude in Chrome, browser ในแอป, Playwright MCP, computer use) ห้ามคลิกตั้งค่า Dify / LINE / OpenRouter เองในหน้าเว็บ ห้ามเขียน script ใหม่มาแทน เพราะ script ของโปรเจคจัดการ rate limit, การรอ vector 30 นาที, การ reset, การซ่อนค่าลับ, ภาพประกอบคู่มือ และบันทึกสถานะ (`.setup.status.json`) ไว้แล้ว ทำเองจะเจอปัญหาเดิมที่แก้ไปแล้ว (ดูตาราง "ปัญหาที่เคยเจอ")
+   - เครื่องมือ browser ของ AI ใช้ได้แค่**ดู**หน้าต่าง Chrome ของโปรเจคตอน task ค้าง (กติกาข้อ 9) และห้ามเปิด Chrome อีกตัวด้วยโปรไฟล์ของโปรเจค
+   - ถ้ารันคำสั่งไม่ได้ (เช่น เปิดในแท็บ Chat ที่ไม่มีเครื่องมือรันคำสั่ง) ให้บอกผู้ใช้เปิด Claude Desktop **แท็บ Code** แล้วเลือกโฟลเดอร์โปรเจคนี้ อย่าทำต่อด้วยวิธีอื่น
+   - ใช้ "วิธีสำรอง" ท้ายไฟล์เฉพาะเมื่อ script ใช้ไม่ได้จริงและแจ้งผู้ใช้แล้วเท่านั้น
+1. ห้ามแสดง คัดลอก หรือขอให้ผู้ใช้พิมพ์ค่าลับในแชท ได้แก่ REMOTE_INSTALL_KEY, Channel Secret, Channel Access Token ให้สคริปต์เขียนลงไฟล์เอง หรือให้ผู้ใช้วางค่าลงไฟล์/หน้าเว็บเอง ห้ามเปิดอ่านไฟล์ `.env` และ `.setup.env`
+2. ห้าม commit หรืออัปโหลดไฟล์ `.env` และ `.setup.env`
 3. ทำทีละขั้น ถ้าขั้นไหนไม่ผ่าน ให้แก้ตามคำแนะนำแล้วตรวจซ้ำ ถ้าต้องให้ผู้ใช้ทำอะไร ให้บอกสั้นๆ ทีละข้อ แล้วรอ
-4. คุยกับผู้ใช้เป็นภาษาไทย ใช้คำง่าย ผู้ใช้อาจไม่ใช่โปรแกรมเมอร์
-5. การรัน prompt นี้ทุกครั้งคือการ reset: ถ้าพบข้อมูลหรือการตั้งค่าเดิมจากรอบก่อน (ข้อมูลที่ดึงจากเว็บใน `docs/knowledge/jongstit/products/` และ `categories/`, Knowledge, แอป Chatflow, ปลั๊กอิน, Endpoint ใน Dify) ให้ลบทิ้งแล้วสร้างใหม่ทั้งหมด ยกเว้นผู้ใช้บอกเองว่า "ทำต่อจากระบบเดิม" จึงเก็บของเดิมไว้และทำต่อ การ login ใน Chrome, API Key ที่ผู้ใช้มีอยู่แล้ว และเอกสารบริษัทที่คนเขียนใน `docs/knowledge/jongstit/company/` ไม่นับเป็นข้อมูลที่ต้องลบ
-6. OpenRouter API Key: รัน `scripts/openrouter_key.py` ก่อนตั้งค่า Dify ถ้า `.setup.env` มี key ที่ใช้ได้ ให้ใช้ key นั้น ถ้าไม่มี key (หรือว่าง/ใช้ไม่ได้) และยังไม่ได้ login OpenRouter ระบบจะพาสมัครสมาชิก/login ทันทีด้วย Google โดยเลือกบัญชี Gmail บัญชีแรกในหน้าเลือกบัญชี แล้วสร้าง key ชื่อ `linebot-cards` เขียนลง `.setup.env` เอง (ไม่แสดง key ในแชท) ถ้า Chrome ยังไม่มีบัญชี Google เลย ให้บอกผู้ใช้ login Gmail ในหน้าต่าง Chrome ครั้งเดียว key ที่ไม่มีเครดิตใช้ได้ ระบบจะเลือกโมเดลฟรีให้
-7. ทำงานอัตโนมัติต่อเนื่อง: ใช้ `scripts/auto_setup.py` รันทุกขั้นต่อกัน (ดึงข้อมูลสินค้า → OpenRouter → Dify) แต่ละขั้นตรวจก่อนว่าแพลตฟอร์มนั้น login อยู่แล้วหรือยัง ถ้า login แล้วให้ทำขั้นต่อไปทันที ไม่ต้องถามหรือรอผู้ใช้ ระบบต้องกดปุ่มเอง (Sign in, Continue with Google, เลือกบัญชี Gmail บัญชีแรก, ยืนยันสิทธิ์) ผู้ใช้แค่นั่งดู ยกเว้นกรอกอีเมลและรหัสผ่าน Google ครั้งแรกครั้งเดียวในหน้าต่าง Chrome ถ้าโปรไฟล์ยังไม่เคย login
+4. คุยกับผู้ใช้เป็นภาษาไทยเสมอ ยกเว้นคำศัพท์ทางเทคนิคที่จำเป็น (เช่น API Key, Webhook, Chatflow) ใช้คำง่าย ผู้ใช้อาจไม่ใช่โปรแกรมเมอร์หรือเป็นนักเรียน
+5. การรัน prompt นี้ทุกครั้งคือการ reset: ถ้าพบข้อมูลหรือการตั้งค่าเดิมจากรอบก่อน (ข้อมูลที่ดึงจากเว็บใน `docs/knowledge/jongstit/products/` และ `categories/`, Knowledge, แอป Chatflow, ปลั๊กอิน, Endpoint ใน Dify) ให้ลบทิ้งแล้วสร้างใหม่ทั้งหมด ยกเว้นผู้ใช้บอกเองว่า "ทำต่อจากระบบเดิม" จึงเก็บของเดิมไว้และทำต่อ การ login ใน Chrome, API Key ที่ผู้ใช้มีอยู่แล้ว และเอกสารบริษัทที่คนเขียนใน `docs/knowledge/jongstit/company/` ไม่นับเป็นข้อมูลที่ต้องลบ การ reset หรือสร้างระบบใหม่ต้องลบของเก่าออกให้หมด ไม่ใช่แค่ชื่อที่ตรงกับรอบล่าสุด: แอปและ Knowledge ใน Dify ทุกตัวที่ชื่อขึ้นต้นด้วยชื่อร้าน (`LINE_DISPLAY_NAME` เช่น "Jong Stit สินค้า" ของเวอร์ชันเก่า), ปลั๊กอินของเราและ Endpoint ทั้งหมด, credential ของโมเดลที่เราเพิ่ม เพราะของค้างกินโควตาของแพ็กเกจฟรี (พื้นที่ vector, จำนวนเอกสาร) ทำให้ขั้นต่อไปล้ม ถ้าผู้ใช้สั่งให้ "ลบทุกอย่างบน Dify" (รวมของที่ระบบนี้ไม่ได้สร้าง เช่น plugin LINE ตัวเก่า) ใช้ `<venv python> scripts/dify_setup.py --wipe-all` (ลบแอป Knowledge endpoint และ plugin ทั้งหมดใน workspace ไม่แตะบัญชี สมาชิก LINE OA และ `.env`) ห้ามใช้เองโดยผู้ใช้ไม่ได้สั่ง แล้วเริ่ม `auto_setup.py` ใหม่หลังการอัปโหลด Knowledge ครั้งล่าสุดครบ 30 นาที ตรวจว่าลบหมดจริงด้วย `<venv python> scripts/dify_setup.py --inventory` (แสดงจำนวนและชื่อแอป Knowledge endpoint plugin และ credential ของโมเดล ไม่แสดงคีย์) ทุกบรรทัดต้องเป็น 0
+6. OpenRouter API Key: รัน `scripts/openrouter_key.py` ก่อนตั้งค่า Dify ลำดับการเลือก key: `OPENROUTER_API_KEY` ใน `.env` (key ของผู้ใช้ START.MD บังคับให้มี) ถ้าใช้ได้ใช้ทันที ถ้าใช้ไม่ได้ให้หยุดแล้วแจ้งผู้ใช้ ถ้า `.env` ไม่มี key จึงดู `.setup.env` ถ้ามี key ที่ใช้ได้ ให้ใช้ key นั้น ถ้าไม่มี key (หรือว่าง/ใช้ไม่ได้) และยังไม่ได้ login OpenRouter ระบบจะพาสมัครสมาชิก/login ทันทีด้วย Google โดยเลือกบัญชี Gmail บัญชีแรกในหน้าเลือกบัญชี แล้วสร้าง key ชื่อ `linebot-cards` เขียนลง `.setup.env` เอง (ไม่แสดง key ในแชท) ถ้า Chrome ยังไม่มีบัญชี Google เลย ให้บอกผู้ใช้ login Gmail ในหน้าต่าง Chrome ครั้งเดียว key ที่ไม่มีเครดิตใช้ได้ ระบบจะเลือกโมเดลฟรีให้
+7. ทำงานอัตโนมัติต่อเนื่อง: ใช้ `scripts/auto_setup.py` รันทุกขั้นต่อกัน (ดึงข้อมูลสินค้า → OpenRouter → Dify) แต่ละขั้นตรวจก่อนว่าแพลตฟอร์มนั้น login อยู่แล้วหรือยัง ถ้า login แล้วให้ทำขั้นต่อไปทันที ไม่ต้องถามหรือรอผู้ใช้ ฝั่ง OpenRouter ระบบกดปุ่มเอง (Sign in, Continue with Google, เลือกบัญชี Gmail บัญชีแรก, ยืนยันสิทธิ์) ผู้ใช้แค่นั่งดู ยกเว้นกรอกอีเมลและรหัสผ่าน Google ครั้งแรกครั้งเดียวในหน้าต่าง Chrome ถ้าโปรไฟล์ยังไม่เคย login ส่วน Dify ระบบไม่ login ให้อัตโนมัติ: START.MD ตรวจว่า LINE และ Dify login ครบก่อนเริ่มติดตั้ง ถ้า Dify หลุด login ระหว่างทาง script จะรอและขึ้น `WAITING FOR USER: Dify is not signed in` (ตัวติดตามสถานะขึ้นว่ารอผู้ใช้) ให้แจ้งผู้ใช้เป็นข้อความสีแดงให้ login Dify ในแถบ Dify ของ Chrome เอง ห้ามกด login แทน
+8. แบ่งงานเป็น task: `auto_setup.py` มี 11 task (`crawl`, `openrouter`, `knowledge-check`, `line`, `dify-reset`, `dify-models`, `dify-knowledge`, `dify-app`, `dify-plugin`, `dify-endpoint`, `line-webhook`) task ที่เสร็จแล้วบันทึกใน `.setup.progress.json` ถ้า task ไหนพัง สคริปต์จะหยุดและบอกคำสั่งทำต่อ เช่น `auto_setup.py --from dify-knowledge` ให้แก้ปัญหาแล้วทำต่อจาก task นั้น ไม่ต้องเริ่มใหม่ทั้งหมด (`--continue` ทำต่อจาก task แรกที่ยังไม่เสร็จ, `--only <task>` ทำ task เดียวซ้ำ, `--list` ดูสถานะ) แต่ละ task ลบของที่ตัวเองสร้างค้างไว้ก่อนทำใหม่ จึงสั่งซ้ำได้ปลอดภัย การทำต่อจาก task ที่พังในรอบเดียวกันไม่ใช่การ reset ตามข้อ 5
+9. main agent ต้องเฝ้าดู task ที่กำลังทำไม่ให้ค้าง: รัน `auto_setup.py` แบบเบื้องหลัง แล้วอ่าน output เป็นระยะ (อย่างน้อยทุก 1-2 นาที) ถ้าเห็น `STALLED:` (ไม่มี output นาน 3 นาที) หรือ output ไม่ขยับ ให้แจ้งผู้ใช้ทันทีว่าค้างอยู่ที่ task ไหน ขั้นไหน แล้วดำเนินการแทนให้ได้: ดูหน้าต่าง Chrome ว่าติดหน้าอะไร (ปุ่มที่ต้องกด, popup, หน้า error, 429) จัดการเองถ้าทำได้ ถ้าแก้ไม่ได้ให้หยุดรอบนั้นแล้วสั่ง `auto_setup.py --from <task>` ใหม่ ห้ามปล่อยให้ค้างเงียบ ถ้าต้องให้ผู้ใช้ช่วย (เช่น กรอกรหัสผ่าน Google) ให้บอกสั้นๆ ว่าต้องทำอะไรในหน้าต่างไหน
+10. ห้ามกดปุ่ม login ซ้ำรัวๆ: ถ้าเว็บแจ้ง 429 / Too many requests ให้รอ (สคริปต์รอเอง 60 วินาทีขึ้นไป) ห้ามสั่งรันใหม่ทันที
+11. ไฟล์ สคริปต์ และข้อมูลทั้งหมดใช้ encoding UTF-8 เสมอ (อ่าน/เขียนไฟล์ต้องระบุ `encoding="utf-8"`, task ทุกตัวรันด้วย `PYTHONUTF8=1`) เพื่อไม่ให้ภาษาไทยเป็นตัวอ่านไม่ออกบน Windows
+12. ห้ามใช้โมเดลอื่นที่ไม่ได้กำหนด: ใช้เฉพาะโมเดลที่ระบุใน `.env` (`OPENROUTER_LLM_MODEL`, `OPENROUTER_EMBEDDING_MODEL`, `OPENROUTER_FREE_LLM_MODELS`, `OPENROUTER_FREE_EMBEDDING_MODELS` ค่าเริ่มต้นอยู่ใน `.env.example`) ห้ามเลือกโมเดลอื่นเอง ห้ามสลับ key ที่มีเครดิตไปใช้โมเดลฟรี ถ้าโมเดลในรายการใช้ไม่ได้ ให้หยุดแล้วแจ้งผู้ใช้ ถ้าจะเปลี่ยนโมเดลต้องให้ผู้ใช้แก้ใน `.env` เอง
+13. ต้องมีตัวติดตามสถานะเสมอขณะสั่งงาน: `auto_setup.py` เขียนสถานะลง `.setup.status.json` ทุกบรรทัด ดูได้ด้วย `<venv python> scripts/setup_status.py` (หรือ `--watch`, `--json`) ซึ่งบอกว่าอยู่ task ไหน ความคืบหน้า เวลาที่เหลือ และแยกได้ว่า กำลังทำ / รอตามแผน (rate limit) / รอผู้ใช้ทำอะไร / ค้าง / โปรแกรมหยุดไปเงียบๆ / ล้มพร้อมสาเหตุที่รู้จักและคำสั่งทำต่อ main agent ต้องเรียกดูสถานะเป็นระยะ (ทุก 1-2 นาที) และรายงานผู้ใช้สั้นๆ แม้ไม่มีอะไรเปลี่ยน เพื่อไม่ให้งานค้างโดยผู้ใช้ไม่รู้ตัว
+14. งานที่ไม่ต้องรอกันให้ทำคู่ขนานเพื่อให้เสร็จเร็ว: ปล่อย sub agent หรือเปิดแท็บ browser ใหม่ (ใน Chrome ตัวเดียวกัน) ทำงานที่ไม่ขึ้นต่อกันพร้อมกันได้ เช่น ดึงข้อมูลสินค้าระหว่างสร้าง OpenRouter key, ตั้งค่า LINE ระหว่างรอ Dify ทำ index, เขียนคู่มือระหว่างระบบรัน ข้อควรระวัง: โปรไฟล์ Chrome ของโปรเจคเปิดได้ทีละโปรเซส ระบบจึงเปิด Chrome ตัวเดียว (พอร์ต `127.0.0.1:9333`) ทุก script ต่อเข้า Chrome ตัวนี้แล้วเปิดแท็บของตัวเองต่างโดเมนกัน (Dify / LINE / OpenRouter) แตะเฉพาะแท็บของตัวเอง Chrome เปิดค้างไว้จนทุก task เสร็จ (auto_setup ปิดให้ตอนจบ) ห้ามปิด Chrome ระหว่างทาง และห้ามเปิดอีกโปรเซสด้วยโปรไฟล์เดียวกัน และงานที่ใช้ผลของงานก่อนหน้า (เช่น endpoint ต้องรอแอปและ plugin) ต้องรอตามลำดับ
+15. ไฟล์ตั้งค่ามี 2 ไฟล์ (ไม่ขึ้น git ทั้งคู่): `.env` (ต้นแบบคือ `.env.example`) เก็บเฉพาะค่าที่ผู้ใช้ตั้งเอง ได้แก่ `LINE_DISPLAY_NAME`, `LINE_CHANNEL_NAME` (ว่าง = ใช้ `LINE_DISPLAY_NAME`), `LINE_OA_*`, OpenRouter key ของผู้ใช้เอง และรายชื่อโมเดล ส่วน `.setup.env` เก็บค่าที่ script ได้มาหรือสร้างเอง ได้แก่ `LINE_CHANNEL_ID`, `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_WEBHOOK_URL`, Host/Port/Key ของ remote debug, OpenRouter key ที่ระบบสร้าง ถ้าผู้ใช้ใส่ค่าเดียวกันใน `.env` ค่าใน `.env` ชนะ ห้ามเขียนค่าที่ระบบสร้างลง `.env` ระบบส่งค่า LINE ต่อให้ Dify และ LINE เอง ห้ามวางค่าเหล่านี้ในแชท ฝั่ง LINE ใช้ channel ที่ชื่อตรงกับ `LINE_CHANNEL_NAME`/`LINE_DISPLAY_NAME` ถ้าไม่มีจึงสร้าง Official Account ชื่อนี้ครั้งเดียวแล้วใช้ซ้ำ ด้วย `LINE_OA_EMAIL` (ว่าง = Gmail บัญชีแรกที่ login ใน Chrome), `LINE_OA_COMPANY` (เป็นชื่อ provider ใน LINE Developers ด้วย), `LINE_OA_CATEGORY_GROUP`, `LINE_OA_CATEGORY` ห้ามแตะ OA อื่นที่ชื่อไม่ตรง (เช่น "Jong Stit Demo") (ไม่สร้างใหม่ทุกครั้งที่ reset เพื่อไม่ให้เพื่อนและ QR หาย)
+16. **เตรียมไฟล์ Knowledge ให้พร้อมก่อน แล้วอัปโหลดเข้า Dify ครั้งเดียว**: ห้ามอัปโหลดเข้า Dify เพื่อลองผล ห้ามลบแล้วอัปโหลดซ้ำเพื่อแก้คุณภาพคำตอบ (Dify ฟรีจองพื้นที่ vector ไว้ 30 นาทีต่อการอัปโหลดแต่ละครั้ง อัปโหลดซ้ำติดกัน 2-3 ครั้งจะเกิน 50 MB แล้วต้องรอ 31 นาที ระหว่างนั้นบอตตอบไม่ได้) ถ้าจะแก้ข้อมูล: แก้ที่ `docs/knowledge/jongstit/` (หรือ crawl ใหม่) → รัน `auto_setup.py --only knowledge-check` จนผ่าน (สร้างไฟล์ใน `docs/knowledge/dify/` + ตรวจ + ลองค้นในเครื่อง ถ้าคำถามทดสอบไม่เจอสิ่งที่ควรเจอ ให้แก้ไฟล์แล้วตรวจซ้ำ ไม่เสียโควตา Dify) → จึงรัน `--from dify-knowledge` ครั้งเดียว ห้ามแก้ไฟล์ใน `docs/knowledge/dify/` เอง (สร้างจาก script) คำถามทดสอบอยู่ใน `TESTS` ของ `scripts/knowledge_check.py` เพิ่มได้เมื่อพบคำถามที่บอตตอบไม่ดี ถ้าเพิ่งมีการอัปโหลดหรือเพิ่งเจอ `Vector storage is estimated ...` ต้องรอให้ครบ 30 นาทีนับจากการอัปโหลดครั้งล่าสุดก่อนสั่ง `--from dify-knowledge` (ดูเวลาใน `screenshot/setup/<รอบ>/log.txt` บรรทัด `added file` ล่าสุด)
 
 ## ขั้นตอน
 
@@ -30,54 +44,91 @@
 - สร้าง `.venv` ในโฟลเดอร์โปรเจค
   - Windows: `py -3.12 -m venv .venv` แล้วใช้ `.venv\Scripts\python`
   - macOS/Linux: `python3 -m venv .venv` แล้วใช้ `.venv/bin/python`
-- ติดตั้งแพ็กเกจ: `<venv python> -m pip install -r requirements.txt pytest`
+- ติดตั้งแพ็กเกจ: `<venv python> -m pip install -r requirements.txt pytest playwright`
+- ต้องมี Google Chrome ในเครื่อง (สคริปต์ใช้ Chrome โปรไฟล์ของโปรเจคเอง ไม่ยุ่งกับ Chrome ปกติของผู้ใช้)
 
-### 3. ตรวจความพร้อม
-รัน `<venv python> scripts/readiness_check.py --fix`
+### 3. (ถ้ามี) API Key ของผู้ใช้เอง
+- START.MD ตรวจแล้วว่า `.env` มี `OPENROUTER_API_KEY` (ผู้ใช้วางเองในไฟล์ ห้ามวางในแชท ถ้าไม่มี START.MD แจ้งสีแดงแล้วรอ) ระบบใช้ key นี้ก่อนเสมอ และใช้โมเดลตาม `.env` (`OPENROUTER_LLM_MODEL`, `OPENROUTER_EMBEDDING_MODEL`)
+- ถ้าไม่มี ระบบสร้าง key ฟรีให้เอง (ข้อ 6) แต่ key ฟรีใช้โมเดลฟรีได้ประมาณ 50 ครั้งต่อวัน ไม่พอทำ index ข้อมูลสินค้าทั้งหมด ให้แนะนำผู้ใช้เติมเครดิต OpenRouter (เช่น $10) แล้วใส่ key ใน `.env`
 
-สคริปต์จะรายงานแต่ละข้อเป็น PASS / FAIL / WARN / SKIP พร้อมวิธีแก้ ทำตามนี้:
-- `env_values` ไม่ผ่านเพราะ Key ยังเป็นค่าตัวอย่าง: ดึงค่าอัตโนมัติ
-  1. ติดตั้งครั้งเดียว: `<venv python> -m pip install playwright`
-  2. รัน `<venv python> scripts/fetch_debug_key.py` (ถ้าใช้ Dify ที่ติดตั้งเอง เพิ่ม `--dify-url <ที่อยู่ Dify>`)
-  3. บอกผู้ใช้ว่า: "จะมีหน้าต่างเบราว์เซอร์เปิดขึ้น ถ้า Dify ให้ล็อกอิน กรุณาล็อกอิน แล้วรอสักครู่" สคริปต์รอได้ 5 นาที
-  4. ผลที่ถูกต้องคือบรรทัด `OK: saved ...` สคริปต์เขียน Host, Port และ Key ลง `.env` เอง ห้ามเปิดไฟล์ `.env` อ่านหรือแสดงค่า
-  5. ถ้าขึ้น `FAIL` ให้ทำตามข้อความ หรือให้ผู้ใช้วางค่าเองจาก Dify → Plugins → ปุ่ม Debug ลงในไฟล์ `.env`
-- `dify_reachable` ไม่ผ่าน: ให้ผู้ใช้เช็กอินเทอร์เน็ต ไฟร์วอลล์ และค่า Host/Port ใน `.env` ว่าตรงกับหน้า Debug
-- ข้ออื่น: ทำตาม `fix:` ที่สคริปต์บอก
+### 4. รันระบบอัตโนมัติ
+- รัน `<venv python> scripts/auto_setup.py` แบบเบื้องหลัง (ใช้ Dify อื่นเพิ่ม `--dify-url <ที่อยู่ Dify>`)
+- เฝ้าดู output ตามกติกาข้อ 9 รายงานผู้ใช้สั้นๆ ทุกครั้งที่ task ผ่าน
+- task ทั้งหมด (ภาพทุกหน้าจอและบันทึกอยู่ที่ `screenshot/setup/<รอบ>/` ได้แก่ `journal.md`, `log.txt`):
 
-รันซ้ำจนบรรทัดสุดท้ายเป็น `READY`
+| # | task | script ที่รัน (auto_setup เรียกให้) | ระบบทำอะไร | ผู้ใช้ต้องทำ |
+|---|---|---|---|---|
+| 1 | `crawl` | `crawl_jongstit.py` | ดึงข้อมูลสินค้า (ภาษาไทย) จาก https://dev.jongstit.com ลง `docs/knowledge/jongstit/` | ไม่ต้อง |
+| 2 | `openrouter` | `openrouter_key.py` | ใช้ key ใน `.env` ถ้ามี ไม่มีก็ login OpenRouter ด้วย Gmail บัญชีแรกแล้วสร้าง key `linebot-cards` | กรอกรหัส Google ครั้งแรกครั้งเดียว (ถ้าโปรไฟล์ไม่เคย login) |
+| 3 | `knowledge-check` | `knowledge_check.py` | สร้างไฟล์ format สำเร็จสำหรับ Dify ใน `docs/knowledge/dify/` (1 ช่วงระหว่างบรรทัดว่าง = 1 chunk: สินค้า 1 ตัว / คำถาม-คำตอบ 1 ข้อ, มี `recommended.md`) แล้วตรวจในเครื่อง: โครงสร้าง, ขนาด chunk, พื้นที่ vector (< 25 MB) และลองค้นด้วยคำถามทดสอบด้วยโมเดล embedding ตัวเดียวกับ Dify ผ่านแล้วจึงเขียน `.checked` | ไม่ต้อง |
+| 4 | `line` | `line_setup.py` | หา LINE OA ชื่อ `LINE_CHANNEL_NAME`/`LINE_DISPLAY_NAME` ถ้าไม่มีสร้างใหม่ครั้งเดียว (อีเมล `LINE_OA_EMAIL` ว่าง = Gmail บัญชีแรกที่ login ใน Chrome) เปิด Messaging API ใต้ provider `LINE_OA_COMPANY` อ่าน Channel ID / secret ออก access token เขียนลง `.setup.env` | ทำ reCAPTCHA ถ้า LINE ขอ |
+| 5 | `dify-reset` | `dify_setup.py --only reset` | ตรวจว่า Dify login อยู่ (ไม่ login ให้เอง ถ้าหลุดจะรอผู้ใช้ login) แล้วลบแอป Knowledge plugin endpoint และ credential เดิม | ไม่ต้อง |
+| 6 | `dify-models` | `dify_setup.py --only models` | ติดตั้ง plugin OpenRouter ใส่ key ให้โมเดลที่กำหนดใน `.env` | ไม่ต้อง |
+| 7 | `dify-knowledge` | `dify_setup.py --only knowledge` | อัปโหลดเฉพาะไฟล์ใน `docs/knowledge/dify/` ที่ผ่าน `knowledge-check` แล้ว (ไม่ผ่านหรือแก้หลังตรวจ = ไม่อัปโหลด) สร้าง Knowledge จากไฟล์แรก แล้วเพิ่มทีละไฟล์ (Dify ฟรีไม่ให้อัปโหลดหลายไฟล์พร้อมกัน และจำกัดจำนวนครั้งต่อนาที ระบบเว้นระยะและรอเอง) รอ index จนครบ | ไม่ต้อง (ใช้เวลาหลายนาที) |
+| 8 | `dify-app` | `dify_setup.py --only app` | import Chatflow (Start มี `displayName` และ `img`, Knowledge Retrieval → LLM → Answer) แล้ว Publish | ไม่ต้อง |
+| 9 | `dify-plugin` | `dify_setup.py --only plugin` | สร้างไฟล์ `.difypkg` แล้วติดตั้ง plugin LINE Bot แบบถาวร | ไม่ต้อง |
+| 10 | `dify-endpoint` | `dify_setup.py --only endpoint` | สร้าง Endpoint ใส่ Channel Secret / Access Token จาก `.setup.env` เขียน `LINE_WEBHOOK_URL` ลง `.setup.env` | ไม่ต้อง |
+| 11 | `line-webhook` | `line_setup.py --webhook` | ตั้ง Webhook URL ใน LINE เป็น Dify endpoint เปิด Use webhook แล้วทดสอบ (verify) | ไม่ต้อง |
 
-### 4. รันปลั๊กอิน
-- รัน `<venv python> -m main` แบบเบื้องหลัง (เป็นโปรแกรมที่ทำงานค้างไว้ ห้ามรอให้จบ)
-- รอประมาณ 20 วินาที แล้วอ่าน output
-  - `Failed to connect to <host>:<port>`: เครื่องต่อ Dify ไม่ได้ ให้เช็กเน็ต ไฟร์วอลล์ และ Host/Port ใน `.env` ว่าตรงกับหน้า Debug
-  - `Traceback` อื่นๆ หรือโปรแกรมหยุดเอง: สรุปสาเหตุและวิธีแก้ (ห้ามแสดงค่า Key ที่อาจอยู่ใน log)
-- ถ้ายังทำงานอยู่ ให้ผู้ใช้เปิด Dify → Plugins แล้วยืนยันว่าเห็น **Line Bot (Product Cards)** แบบ DEBUGGING
-- บอกผู้ใช้ว่าต้องเปิดโปรแกรมนี้ค้างไว้ ปิดเมื่อไรบอทจะหยุดตอบ
+- สั่งทั้งหมดด้วย `auto_setup.py` คำเดียว ไม่ต้องรันทีละ script เอง (ยกเว้นทำ task เดียวซ้ำด้วย `auto_setup.py --only <task>`)
+- ถ้าหยุดกลางทาง สคริปต์บอกคำสั่งทำต่อ เช่น `auto_setup.py --from dify-knowledge` ให้แก้แล้วทำต่อ ไม่ต้องเริ่มใหม่
 
-### 5. ให้ผู้ใช้ตั้งค่าใน Dify (ผู้ใช้ทำเองในหน้าเว็บ บอกทีละข้อ)
-1. **Chatflow:** สร้างแอปแบบ Chatflow มี node Knowledge Retrieval ต่อเข้า node LLM
-   - ใน node LLM เปิด Context แล้ววาง System prompt จาก [dify-llm-prompt.md](dify-llm-prompt.md)
-   - ใน Start เพิ่มตัวแปร `displayName` (ข้อความ) และตัวแปรไฟล์รูปชื่อ `img` (ต้องตรงกับ Image Variable Name ในปลั๊กอิน)
-   - กด Publish
-2. **Endpoint:** Dify → Plugins → Line Bot (Product Cards) → เพิ่ม Endpoint
-   วาง Channel Secret และ Channel Access Token จาก LINE Developers เลือก App เป็น Chatflow ข้อ 1 แล้วกด Save
-3. **Webhook อัตโนมัติ:** คัดลอก URL ของ `GET /setup` ที่ Dify แสดง เปิดในเบราว์เซอร์
-   วาง Channel Secret แล้วกด **Set webhook** ทุกบรรทัดต้องขึ้น ✓
-   ถ้า "Use webhook is off" ให้เปิดใน LINE Developers Console → Messaging API
-
-### 6. ทดสอบจริง
+### 5. ทดสอบจริง
 ให้ผู้ใช้แอดเพื่อน LINE OA แล้วพิมพ์ `มีสินค้าแนะนำไหม`
-ผลที่ถูกต้อง: ได้ข้อความแนะนำ ตามด้วยการ์ดสินค้าที่มีรูป ถ้าไม่ได้ ให้ช่วยไล่ดู output ของโปรแกรมในขั้น 4
+ผลที่ถูกต้อง: ได้ข้อความแนะนำ ตามด้วยการ์ดสินค้าที่มีรูป
+
+## ปัญหาที่เคยเจอและระบบจัดการเองแล้ว
+
+| อาการ | สาเหตุ | ระบบทำอะไร |
+|---|---|---|
+| OpenRouter ขึ้น 429 / Too many requests ตอน login | กดปุ่ม login ซ้ำเร็วเกินไป | กดแต่ละปุ่มไม่ถี่กว่า 45 วินาที ไม่เกิน 3 ครั้ง และรอ 60 วินาทีขึ้นไปเมื่อเจอ 429 |
+| login OpenRouter แล้วแต่ไม่สร้าง key | หน้า Keys ย้ายไป `/workspace-redirect/keys` ปุ่มเป็น "New key" และต้องเลือก Expiration / Credit limit | รู้จักหน้าใหม่ เลือก "No expiration" และ "$50" เอง |
+| key ถูกสร้างแต่อ่านค่าไม่ได้ | key แสดงในช่อง input | อ่านจากช่อง input หรือปุ่ม Copy และลบ key ชื่อเดิมที่ค้างก่อนสร้างใหม่ |
+| `Credentials validation failed ... 429 ... rate-limited upstream` | โมเดลฟรีมีคนใช้เยอะ | ลองโมเดลฟรีตัวถัดไปในรายการ `OPENROUTER_FREE_LLM_MODELS` ถ้าไม่ว่างทั้งหมดรอ 60 วินาทีแล้วลองใหม่ (ไม่ใช้โมเดลนอกรายการ) |
+| `Vector storage is estimated to reach 61 MB ... 50 MB limit` | Dify ฟรีมีพื้นที่ vector 50 MB คิดจาก จำนวน chunk × (มิติ × 8 byte + 3.5 KB) (qwen3 4096 มิติ ≈ 36 KB/chunk ข้อมูล Jongstit ≈ 28 MB) และ Dify จองพื้นที่ของทุกเอกสารที่รับเข้า index ไว้ 30 นาที นับใหม่ทุกครั้งที่อัปโหลด รวมถึง Knowledge เก่าชื่อร้าน (เช่น "Jong Stit สินค้า") ที่กินพื้นที่ | reset ลบ Knowledge เก่าทุกตัวที่ชื่อขึ้นต้นด้วยชื่อร้าน แล้ว**หยุดอัปโหลดอย่างน้อย 30 นาที** (ห้ามลองซ้ำทันที ยอดจองจะยิ่งค้าง) จากนั้นทำต่อ `--from dify-knowledge` ห้ามเปลี่ยนโมเดลเอง |
+| อัปโหลด Knowledge ใหม่ซ้ำภายใน 30 นาทีแล้วติด `Vector storage is estimated ...` | แต่ละรอบจองพื้นที่ไว้ 30 นาที รอบใหม่จึงนับซ้อนกับรอบก่อน | ระบบลบ Knowledge ของตัวเองแล้วรอ 31 นาทีเอง (ระหว่างนั้นบอตตอบจาก Knowledge ไม่ได้) ทางที่ดี: ตรวจไฟล์ใน `docs/knowledge/` ให้เรียบร้อยก่อนอัปโหลด และอย่าสั่ง `--from dify-knowledge` ซ้ำติดกัน |
+| คำถามกว้างๆ ("มีสินค้าแนะนำไหม") ได้แต่ลิงก์หมวด ไม่มีการ์ด | ไฟล์รายการลิงก์หมวด (`applications.md`, `fabric-types.md`) เป็น chunk สั้นที่คล้ายทุกคำถาม และหน้า `/enduse/` ทุกหน้าเคยชื่อ "สินค้าทั้งหมด" | crawl ตั้งชื่อหมวด `End-Use: <ชื่อ>` และสร้าง `products/recommended.md` (สินค้าแนะนำ 3 รายการต่อชนิดผ้า) ไม่อัปโหลดไฟล์รายการลิงก์หมวด, top_k 8, prompt ข้อ 5 |
+| คำตอบใน LINE มี `<think>...</think>` | โมเดลแบบ reasoning (เช่น DeepSeek, GLM) ส่งความคิดมาในคำตอบ | ปลั๊กอินตัด `<think>` ทิ้งก่อนส่ง (`strip_thinking`) และ prompt ข้อ 6 ห้ามเขียนขั้นตอนคิด |
+| Chrome ของโปรเจคเปิด Dify แล้วเมนูเป็นภาษาอังกฤษ แต่ผู้ใช้เห็นภาษาไทย | Dify เลือกภาษาจาก cookie `locale` ถ้าไม่มีก็ใช้ภาษาของ browser ซึ่ง Chrome ของโปรเจคเป็น en-US ตาม Windows | `open_console` ตั้ง cookie `locale` ของโดเมน Dify ตามภาษาของบัญชี (`interface_language` เช่น th-TH) แล้ว reload แท็บ Dify ไม่เปลี่ยนภาษาของ Chrome เพราะปุ่ม Google, OpenRouter และ LINE ที่ script กดยังต้องเป็นข้อความเดิม |
+| หน้าต่าง Chrome ของโปรเจคหายไปหลังคำสั่งจบ ผู้ใช้ไม่มีที่ให้ login | Claude Desktop / Claude Code ปิดทุกโปรเซสของคำสั่งเมื่อคำสั่งจบ (Windows job) Chrome ที่ script เปิดจึงถูกปิดไปด้วย | `_start_chrome` เปิด Chrome แบบแยกออกจาก job (CREATE_BREAKAWAY_FROM_JOB) หน้าต่างจึงเปิดค้างไว้ให้ login ได้ |
+| `dify-knowledge` ล้มด้วย `HTTP 401: Invalid Authorization token` หรือ `Target page, context or browser has been closed` | ผู้ใช้ logout Dify หรือปิด Chrome ระหว่างที่ระบบกำลังอัปโหลด | ห้ามสั่ง `--from dify-knowledge` ซ้ำทันที เพราะแต่ละรอบอัปโหลดและจองพื้นที่ vector ไว้ 30 นาที ให้ผู้ใช้ login Dify ให้ครบ (ตรวจด้วย START.MD) แล้วรอ 30 นาทีหลังการอัปโหลดครั้งล่าสุดก่อน จึงทำต่อ `--from dify-knowledge` ครั้งเดียว ระบบไม่ login Dify ให้อัตโนมัติ |
+| ภาพขั้นเปิด Messaging API เห็นความลับแชนแนล (Channel secret) | ภาพขั้นสุดท้ายของการเปิด Messaging API ถ่ายตอนหน้าเว็บแสดง secret ไม่ได้ปิดค่าลับ (ปิดไม่ได้ เพราะ script ต้องอ่าน secret จากหน้าเดียวกันต่อ) | `snap` ไม่ถ่ายภาพเมื่อเห็น secret 32 หลักหรือ token ยาวบนหน้าจอ ภาพที่เห็น secret ให้ลบทิ้ง แล้วออก Channel secret ใหม่ |
+| ลบ LINE OA แล้ว แต่ชื่อยังอยู่ในรายชื่อบัญชีของ OA Manager | LINE ลบข้อมูลจริงหลังผ่านไประยะหนึ่ง ระหว่างนั้นบัญชีที่ลบแล้วยังอยู่ในรายการโดยไม่มีเครื่องหมาย ต้องเข้าไปในหน้าบัญชีถึงจะเห็นข้อความ "บัญชีนี้ถูกลบแล้ว" | `find_oa` เปิดหน้าบัญชีทุกตัวที่ชื่อตรงกัน แล้วข้ามบัญชีที่ถูกลบ ถ้าไม่มีบัญชีที่ยังใช้งานได้ ระบบจะสร้าง OA ชื่อเดิมใหม่ |
+| สถิติ OpenRouter มีโมเดลที่ไม่ได้ใช้ (เช่น GPT-6 Luna $0.00) | Dify ทดสอบ key ระดับ provider ด้วยโมเดลตั้งต้น | ไม่เพิ่ม key ระดับ provider แล้ว ใส่ key เฉพาะโมเดลที่กำหนด |
+| `Your current plan does not support batch upload` | Dify Cloud แพ็กเกจฟรี (Sandbox) | สร้าง Knowledge จากไฟล์แรก แล้วเพิ่มทีละไฟล์ |
+| `knowledge base request rate limit of your subscription` | Dify ฟรีจำกัดจำนวนครั้งต่อนาที | เว้นระยะ 7 วินาที และรอ 60 วินาทีแล้วลองใหม่ (ทุกคำสั่งที่ส่งไป Dify) |
+| `indexing failed ... 429 ... openrouter.ai/api/v1/embeddings` | key ฟรีใช้ได้ประมาณ 50 ครั้งต่อวัน | ต้องให้ผู้ใช้เติมเครดิตแล้วใส่ key ใน `.env` (ข้อ 3) แล้วทำต่อ `--from openrouter` |
+| `Model credential ... already exists` | credential ของโมเดลค้างจากรอบก่อน (ลบทั้งโมเดลแล้วยังค้าง) | ลบ credential ตาม id แล้วเพิ่มใหม่เอง |
+| `the browser profile ... is in use` / งานคู่ขนานแย่ง Chrome | Chrome profile ของโปรเจกต์เปิดได้ทีละโปรเซส | ทุก script ใช้ Chrome ตัวเดียว (เปิดเป็นโปรเซสแยกที่ `127.0.0.1:9333`) แต่ละงานเปิด**แท็บของตัวเอง**ต่างโดเมนกัน (Dify / LINE / OpenRouter) งานเสร็จปิดเฉพาะแท็บตัวเอง Chrome เปิดค้างจนทุก task เสร็จ แล้ว auto_setup ปิดให้ ห้ามปิด Chrome ระหว่างทาง |
+| งานหนึ่งไปเปิดหน้าทับแท็บของอีกงาน | script ที่ต่อเข้ามาทีหลังหยิบแท็บที่มีอยู่ไปใช้ | แต่ละ script เปิดแท็บใหม่ของตัวเองเสมอ และแตะเฉพาะแท็บของตัวเอง (`own_pages`) |
+| สถานะ (`setup_status.py`) ขึ้น "dead" ทั้งที่ไม่ได้รัน / มีโฟลเดอร์ run ว่าง ๆ ใน `screenshot/setup/` | unit test เขียนทับ `.setup.status.json` และ log จริง | `tests/conftest.py` ย้ายไฟล์เหล่านี้ไปโฟลเดอร์ชั่วคราวทุก test |
+| LINE Developers สร้างแชนแนล Messaging API ตรง ๆ ไม่ได้ | LINE เปลี่ยนให้สร้าง LINE Official Account ก่อน | สร้าง OA ที่ `entry.line.biz/form/entry/unverified` (ชื่อ = `LINE_CHANNEL_NAME` หรือ `LINE_DISPLAY_NAME`, อีเมล `LINE_OA_EMAIL`, บริษัท `LINE_OA_COMPANY`, ประเภท `LINE_OA_CATEGORY_GROUP/LINE_OA_CATEGORY`) แล้วเปิด Messaging API ใน OA Manager → ตั้งค่า → Messaging API เลือก provider ชื่อ `LINE_OA_COMPANY` |
+| ไม่รู้จะใช้ LINE OA ตัวไหน (มี OA เก่าหลายตัว เช่น "Jong Stit Demo") | ชื่อไม่ตรง | ใช้เฉพาะ OA ที่ชื่อตรงกับ `LINE_CHANNEL_NAME` (ว่าง = `LINE_DISPLAY_NAME`) ถ้าไม่มีจึงสร้างใหม่ครั้งเดียว ไม่แตะ OA อื่น |
+| สร้าง OA ไม่ได้เพราะ `LINE_OA_EMAIL` ว่าง | ฟอร์ม LINE บังคับอีเมลติดต่อ | ระบบใช้ Gmail บัญชีแรกที่ login ใน Chrome ของโปรเจค (เขียนลง `.setup.env`) ถ้าไม่มีบัญชี Google ใน Chrome ให้ผู้ใช้ใส่อีเมลใน `.env` เอง |
+| สร้าง OA แล้วค้างที่หน้า "ตรวจสอบรายละเอียด" | ฟอร์มมี 2 ขั้น: "ตกลง" ไปหน้าตรวจสอบ แล้วต้องกด "เสร็จสิ้น" (คำว่า "เสร็จสิ้นการสมัคร" บนแถบขั้นตอนไม่ได้แปลว่าเสร็จ) | กด "ตกลง" แล้ว "เสร็จสิ้น" แต่ละปุ่มครั้งเดียว จนออกจากหน้าฟอร์ม |
+| OA ใหม่เปิดหน้า Messaging API ไม่ได้ มีแต่ปุ่ม "ยอมรับ" | OA ใหม่ต้องยอมรับ "ข้อตกลงเกี่ยวกับการใช้ข้อมูล" ครั้งแรก | ถ่ายภาพแล้วกด "ยอมรับ" ครั้งเดียว |
+| เปิด Messaging API แล้วกด "ตกลง" ไม่ได้ ช่องแดง "โปรดใส่ลิงก์ที่ถูกต้อง" | ช่องนโยบายความเป็นส่วนตัว / ข้อกำหนดต้องเป็น URL (ไม่บังคับ) | เลือก provider ชื่อ `LINE_OA_COMPANY` (ถ้าไม่มีเลือก "สร้างโพรไวเดอร์" แล้วพิมพ์ชื่อ) ส่วนช่อง URL ปล่อยว่าง |
+| Greeting / Auto-reply ยัง Enabled บอตตอบซ้อน | OA ใหม่เปิดไว้เป็นค่าตั้งต้น | OA Manager → ตั้งค่า → ตั้งค่าการตอบกลับ: ปิด "ข้อความทักทายเพื่อนใหม่" และ "ข้อความตอบกลับอัตโนมัติ" (สวิตช์ `shared-switch`) ส่วน "Webhook" เปิดได้หลังตั้ง URL แล้ว (task `line-webhook`) |
+| `line-webhook` ล้ม `Locator.click: Element is not visible` | สวิตช์ "Use webhook" ใน LINE Developers Console เป็น checkbox ที่ถูกซ่อน (`input[name=active]`) | คลิก label ของ checkbox (หรือคลิกผ่าน script) แล้วตรวจว่าเปิดจริง จากนั้นทดสอบ webhook ต้องได้ `success=True status=200` |
+| `dify-endpoint` ขึ้น "Use webhook off / test not yet" | ตอนนั้นยังไม่ได้เปิด Use webhook | ปกติ: task `line-webhook` ถัดไปเปิดและทดสอบให้ |
+| ภาพหน้า LINE มี Channel secret / token | หน้าแชนแนลแสดงค่าลับ | ถ่ายภาพด้วย `snap(..., mask=True)` ซึ่งซ่อนค่าเป็น `••••••••(hidden)` ก่อนถ่าย ถ้าซ่อนไม่ได้จะไม่ถ่าย |
+
+## วิธีสำรอง (ทำเองทีละขั้น ถ้าระบบอัตโนมัติใช้ไม่ได้)
+
+1. ตรวจความพร้อม: `<venv python> scripts/readiness_check.py --fix` ทำตาม `fix:` จนบรรทัดสุดท้ายเป็น `READY`
+   - ถ้ายังไม่มี Key ของ remote debug: รัน `<venv python> scripts/fetch_debug_key.py` (ผู้ใช้ login Dify ในหน้าต่างที่เปิด) สคริปต์เขียน Host, Port, Key ลง `.setup.env` เอง ห้ามเปิดอ่าน `.env` และ `.setup.env`
+2. รันปลั๊กอินแบบ debug: `<venv python> -m main` แบบเบื้องหลัง (Windows ตั้ง `GEVENT_RESOLVER=block`) ต้องเปิดค้างไว้
+3. ใน Dify สร้าง Chatflow: Knowledge Retrieval → LLM (เปิด Context วาง System prompt จาก [dify-llm-prompt.md](dify-llm-prompt.md)) Start มีตัวแปร `displayName` (ข้อความ) และไฟล์รูป `img` แล้ว Publish
+4. Plugins → Line Bot (Product Cards) → เพิ่ม Endpoint ใส่ Channel Secret และ Channel Access Token เลือก App แล้ว Save
+5. เปิด URL ของ `GET /setup` วาง Channel Secret แล้วกด **Set webhook** ถ้า "Use webhook is off" ให้เปิดใน LINE Developers Console → Messaging API
 
 ## รูปแบบสรุปผล
 
-| ขั้น | ผล | หมายเหตุ |
+| task | ผล | หมายเหตุ |
 |---|---|---|
-| Python และแพ็กเกจ | ผ่าน/ไม่ผ่าน | |
-| ตรวจความพร้อม (readiness_check) | ผ่าน/ไม่ผ่าน | ข้อที่ไม่ผ่าน |
-| ปลั๊กอินเชื่อมกับ Dify | ผ่าน/ไม่ผ่าน/รอผู้ใช้ยืนยัน | |
-| ตั้งค่าใน Dify และ Webhook | ผ่าน/รอผู้ใช้ | |
+| crawl | ผ่าน/ไม่ผ่าน | จำนวนสินค้า |
+| openrouter | ผ่าน/ไม่ผ่าน | key จาก .env หรือสร้างใหม่, มีเครดิตไหม |
+| dify-reset ... dify-endpoint | ผ่าน/ไม่ผ่าน | ข้อความ FAIL ถ้ามี |
 | ทดสอบใน LINE | ผ่าน/รอผู้ใช้ | |
 
-ปิดท้ายด้วยสิ่งที่ผู้ใช้ต้องทำต่อ (ถ้ามี) ไม่เกิน 3 ข้อ
+แนบที่อยู่โฟลเดอร์ภาพ `screenshot/setup/<รอบ>/` ปิดท้ายด้วยสิ่งที่ผู้ใช้ต้องทำต่อ (ถ้ามี) ไม่เกิน 3 ข้อ

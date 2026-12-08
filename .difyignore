@@ -189,3 +189,5 @@ screenshot/
 .setup.env
 .setup.state.json
 dist/
+.setup.progress.json
+.setup.status.json

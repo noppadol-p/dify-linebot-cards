@@ -52,8 +52,22 @@ def test_windows_gevent_fix_appends_line(tmp_path, monkeypatch):
     _env(tmp_path, EXAMPLE.rstrip("\n"))
     assert rc.check_windows_gevent(tmp_path, platform="win32").status == rc.FAIL
     assert rc.check_windows_gevent(tmp_path, fix=True, platform="win32").status == rc.PASS
-    assert rc.read_env(tmp_path / ".env")["GEVENT_RESOLVER"] == "block"
+    assert rc.read_env(tmp_path / ".setup.env")["GEVENT_RESOLVER"] == "block"   # made by the script, not in .env
     assert rc.check_windows_gevent(tmp_path, platform="win32").status == rc.PASS
+
+
+def test_main_py_sets_gevent_resolver(tmp_path, monkeypatch):
+    monkeypatch.delenv("GEVENT_RESOLVER", raising=False)
+    (tmp_path / "main.py").write_text((rc.Path(__file__).resolve().parent.parent / "main.py").read_text(encoding="utf-8"),
+                                      encoding="utf-8")
+    assert rc.check_windows_gevent(tmp_path, platform="win32").status == rc.PASS
+
+
+def test_debug_values_come_from_setup_env(tmp_path):
+    (tmp_path / ".setup.env").write_text("INSTALL_METHOD=remote\nREMOTE_INSTALL_HOST=h\nREMOTE_INSTALL_PORT=5003\n"
+                                         "REMOTE_INSTALL_KEY=abc\n", encoding="utf-8")
+    (tmp_path / ".env").write_text("LINE_DISPLAY_NAME=x\nREMOTE_INSTALL_KEY=\n", encoding="utf-8")
+    assert rc.check_env_values(tmp_path).status == rc.PASS
 
 
 def test_windows_gevent_skipped_elsewhere(tmp_path):

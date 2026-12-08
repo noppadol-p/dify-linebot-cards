@@ -183,3 +183,5 @@ screenshot/
 # Setup secrets and state (scripts/dify_setup.py)
 .setup.env
 .setup.state.json
+.setup.progress.json
+.setup.status.json

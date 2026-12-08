@@ -251,6 +251,23 @@ def extract_cards(answer: str, button_label: str = "View", size: str = "nano",
     return rest, {"type": "flex", "altText": alt, "contents": {"type": "carousel", "contents": bubbles}}
 
 
+_THINK_RE = re.compile(r"<think(?:ing)?>.*?</think(?:ing)?>", re.S | re.I)
+
+
+def strip_thinking(answer: str) -> str:
+    """去掉推理模型（如 DeepSeek）放在回答裡的 <think>...</think> 思考內容，不讓使用者看到。"""
+    answer = _THINK_RE.sub("", answer or "")
+    # 只剩結尾標籤（開頭標籤被 Dify 截掉）：取標籤之後的內容
+    m = re.search(r"</think(?:ing)?>", answer, re.I)
+    if m:
+        answer = answer[m.end():]
+    # 只有開頭標籤沒有結尾（回答被截斷）：整段都是思考，不送出
+    m = re.search(r"<think(?:ing)?>", answer, re.I)
+    if m:
+        answer = answer[:m.start()]
+    return answer.strip()
+
+
 def build_messages(answer: str, use_flex: bool, card_button_label: str = "View", card_size: str = "nano",
                    card_show_spec: bool = False, card_show_button: bool = False,
                    card_more_label: str = "More", card_more_message: str = "More: {query}",
@@ -262,7 +279,7 @@ def build_messages(answer: str, use_flex: bool, card_button_label: str = "View",
         answer: Dify 的回答（Markdown）
         use_flex: 是否啟用 Markdown 轉 FlexMessage
     """
-    answer = answer or ""
+    answer = strip_thinking(answer)
     answer, cards = extract_cards(answer, card_button_label, card_size, card_show_spec, card_show_button,
                                   card_more_label, card_more_message, card_template, card_list_label)
     image_urls = _IMAGE_RE.findall(answer)

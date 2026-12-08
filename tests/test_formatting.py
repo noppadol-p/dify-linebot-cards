@@ -148,3 +148,13 @@ def test_overlay_template_photo_cards_with_dark_bar_and_more_card():
     assert bubbles[1]["body"]["contents"][0]["type"] == "box"  # no image -> dark placeholder
     more = bubbles[2]["body"]
     assert more["action"] == {"type": "message", "label": "ดูเพิ่ม", "text": "ดูเพิ่ม: ผ้าถัก"}
+
+
+def test_thinking_of_reasoning_models_is_never_sent():
+    from core.formatting import build_messages, strip_thinking
+    answer = "<think>\nThe customer asks... rule 1\n</think>สวัสดีค่ะ มีสินค้าแนะนำค่ะ"
+    assert strip_thinking(answer) == "สวัสดีค่ะ มีสินค้าแนะนำค่ะ"
+    assert strip_thinking("reasoning only</think>\nคำตอบ") == "คำตอบ"
+    assert strip_thinking("คำตอบ <think>cut off") == "คำตอบ"
+    msgs = build_messages(answer, use_flex=False)
+    assert all("think" not in str(m) for m in msgs)

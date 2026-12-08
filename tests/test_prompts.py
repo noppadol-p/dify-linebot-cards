@@ -133,3 +133,42 @@ def test_auto_run_rule_is_in_setup_prompt_and_repo_docs():
     assert (ROOT / "scripts" / "auto_setup.py").exists()
     for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
         assert "scripts/auto_setup.py" in path.read_text(encoding="utf-8"), path.name
+
+
+def test_task_watchdog_utf8_and_thai_rules_are_in_docs():
+    # 任務可從失敗處繼續、主代理要盯著任務不讓卡住、UTF-8、用泰語溝通
+    from scripts import auto_setup as au
+    for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
+        text = path.read_text(encoding="utf-8")
+        assert "--from <task>" in text and ".setup.progress.json" in text, path.name
+        assert all(t in text for t in au.IDS), path.name
+        assert "STALLED:" in text and "UTF-8" in text and "429" in text, path.name
+        assert "Thai" in text or "ภาษาไทย" in text, path.name
+
+
+def test_only_listed_models_rule_is_in_docs():
+    # 不准使用 .env 沒有指定的模型
+    for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
+        text = path.read_text(encoding="utf-8")
+        assert "OPENROUTER_LLM_MODEL" in text and "OPENROUTER_FREE_EMBEDDING_MODELS" in text, path.name
+
+
+def test_reset_deletes_everything_old_rule_is_in_docs():
+    for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
+        text = path.read_text(encoding="utf-8")
+        assert "LINE_DISPLAY_NAME" in text and "Jong Stit สินค้า" in text, path.name
+
+
+def test_status_tracker_and_parallel_rules_are_in_docs():
+    assert (ROOT / "scripts" / "setup_status.py").exists()
+    for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
+        text = path.read_text(encoding="utf-8")
+        assert "setup_status.py" in text and "sub agent" in text, path.name
+
+
+def test_env_settings_and_dify_limits_are_documented():
+    for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
+        text = path.read_text(encoding="utf-8")
+        assert "LINE_CHANNEL_ACCESS_TOKEN" in text and "LINE_WEBHOOK_URL" in text, path.name
+        assert ".setup.env" in text, path.name      # values the setup makes are kept apart from the user's .env
+        assert "Vector storage is estimated" in text, path.name

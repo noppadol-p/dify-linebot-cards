@@ -1,24 +1,24 @@
 <section id="prompt" data-transition="fade">
 <div class="head">
 <p class="eyebrow">ลงมือทำจริง (ต่อ)</p>
-<h2>Prompt เริ่มต้น และทดสอบความพร้อม</h2>
+<h2>Prompt เริ่มต้น START.MD</h2>
 <p class="prompt-hint">วางใน Claude Desktop แท็บ Code โดยเลือกโฟลเดอร์โปรเจคก่อน</p>
 </div>
 <div class="code-card prompt-card rise" style="--i:1">
-<p class="prompt-line">อ่านไฟล์ docs/prompts/setup.md ในโฟลเดอร์นี้ แล้วทำตามทีละขั้น เพื่อติดตั้งและทดสอบความพร้อมของปลั๊กอิน LINE Bot สำหรับ Dify</p>
-<p class="prompt-line">ห้ามแสดงหรือขอค่าลับในแชท ถ้าต้องให้ฉันทำอะไร ให้บอกทีละข้อแล้วรอ</p>
-<p class="prompt-line">จบแล้วสรุปเป็นตาราง ผ่าน/ไม่ผ่าน ตามรูปแบบในไฟล์นั้น</p>
+<p class="prompt-line">START.MD: ตรวจ .env ถ้ายังไม่มี OPENROUTER_API_KEY แจ้งสีแดงแล้วหยุดรอ ใส่ key ใน .env เองแล้วพิมพ์ "ทำต่อ"</p>
+<p class="prompt-line">เปิด Chrome ค้างไว้ แถบ 1 login LINE แถบ 2 login Dify ยังไม่ login ระบบไหน แจ้งสีแดงแล้วรอ "ทำต่อ"</p>
+<p class="prompt-line">login ครบแล้วเรียก master prompt (setup.md) ติดตั้งอัตโนมัติ จบแล้วสรุปเป็นตาราง ผ่าน/ไม่ผ่าน</p>
 </div>
 <div class="auto-row rise" style="--i:2">
+<p class="auto-chip">ตรวจ .env + key</p>
 <p class="auto-chip">ติดตั้ง Python + แพ็กเกจ</p>
-<p class="auto-chip">ตรวจ .env และความพร้อม</p>
-<p class="auto-chip">รันเทสต์</p>
-<p class="auto-chip">รันปลั๊กอินเชื่อม Dify</p>
-<p class="auto-chip">พาตั้งค่า Dify + Webhook</p>
+<p class="auto-chip">ตรวจ login LINE + Dify</p>
+<p class="auto-chip">ติดตั้งอัตโนมัติ 11 ขั้น</p>
+<p class="auto-chip">สรุปผ่าน/ไม่ผ่าน</p>
 </div>
 <div class="return how-next rise" style="--i:3">
 <svg class="ic" width="56" height="56" viewBox="0 0 24 24" aria-label="คัดลอก"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="#047A34" stroke-width="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" fill="none" stroke="#047A34" stroke-width="2"/></svg>
-<p class="return-text"><b>กด Copy ได้ที่:</b> <a class="repo-link" href="https://github.com/noppadol-p/dify-linebot-cards/blob/main/docs/prompts/start.md" target="_blank" rel="noopener">github.com/noppadol-p/dify-linebot-cards/blob/main/docs/prompts/start.md</a></p>
+<p class="return-text"><b>กด Copy ได้ที่:</b> <a class="repo-link" href="https://github.com/noppadol-p/dify-linebot-cards/blob/main/START.MD" target="_blank" rel="noopener">github.com/noppadol-p/dify-linebot-cards/blob/main/START.MD</a></p>
 </div>
-<aside>นี่คือ prompt เริ่มต้น เปิด Claude Desktop แท็บ Code เลือกโฟลเดอร์โปรเจคที่แตกไฟล์ไว้ แล้ววาง prompt นี้ Claude จะไปอ่านขั้นตอนละเอียดในไฟล์ docs/prompts/setup.md ของโปรเจค แล้วทำให้ทีละขั้น: ติดตั้ง Python และแพ็กเกจ ตรวจไฟล์ .env ด้วยสคริปต์ตรวจความพร้อม รันเทสต์ รันปลั๊กอินให้เชื่อมกับ Dify แล้วพาเราตั้งค่า Chatflow, Endpoint และ Webhook อัตโนมัติผ่านลิงก์ /setup ค่าลับอย่าง Key, Channel Secret และ Access Token เราวางเองในไฟล์หรือหน้าเว็บ Claude จะไม่ขอในแชท กดลิงก์ด้านล่างเพื่อเปิดไฟล์บน GitHub แล้วกดปุ่ม Copy ที่มุมขวาของกล่อง</aside>
+<aside>นี่คือ prompt เริ่มต้น START.MD เปิด Claude Desktop แท็บ Code (หรือ Claude Code ใน VS Code) เลือกโฟลเดอร์โปรเจค แล้ววาง prompt นี้ Claude จะตรวจไฟล์ .env ก่อน ถ้ายังไม่มี OpenRouter key จะแจ้งข้อความสีแดงแล้วหยุดรอ เราใส่ key ในไฟล์ .env เองแล้วพิมพ์ทำต่อ จากนั้นเปิด Chrome ของโปรเจคค้างไว้ แถบหนึ่งเป็น LINE แถบสองเป็น Dify ระบบไหนยังไม่ login จะแจ้งสีแดง เรา login เองแล้วพิมพ์ทำต่อ เมื่อ login ครบ Claude เรียก master prompt ใน setup.md ติดตั้งให้อัตโนมัติทั้ง 11 ขั้น รายงานสถานะทุก 1-2 นาที แล้วสรุปเป็นตาราง ค่าลับทั้งหมดไม่ผ่านแชท กดลิงก์ด้านล่างเพื่อเปิด START.MD บน GitHub แล้วกดปุ่ม Copy ที่มุมขวาของกล่อง</aside>
 </section>

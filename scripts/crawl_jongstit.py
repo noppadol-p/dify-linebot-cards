@@ -161,12 +161,20 @@ def parse_product(page: str, url: str) -> Optional[Product]:
     )
 
 
+GENERIC_TITLES = {"สินค้าทั้งหมด", "Products", "All products", "All Products"}
+
+
 def parse_category(page: str, url: str) -> Optional[dict]:
     cap = re.search(r"<figcaption>(.*?)</figcaption>", page, re.S)
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
     if not (cap or h1):
         return None
     title = clean((cap and re.search(r"<h1[^>]*>(.*?)</h1>", cap.group(1), re.S) or h1).group(1))
+    if title in GENERIC_TITLES:
+        # /enduse/<name> pages all say "สินค้าทั้งหมด": name them from the URL, as the products do
+        # ("End-Use: Bottomwear"), so a question about "สินค้า" does not match 30 identical titles
+        name = urllib.parse.unquote(url.split("?")[0].rstrip("/").rsplit("/", 1)[-1])
+        title = "End-Use: " + name.replace("-", " ").title()
     intro = clean(" ".join(re.findall(r"<p[^>]*>(.*?)</p>", cap.group(1), re.S))) if cap else ""
     count = re.search(r"ผลลัพธ์\s*<b>\s*:\s*(\d+)", page)
     total = re.search(r'data-total="(\d+)"', page)

@@ -49,6 +49,15 @@ def read_env(path: Path) -> Dict[str, str]:
     return env
 
 
+def debug_env(root: Path) -> Dict[str, str]:
+    """remote debug 的值：scripts/fetch_debug_key.py 寫在 .setup.env（自動產生）；.env 有值時以 .env 為準。"""
+    env: Dict[str, str] = {}
+    for name in (".setup.env", ".env"):
+        if (root / name).exists():
+            env.update({k: v for k, v in read_env(root / name).items() if v})
+    return env
+
+
 def is_placeholder(value: str) -> bool:
     return not value or "*" in value or value.lower() in ("your-key", "changeme", "xxx")
 
@@ -72,10 +81,7 @@ def check_env_file(root: Path, fix: bool = False) -> Check:
 
 
 def check_env_values(root: Path) -> Check:
-    path = root / ".env"
-    if not path.exists():
-        return Check("env_values", SKIP, ".env not found")
-    env = read_env(path)
+    env = debug_env(root)
     missing = [k for k in REQUIRED_KEYS if not env.get(k)]
     if missing:
         return Check("env_values", FAIL, "missing: " + ", ".join(missing),
@@ -89,25 +95,28 @@ def check_env_values(root: Path) -> Check:
         problems.append("REMOTE_INSTALL_KEY is still the example placeholder")
     if problems:
         return Check("env_values", FAIL, "; ".join(problems),
-                     "Run: <venv python> scripts/fetch_debug_key.py (or copy the Key from Dify: Plugins > Debug into .env)")
+                     "Run: <venv python> scripts/fetch_debug_key.py (it writes the Key from Dify: Plugins > Debug to .setup.env)")
     return Check("env_values", PASS, f"host {env['REMOTE_INSTALL_HOST']}:{env['REMOTE_INSTALL_PORT']}, key set (hidden)")
 
 
 def check_windows_gevent(root: Path, fix: bool = False, platform: str = sys.platform) -> Check:
     if not platform.startswith("win"):
         return Check("windows_gevent", SKIP, "not Windows")
-    path = root / ".env"
     if os.environ.get("GEVENT_RESOLVER") == "block":
         return Check("windows_gevent", PASS, "GEVENT_RESOLVER=block set in environment")
-    if path.exists() and read_env(path).get("GEVENT_RESOLVER") == "block":
-        return Check("windows_gevent", PASS, "GEVENT_RESOLVER=block in .env")
-    if fix and path.exists():
-        text = path.read_text(encoding="utf-8")
+    if debug_env(root).get("GEVENT_RESOLVER") == "block":
+        return Check("windows_gevent", PASS, "GEVENT_RESOLVER=block in .env / .setup.env")
+    main = root / "main.py"
+    if main.exists() and 'setdefault("GEVENT_RESOLVER", "block")' in main.read_text(encoding="utf-8"):
+        return Check("windows_gevent", PASS, "main.py sets GEVENT_RESOLVER=block on Windows")
+    if fix:
+        path = root / ".setup.env"
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
         sep = "" if text.endswith("\n") or not text else "\n"
         path.write_text(text + sep + "GEVENT_RESOLVER=block\n", encoding="utf-8")
-        return Check("windows_gevent", PASS, "added GEVENT_RESOLVER=block to .env")
+        return Check("windows_gevent", PASS, "added GEVENT_RESOLVER=block to .setup.env")
     return Check("windows_gevent", FAIL, "GEVENT_RESOLVER=block missing (plugin can crash on Windows)",
-                 "Add the line GEVENT_RESOLVER=block to .env (or run with --fix)")
+                 "Add the line GEVENT_RESOLVER=block to .setup.env (or run with --fix)")
 
 
 def check_dependencies() -> Check:
@@ -125,7 +134,7 @@ def check_tests(root: Path) -> Check:
     if importlib.util.find_spec("pytest") is None:
         return Check("tests", FAIL, "pytest not installed", "Run: <venv python> -m pip install pytest")
     proc = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
-                          cwd=root, capture_output=True, text=True, timeout=600)
+                          cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     last = (proc.stdout.strip().splitlines() or ["(no output)"])[-1]
     if proc.returncode == 0:
         return Check("tests", PASS, last)
@@ -133,10 +142,7 @@ def check_tests(root: Path) -> Check:
 
 
 def check_dify_reachable(root: Path, timeout: float = 5.0) -> Check:
-    path = root / ".env"
-    if not path.exists():
-        return Check("dify_reachable", SKIP, ".env not found")
-    env = read_env(path)
+    env = debug_env(root)
     host, port = env.get("REMOTE_INSTALL_HOST", ""), env.get("REMOTE_INSTALL_PORT", "")
     if not host or not port.isdigit():
         return Check("dify_reachable", SKIP, "host/port not set")

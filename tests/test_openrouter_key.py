@@ -16,6 +16,7 @@ def test_working_key_is_kept(tmp_path, monkeypatch, capsys):
     env = tmp_path / ".setup.env"
     env.write_text(f"OPENROUTER_API_KEY={KEY}\n", encoding="utf-8")
     monkeypatch.setattr(ok, "SETUP_ENV", env)
+    monkeypatch.setattr(ok, "ENV_FILE", tmp_path / "none.env")
     monkeypatch.setattr(ok, "key_status", lambda k: "ok")
     monkeypatch.setattr(ok, "create_key_in_browser", lambda: (_ for _ in ()).throw(AssertionError("no browser")))
     assert ok.main([]) == 0
@@ -26,6 +27,7 @@ def test_missing_key_is_created_and_saved(tmp_path, monkeypatch, capsys):
     env = tmp_path / ".setup.env"
     env.write_text("LINE_CHANNEL_SECRET=x\n", encoding="utf-8")
     monkeypatch.setattr(ok, "SETUP_ENV", env)
+    monkeypatch.setattr(ok, "ENV_FILE", tmp_path / "none.env")
     monkeypatch.setattr(ok, "key_status", lambda k: "ok" if k == KEY else "invalid")
     monkeypatch.setattr(ok, "create_key_in_browser", lambda: KEY)
     assert ok.main([]) == 0
@@ -95,3 +97,24 @@ def test_google_icon_button_by_aria_label():
     page = FakePage("https://openrouter.ai/sign-in?redirect_url=x", google=2)
     assert ok.auto_sign_in_step(page) == "openrouter: continue with Google"
     assert page.locs['button[aria-label*="Google" i]:visible'].clicked
+
+
+def test_keys_page_and_new_key_button():
+    # 2026-12：金鑰頁變成 /workspace-redirect/keys，按鈕叫 "New key"
+    assert ok.on_keys_page("https://openrouter.ai/workspace-redirect/keys")
+    assert ok.on_keys_page("https://openrouter.ai/settings/keys")
+    assert not ok.on_keys_page("https://openrouter.ai/keys-docs") and not ok.on_keys_page("https://openrouter.ai/")
+    assert ok.CREATE_BUTTON.search("New key") and ok.CREATE_BUTTON.search("Create API key")
+    assert not ok.IN_AUTH_FLOW.search("https://openrouter.ai/workspace-redirect/keys")
+
+
+def test_own_key_in_env_is_used_first(tmp_path, monkeypatch, capsys):
+    env = tmp_path / ".env"
+    env.write_text(f"OPENROUTER_API_KEY={KEY}\n", encoding="utf-8")
+    monkeypatch.setattr(ok, "ENV_FILE", env)
+    monkeypatch.setattr(ok, "SETUP_ENV", tmp_path / ".setup.env")
+    monkeypatch.setattr(ok, "key_status", lambda k: "ok")
+    monkeypatch.setattr(ok, "create_key_in_browser", lambda: (_ for _ in ()).throw(AssertionError("no browser")))
+    assert ok.main([]) == 0
+    out = capsys.readouterr().out
+    assert "from .env" in out and KEY not in out

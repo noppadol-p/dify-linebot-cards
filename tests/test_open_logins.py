@@ -1,0 +1,42 @@
+"""
+scripts/open_logins.py 的測試：分頁 1 是 LINE、分頁 2 是 Dify；只看網址判斷是否已登入，不點也不打字。
+"""
+from scripts import open_logins as ol
+
+
+def test_line_sign_in_is_read_from_the_url():
+    assert ol.line_signed_in("https://manager.line.biz/")
+    assert ol.line_signed_in("https://manager.line.biz/account/@abc/setting")
+    assert not ol.line_signed_in("https://account.line.biz/login?redirectUri=https%3A%2F%2Fmanager.line.biz%2F")
+    assert not ol.line_signed_in("about:blank")
+
+
+def test_dify_sign_in_is_read_from_the_url():
+    assert ol.dify_signed_in("https://cloud.dify.ai/apps")
+    assert not ol.dify_signed_in("https://cloud.dify.ai/signin")
+    assert not ol.dify_signed_in("https://accounts.google.com/o/oauth2/auth")
+    assert ol.dify_signed_in("https://dify.example.com/apps", "https://dify.example.com")
+
+
+def test_start_prompt_uses_the_script():
+    text = (ol.Path(__file__).resolve().parent.parent / "START.MD").read_text(encoding="utf-8")
+    assert "scripts/open_logins.py" in text and "docs/prompts/start.md" in text
+
+
+def test_start_prompt_names_the_systems_not_signed_in_in_red():
+    text = (ol.Path(__file__).resolve().parent.parent / "START.MD").read_text(encoding="utf-8")
+    assert "open_logins.py --no-wait" in text and "WAITING: not signed in" in text
+    assert "กรุณา login ระบบเหล่านี้ให้ครบก่อน" in text and text.count('"ทำต่อ"') >= 2
+
+
+def test_start_prompt_goes_on_to_the_master_prompt_only_after_done():
+    text = (ol.Path(__file__).resolve().parent.parent / "START.MD").read_text(encoding="utf-8")
+    step5 = text[text.index("5. เมื่อขึ้น DONE"):]
+    assert "docs/prompts/setup.md" in step5 and "auto_setup.py" in step5 and "ห้ามเริ่มขั้นนี้ถ้ายังไม่ขึ้น DONE" in step5
+
+
+def test_start_prompt_never_starts_a_second_setup_at_the_same_time():
+    text = (ol.Path(__file__).resolve().parent.parent / "START.MD").read_text(encoding="utf-8")
+    step5 = text[text.index("5. เมื่อขึ้น DONE"):]
+    assert step5.index("scripts/setup_status.py") < step5.index("docs/prompts/setup.md")
+    assert "ห้ามเริ่มรอบใหม่ซ้อน" in step5 and "WAITING FOR USER" in step5

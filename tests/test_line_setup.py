@@ -1,0 +1,40 @@
+"""
+scripts/line_setup.py 的測試（不開瀏覽器）：從頁面文字取出 Channel ID / secret / token，
+.env 的 LINE 設定與預設值，以及只認名稱完全相同的 OA。
+"""
+from scripts import line_setup as ls
+
+SECRET = "0123456789abcdef0123456789abcdef"
+TOKEN = "A" * 120 + "/+=" + "b" * 60
+
+
+def test_reads_values_from_page_text():
+    text = f"สถานะ\nกำลังใช้งาน\nแชนแนล ID\n2013060445\nคัดลอก\nความลับแชนแนล\n{SECRET}\nคัดลอก"
+    assert ls.find_channel_id(text) == "2013060445"
+    assert ls.find_secret(text) == SECRET
+    assert ls.find_channel_id("Channel ID 2012025226") == "2012025226"
+    assert ls.find_token(f"Channel access token (long-lived)\n{TOKEN}\nReissue") == TOKEN
+    assert ls.find_token("short text") == "" and ls.find_secret("no secret") == ""
+
+
+def test_settings_defaults_and_channel_name(tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("LINE_DISPLAY_NAME=Jong Stit (V1)\nLINE_OA_EMAIL=\n", encoding="utf-8")
+    cfg = ls.settings(env)
+    assert cfg["name"] == "Jong Stit (V1)" and cfg["email"] == ""
+    assert (cfg["company"], cfg["group"], cfg["category"]) == ("Jong Stit", "74", "696")
+    env.write_text("LINE_DISPLAY_NAME=Shop\nLINE_CHANNEL_NAME=Other OA\n", encoding="utf-8")
+    assert ls.settings(env)["name"] == "Other OA"
+
+
+def test_switch_labels():
+    assert ls.GREETING.search("ข้อความทักทายเพื่อนใหม่ ส่งข้อความอัตโนมัติ...")
+    assert ls.AUTO_REPLY.search("ข้อความตอบกลับอัตโนมัติ ส่งข้อความตอบอัตโนมัติ...")
+    # 「แชท」列的說明提到其他功能也不能誤判
+    assert not ls.AUTO_REPLY.search("ข้อความทักทายเพื่อนใหม่ เปิดหน้าจอตั้งค่าข้อความตอบกลับอัตโนมัติ")
+    assert ls.WEBHOOK.search("Webhook โปรดตั้งค่า URL Webhook")
+
+
+def test_send_buttons_of_the_oa_form():
+    assert ls.SEND_BUTTON.match("ตกลง") and ls.SEND_BUTTON.match("เสร็จสิ้น")
+    assert not ls.SEND_BUTTON.match("ยกเลิก")
