@@ -79,7 +79,7 @@ def check_env_values(root: Path) -> Check:
     missing = [k for k in REQUIRED_KEYS if not env.get(k)]
     if missing:
         return Check("env_values", FAIL, "missing: " + ", ".join(missing),
-                     "Copy Host, Port and Key from Dify: Plugins > Debug, into .env")
+                     "Run: <venv python> scripts/fetch_debug_key.py (or copy Host, Port and Key from Dify: Plugins > Debug)")
     problems = []
     if env["INSTALL_METHOD"] != "remote":
         problems.append("INSTALL_METHOD must be remote")
@@ -89,7 +89,7 @@ def check_env_values(root: Path) -> Check:
         problems.append("REMOTE_INSTALL_KEY is still the example placeholder")
     if problems:
         return Check("env_values", FAIL, "; ".join(problems),
-                     "Open Dify: Plugins > Debug, copy the Key into REMOTE_INSTALL_KEY in .env")
+                     "Run: <venv python> scripts/fetch_debug_key.py (or copy the Key from Dify: Plugins > Debug into .env)")
     return Check("env_values", PASS, f"host {env['REMOTE_INSTALL_HOST']}:{env['REMOTE_INSTALL_PORT']}, key set (hidden)")
 
 

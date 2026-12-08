@@ -28,7 +28,7 @@ def test_start_prompt_is_one_copyable_block_pointing_to_setup():
 
 def test_setup_prompt_references_files_that_exist():
     text = read("setup.md")
-    for rel in ("scripts/readiness_check.py", "requirements.txt", "manifest.yaml"):
+    for rel in ("scripts/readiness_check.py", "scripts/fetch_debug_key.py", "requirements.txt", "manifest.yaml"):
         assert rel in text and (ROOT / rel).exists(), rel
     for link in re.findall(r"\]\(([\w.-]+\.md)\)", text):
         assert (ROOT / "docs" / "prompts" / link).exists(), link
@@ -47,6 +47,13 @@ def test_setup_prompt_keeps_secret_rules():
     for secret in ("REMOTE_INSTALL_KEY", "Channel Secret", "Channel Access Token"):
         assert secret in text
     assert "ห้ามแสดง" in text and "ห้าม commit" in text
+
+
+def test_reset_rule_is_in_setup_prompt_and_repo_docs():
+    # 每次執行 master prompt 都是重置；只有使用者明說「ทำต่อจากระบบเดิม」才保留
+    for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
+        text = path.read_text(encoding="utf-8")
+        assert "reset" in text.lower() and "ทำต่อจากระบบเดิม" in text, path.name
 
 
 # ── dify-llm-prompt.md ───────────────────────────

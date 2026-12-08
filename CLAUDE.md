@@ -8,7 +8,9 @@ Dify endpoint plugin that connects a LINE Official Account to a Dify Chatflow an
 - Install: `<venv python> -m pip install -r requirements.txt pytest`
 - Unit tests: `<venv python> -m pytest tests -q`
 - Readiness check: `<venv python> scripts/readiness_check.py [--fix] [--skip-tests] [--offline] [--json]` (exit 0 = ready; never prints the key)
+- Fill `.env` from Dify: `<venv python> scripts/fetch_debug_key.py [--dify-url URL]` (needs `pip install playwright`; opens a browser, the user signs in, writes Host/Port/Key without printing the key). Never read `.env` yourself.
 - Run the plugin against Dify (remote debug): `<venv python> -m main`. It runs until stopped, so start it in the background. Needs a real `.env` (Host/Port/Key from Dify > Plugins > Debug) and, on Windows, `GEVENT_RESOLVER=block`.
+- Product knowledge: `<venv python> scripts/crawl_jongstit.py [--fresh] [--limit N] [--offline]` crawls https://dev.jongstit.com (the domain to use) into `docs/knowledge/jongstit/` (products, categories, articles, company). It deletes the old folder first.
 - Evaluate the Dify LLM prompt with a real model: `<venv python> scripts/eval_llm_prompt.py` (OpenRouter, needs `OPENROUTER_API_KEY`) or `--provider claude-cli`.
 
 ## Prompts (docs/prompts/)
@@ -20,6 +22,8 @@ Dify endpoint plugin that connects a LINE Official Account to a Dify Chatflow an
 ## Rules
 
 - Never print, copy or ask for REMOTE_INSTALL_KEY, Channel Secret or Channel Access Token in chat. Never commit `.env`.
+- Every run of the master prompt (`setup.md`) is a reset: if data or settings from an earlier run exist (`docs/knowledge/jongstit/`, the Dify Knowledge base, Chatflow app, plugin, endpoint), delete them and build everything again. Only when the user explicitly says to continue from the existing system ("ทำต่อจากระบบเดิม") keep them and continue. Logins in the Chrome profile and API keys the user already has are not data and are kept.
+- Browser automation uses Google Chrome through `scripts/browser_util.py`: its own profile (`%LOCALAPPDATA%\dify-linebot-cards-chrome`), cookies saved and restored, so closing the browser never logs the user out. Never use or take over the user's normal Chrome profile.
 - Endpoints: `POST /` (LINE webhook), `GET /img/<token>` (image serving), `GET|POST /setup` (sets the LINE webhook after the Channel Secret is confirmed).
 - Code comments are in Traditional Chinese (upstream style); user-facing docs and prompts are in Thai.
 - The executive deck source is in `docs/slides/project/`; `docs/manual.pdf` is its PDF export.
