@@ -148,6 +148,8 @@ p { margin: 0; font-size: 30px; line-height: 1.55; color: var(--soft); }
 .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .card-tight { padding: 36px 40px; gap: 12px; }
 .card-text { color: var(--ink); }
+.model { align-self: flex-start; font-size: 24px; font-weight: 600; color: var(--ai); background: #EFE9FB; border-radius: 10px; padding: 6px 14px; }
+.price { font-size: 22px; font-weight: 600; color: var(--soft); margin-top: -10px; }
 .warnbar .ic { color: var(--warn); }
 
 /* ai: two models */
