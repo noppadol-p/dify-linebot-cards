@@ -1,0 +1,30 @@
+<section id="setup" data-transition="fade">
+<div class="head">
+<p class="eyebrow">ลงมือทำจริง</p>
+<h2>ติดตั้งปลั๊กอิน LINE เข้า Dify</h2>
+</div>
+<div class="how">
+<ol class="how-steps">
+<li class="how-step rise" style="--i:1"><p class="how-num">1</p><div><h3>ดาวน์โหลดโค้ด</h3><p>เปิด <b>github.com/noppadol-p/dify-linebot-cards</b> กด Code → Download ZIP แล้วแตกไฟล์</p></div></li>
+<li class="how-step rise" style="--i:2"><p class="how-num">2</p><div><h3>สร้างไฟล์ .env</h3><p>เปลี่ยนชื่อไฟล์ <b>.env.example</b> เป็น <b>.env</b></p></div></li>
+<li class="how-step rise" style="--i:3"><p class="how-num">3</p><div><h3>ใส่ค่าตัวแปร</h3><p>คัดลอก Host, Port และ Key จาก Dify หน้า Plugins → ปุ่ม Debug</p></div></li>
+<li class="how-step rise" style="--i:4"><p class="how-num">4</p><div><h3>รันปลั๊กอิน</h3><p>สั่ง <b>pip install -r requirements.txt</b> แล้ว <b>python -m main</b> ปลั๊กอินจะขึ้นใน Dify</p></div></li>
+</ol>
+<div class="how-side">
+<div class="code-card rise" style="--i:5">
+<p class="code-title">.env</p>
+<pre class="code">INSTALL_METHOD=remote
+REMOTE_INSTALL_HOST=<em>debug.dify.ai</em>
+REMOTE_INSTALL_PORT=<em>5003</em>
+REMOTE_INSTALL_KEY=<em>Key จาก Dify</em>
+GEVENT_RESOLVER=block</pre>
+<p class="code-note">ตัวอักษรสีม่วง คือค่าที่ต้องเปลี่ยน · บรรทัดสุดท้ายใช้เมื่อรันบน Windows</p>
+</div>
+<div class="return how-next rise" style="--i:6">
+<svg class="ic" width="56" height="56" viewBox="0 0 24 24" aria-label="ขั้นต่อไป"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="#047A34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<p class="return-text"><b>ขั้นต่อไป:</b> ตั้งค่าปลั๊กอินใน Dify ใส่ Token กับ Secret แล้วนำ Webhook URL ไปใส่ใน LINE (หน้า 9)</p>
+</div>
+</div>
+</div>
+<aside>พาทำจริงทีละขั้น ขั้นที่ 1 เข้าลิงก์ repo บน GitHub กดปุ่ม Code แล้วเลือก Download ZIP แตกไฟล์ไว้ในเครื่อง ขั้นที่ 2 เปลี่ยนชื่อไฟล์ .env.example เป็น .env ขั้นที่ 3 เปิด Dify ไปหน้า Plugins กดปุ่ม Debug จะเห็น Host, Port และ Key ให้คัดลอกมาใส่ในไฟล์ .env ค่า debug.dify.ai และ 5003 เป็นค่าของ Dify Cloud ถ้าติดตั้ง Dify เองให้ใช้ค่าจากเครื่องของเรา ถ้ารันบน Windows ให้มีบรรทัด GEVENT_RESOLVER=block ด้วย ไม่อย่างนั้นโปรแกรมอาจหยุดทำงาน ขั้นที่ 4 ต้องมี Python ในเครื่อง สั่งติดตั้งแพ็กเกจแล้วรัน python -m main ปลั๊กอินจะขึ้นในหน้า Plugins ของ Dify วิธีนี้เป็นโหมดทดสอบ ปลั๊กอินทำงานเฉพาะตอนที่โปรแกรมเปิดอยู่ ถ้าใช้งานจริงควรแพ็กเป็นไฟล์ .difypkg แล้วติดตั้งถาวร Key ใน .env เป็นข้อมูลลับ ห้าม commit ขึ้น GitHub</aside>
+</section>
