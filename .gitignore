@@ -185,3 +185,6 @@ screenshot/
 .setup.state.json
 .setup.progress.json
 .setup.status.json
+
+# knowledge files built for Dify on every setup run (scripts/knowledge_build.py)
+docs/knowledge/dify/

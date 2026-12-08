@@ -285,6 +285,32 @@ def mask_secrets(page) -> int:
         return -1
 
 
+LOADING = "[class*='animate-pulse'], [class*='skeleton' i]"   # Dify's grey placeholder boxes
+
+
+def wait_ready(page, selector: str = "", timeout: float = 30) -> bool:
+    """Wait until the page has finished drawing, so a picture for the manual shows the result and not
+    grey placeholder boxes or a spinner: network quiet, no placeholder boxes left, and `selector`
+    (e.g. the workflow nodes, the document rows) visible when given. Never raises; False = timed out."""
+    end = time.time() + timeout
+    try:
+        page.wait_for_load_state("networkidle", timeout=min(10000, int(timeout * 1000)))
+    except Exception:
+        pass
+    ok = False
+    while time.time() < end:
+        try:
+            drawn = not selector or page.locator(selector).count() > 0
+            if drawn and page.locator(LOADING).count() == 0:
+                ok = True
+                break
+        except Exception:
+            pass
+        time.sleep(0.5)
+    time.sleep(1)                 # last animations
+    return ok
+
+
 def snap(page, label: str, mask: bool = False) -> str:
     """Save a numbered screenshot (001-label.png ...). Never fails the setup.
     mask=True first hides secrets shown on the page (LINE channel secret / token pages);

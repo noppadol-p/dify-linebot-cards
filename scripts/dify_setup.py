@@ -27,6 +27,7 @@ never printed. Non-secret ids of what was created are written to .setup.state.js
 """
 import argparse
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -814,33 +815,47 @@ class Setup:
         return webhook
 
 
-# the Dify page that shows each task's result (for the screenshots / manual)
+# the Dify page that shows each task's result (for the screenshots / manual):
+# (path, what must be on the page before the picture, a button to click first, or "")
 RESULT_PAGES = {
-    "reset": "/apps",
-    "models": "/plugins",
-    "knowledge": "/datasets/{dataset_id}/documents",
-    "app": "/app/{app_id}/workflow",
-    "plugin": "/plugins",
-    "endpoint": "/plugins",
+    "reset": ("/apps", "", ""),
+    "models": ("/integrations/model-provider", "", ""),   # the OpenRouter card; the model in use shows in the app picture
+    "knowledge": ("/datasets/{dataset_id}/documents", "table tbody tr", ""),
+    "app": ("/app/{app_id}/workflow", ".react-flow__node", ""),
+    "plugin": ("/integrations/extension", "button.absolute.inset-0", ""),
+    "endpoint": ("/integrations/extension", "button.absolute.inset-0", "plugin-card"),
 }
 
 
 def result_url(dify_url: str, task: str, state: dict) -> Optional[str]:
-    path = RESULT_PAGES.get(task)
+    page = RESULT_PAGES.get(task)
     try:
-        return dify_url.rstrip("/") + path.format(**state) if path else None
+        return dify_url.rstrip("/") + page[0].format(**state) if page else None
     except KeyError:
         return None
 
 
 def show_result(page, dify_url: str, task: str, state: dict, snap) -> None:
-    """Open the page that shows the task's result and save a picture of it."""
+    """Open the page that shows the task's result, wait until it is drawn (no grey placeholder boxes,
+    no spinner) and save a picture of it for the manual. Never fails the task."""
+    from browser_util import wait_ready
     url = result_url(dify_url, task, state)
     if not url:
         return
+    _, selector, click = RESULT_PAGES[task]
     try:
         page.goto(url, wait_until="domcontentloaded")
-        time.sleep(3)          # let the console draw the list / canvas
+        if not wait_ready(page, selector, timeout=40):
+            print(f"  (the {task} page was still loading after 40 s; picture taken anyway)", flush=True)
+        if click == "plugin-card":      # our plugin's detail panel: shows the endpoint and its URLs
+            page.locator("button.absolute.inset-0").first.click(timeout=5000)
+            page.get_by_text(state.get("names", {}).get("endpoint") or "LINE", exact=False).last.wait_for(timeout=15000)
+            wait_ready(page, "", timeout=10)
+        elif click:
+            button = page.get_by_text(re.compile(click)).first
+            if button.count():
+                button.click(timeout=5000)
+                wait_ready(page, "", timeout=10)
         path = snap(page, f"dify-{task}-done")
         if path:
             print(f"  screenshot: {path}", flush=True)

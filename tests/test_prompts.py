@@ -172,3 +172,17 @@ def test_env_settings_and_dify_limits_are_documented():
         assert "LINE_CHANNEL_ACCESS_TOKEN" in text and "LINE_WEBHOOK_URL" in text, path.name
         assert ".setup.env" in text, path.name      # values the setup makes are kept apart from the user's .env
         assert "Vector storage is estimated" in text, path.name
+
+
+def test_user_manual_pictures_exist_and_pdf_builder_makes_ids():
+    # docs/manual/README.md: every picture it shows must exist; TOC links need heading ids in the PDF
+    import importlib
+    text = (ROOT / "docs" / "manual" / "README.md").read_text(encoding="utf-8")
+    pics = re.findall(r"!\[[^\]]*\]\((images/[^)]+)\)", text)
+    assert len(pics) >= 15
+    for pic in pics:
+        assert (ROOT / "docs" / "manual" / pic).exists(), pic
+    build = importlib.import_module("scripts.build_manual_pdf")
+    html = build.to_html("# T\n\n## 1. ระบบทำงานอย่างไร\n\n```diff\n- x\n```\n")
+    assert 'id="1-ระบบทำงานอย่างไร"' in html and '<pre class="diff">' in html
+    assert "[ระบบทำงานอย่างไร](#1-ระบบทำงานอย่างไร)" in text

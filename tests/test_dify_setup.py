@@ -344,3 +344,41 @@ def test_reset_always_reports_what_it_deleted(capsys):
     setup.reset()
     out = capsys.readouterr().out
     assert "reset: deleted apps=0, knowledge=0, plugin=0, endpoints=0, credentials=0 (nothing old was found)" in out
+
+
+def test_result_pictures_open_the_right_page_and_wait_for_it():
+    # Pictures for the manual: each task opens the page that shows its result and waits until it is
+    # drawn (the 2026-12-08 run took them while Dify still showed grey placeholder boxes)
+    pages = ds.RESULT_PAGES
+    assert set(pages) == {"reset", "models", "knowledge", "app", "plugin", "endpoint"}
+    assert pages["app"][1] == ".react-flow__node" and pages["knowledge"][1] == "table tbody tr"
+    assert pages["endpoint"][0] == "/integrations/extension" and pages["endpoint"][2] == "plugin-card"
+    url = ds.result_url("https://cloud.dify.ai/", "app", {"app_id": "A1"})
+    assert url == "https://cloud.dify.ai/app/A1/workflow"
+    assert ds.result_url("https://cloud.dify.ai", "knowledge", {}) is None      # id not known yet
+
+
+def test_wait_ready_waits_for_the_placeholders_to_go(monkeypatch):
+    from scripts import browser_util as bu
+    monkeypatch.setattr(bu.time, "sleep", lambda s: None)
+    counts = {"boxes": 3}
+
+    class Loc:
+        def __init__(self, sel):
+            self.sel = sel
+
+        def count(self):
+            if self.sel == bu.LOADING:
+                counts["boxes"] = max(0, counts["boxes"] - 1)
+                return counts["boxes"]
+            return 1
+
+    class Page:
+        def wait_for_load_state(self, *a, **k):
+            pass
+
+        def locator(self, sel):
+            return Loc(sel)
+
+    assert bu.wait_ready(Page(), ".react-flow__node", timeout=5) is True
+    assert counts["boxes"] == 0

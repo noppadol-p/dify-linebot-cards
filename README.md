@@ -77,6 +77,8 @@ Check: `.venv\Scripts\python -m pytest tests -q` (all tests pass) and `.venv\Scr
 
 ## Quick start (START.MD)
 
+**Thai step-by-step manual with screenshots:** [docs/manual/README.md](docs/manual/README.md) (PDF: [docs/manual/manual-th.pdf](docs/manual/manual-th.pdf)).
+
 [START.MD](START.MD) is the only prompt you need. It checks your settings and logins first, then runs the whole setup automatically (crawl products → OpenRouter key → LINE OA → Dify knowledge, app, plugin, endpoint → LINE webhook).
 
 ### Before you start
