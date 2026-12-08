@@ -186,3 +186,6 @@ screenshot/
 .claude/
 *.difypkg
 .env.example
+.setup.env
+.setup.state.json
+dist/

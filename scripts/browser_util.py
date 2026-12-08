@@ -13,6 +13,8 @@ holds login cookies, so it stays in the profile folder, outside the repo.
 """
 import json
 import os
+import re
+import time
 from pathlib import Path
 
 DEFAULT_PROFILE = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".cache") / "dify-linebot-cards-chrome"
@@ -84,3 +86,92 @@ def live_page(ctx):
     """Return an open page of the context, opening a new one if the user closed them all."""
     pages = [p for p in ctx.pages if not p.is_closed()]
     return pages[-1] if pages else ctx.new_page()
+
+
+# ── sign in with Google (shared by the OpenRouter and Dify steps) ──
+
+GOOGLE_NAME = re.compile(r"(continue|sign in|sign up|log in|login) with google|^google$", re.I)
+CONSENT = re.compile(r"^\s*(continue|allow|ดำเนินการต่อ|อนุญาต)\s*$", re.I)
+
+
+def click_first(locator) -> bool:
+    try:
+        if locator.count() and locator.first.is_visible():
+            locator.first.click(timeout=5000)
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def click_last(locator) -> bool:
+    try:
+        n = locator.count()
+        if n:
+            locator.nth(n - 1).click(timeout=5000)
+            return True
+    except Exception:
+        pass
+    return False
+
+
+class ClickGuard:
+    """Stops sign-in loops from hammering a site (too many clicks -> HTTP 429).
+
+    The same action may run at most `max_tries` times per run and not again within
+    `cooldown` seconds. When a page says it is rate limited, wait(): 60 s, then 120 s, ...
+    """
+
+    def __init__(self, cooldown: float = 45, max_tries: int = 3, clock=time.time, sleep=time.sleep):
+        self.cooldown, self.max_tries, self.clock, self.sleep = cooldown, max_tries, clock, sleep
+        self.last, self.tries, self.backoff = {}, {}, 60
+
+    def allow(self, action: str) -> bool:
+        now = self.clock()
+        if self.tries.get(action, 0) >= self.max_tries or now - self.last.get(action, -1e9) < self.cooldown:
+            return False
+        self.last[action], self.tries[action] = now, self.tries.get(action, 0) + 1
+        return True
+
+    def rate_limited(self, page) -> bool:
+        try:
+            title = (page.title() or "").lower()
+            text = page.locator("body").inner_text(timeout=2000)[:3000].lower()
+        except Exception:
+            return False
+        return "429" in title or "too many requests" in text or "rate limit" in text
+
+    def wait(self, say=print) -> None:
+        say(f"  the site says too many requests (429): waiting {self.backoff} s before trying again")
+        self.sleep(self.backoff)
+        self.backoff = min(self.backoff * 2, 600)
+        self.last.clear()
+
+
+def _ok(guard, action: str) -> bool:
+    return guard is None or guard.allow(action)
+
+
+def google_account_step(page, guard=None) -> str:
+    """On accounts.google.com: pick the first Gmail account, then confirm. '' if not on Google.
+
+    The account chooser lists the accounts already signed in to this Chrome profile. If there
+    is none, Google asks for email and password: the user types them once (never the script).
+    """
+    if "accounts.google.com" not in page.url:
+        return ""
+    chooser = page.locator("[data-identifier]")
+    if chooser.count() and _ok(guard, "google-account") and click_first(chooser):
+        return "google: picked the first account"
+    consent = page.get_by_role("button", name=CONSENT)
+    if consent.count() and _ok(guard, "google-consent") and click_first(consent):
+        return "google: confirmed"
+    return "google: waiting for the user to sign in"
+
+
+def click_google_button(page) -> bool:
+    """A 'Continue with Google' button: text, aria-label or an icon button; the top-most one wins."""
+    return (click_last(page.locator('button[aria-label*="Google" i]:visible'))
+            or click_first(page.get_by_role("button", name=GOOGLE_NAME))
+            or click_first(page.get_by_role("link", name=GOOGLE_NAME))
+            or click_last(page.locator("button:visible, a:visible", has_text=re.compile(r"google", re.I))))

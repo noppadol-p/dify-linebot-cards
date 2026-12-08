@@ -55,3 +55,20 @@ def test_restore_without_file_or_with_bad_file(tmp_path):
 def test_default_profile_is_not_the_users_chrome_profile():
     assert bu.DEFAULT_PROFILE.name == "dify-linebot-cards-chrome"
     assert "Google" not in bu.DEFAULT_PROFILE.parts
+
+
+def test_click_guard_limits_repeats_and_backs_off():
+    now = [1000.0]
+    slept = []
+    g = bu.ClickGuard(cooldown=45, max_tries=3, clock=lambda: now[0], sleep=slept.append)
+    assert g.allow("google") and not g.allow("google")          # 45 秒內不重按
+    now[0] += 46
+    assert g.allow("google")
+    now[0] += 46
+    assert g.allow("google")
+    now[0] += 46
+    assert not g.allow("google")                                # 每次執行最多 3 次
+    assert g.allow("other")
+    g.wait(say=lambda m: None)
+    g.wait(say=lambda m: None)
+    assert slept == [60, 120]                                   # 429 時等待時間加倍

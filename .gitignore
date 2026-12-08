@@ -179,3 +179,7 @@ screenshot/
 
 # Built plugin packages
 *.difypkg
+
+# Setup secrets and state (scripts/dify_setup.py)
+.setup.env
+.setup.state.json

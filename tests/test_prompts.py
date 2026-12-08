@@ -118,3 +118,18 @@ def test_eval_flags_cards_for_unknown_product():
 def test_eval_system_prompt_has_context_filled():
     sp = ev.system_prompt()
     assert "{{#context#}}" not in sp and "PK001" in sp
+
+
+def test_openrouter_rule_is_in_setup_prompt_and_repo_docs():
+    # 沒有金鑰又沒登入 OpenRouter → 立即用第一個 Gmail 帳號註冊/登入並建立金鑰
+    assert (ROOT / "scripts" / "openrouter_key.py").exists()
+    for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
+        text = path.read_text(encoding="utf-8")
+        assert "scripts/openrouter_key.py" in text and "Gmail" in text, path.name
+
+
+def test_auto_run_rule_is_in_setup_prompt_and_repo_docs():
+    # 已登入的平台直接進下一步；按鈕由腳本自己按
+    assert (ROOT / "scripts" / "auto_setup.py").exists()
+    for path in (ROOT / "docs" / "prompts" / "setup.md", ROOT / "CLAUDE.md", ROOT / "README.md"):
+        assert "scripts/auto_setup.py" in path.read_text(encoding="utf-8"), path.name
