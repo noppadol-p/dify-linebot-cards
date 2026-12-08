@@ -176,3 +176,8 @@ cython_debug/
 
 # Windows
 Thumbs.db
+
+# Project docs, prompts and helper scripts are not part of the plugin package
+docs/
+scripts/
+CLAUDE.md
