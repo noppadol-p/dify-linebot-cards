@@ -211,3 +211,5 @@ p { margin: 0; font-size: 30px; line-height: 1.55; color: var(--soft); }
 .prompt-line { font-size: 26px; line-height: 1.45; color: #F6F7F3; }
 .prompt-card .code-title { font-family: 'Noto Sans Thai', Tahoma, sans-serif; font-size: 24px; }
 .prompt-hint { font-size: 26px; color: var(--soft); }
+.auto-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.auto-chip { font-size: 24px; color: var(--line-ink); background: #E6F7EC; border-radius: 999px; padding: 8px 20px; }
