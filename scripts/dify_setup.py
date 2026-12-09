@@ -176,7 +176,7 @@ CLASS_DIR = DIFY_FILES / "class"
 CLASS_SOURCE = "คำถามที่พบบ่อย.md"        # in docs/knowledge/jongstit/company/
 CLASS_FILE = "faq.md"
 # questions whose answer is ONLY in the FAQ (checked against the other documents), and a word the answer has
-CLASS_QUESTIONS = [("ซื้อผ้าปลีกจำนวนน้อยได้ไหม", "taladpha"),
+CLASS_QUESTIONS = [("ซื้อผ้าปลีกจำนวนน้อยได้ไหม", "ตลาดผ้า"),
                    ("ขอผ้าตัวอย่างได้ไหม", "ฝ่ายขาย"),
                    ("มีผ้าคอตตอน 100% ไหม", "ไม่มี")]
 
@@ -385,10 +385,14 @@ class Setup:
 
     # helpers
     def wait_task(self, task_id: str, timeout: int = 600) -> None:
-        deadline = time.time() + timeout
+        start = time.time()
+        deadline, shown = start + timeout, start
         while time.time() < deadline:
             task = self.con.get(f"/workspaces/current/plugin/tasks/{task_id}").get("task", {})
             status = task.get("status")
+            if time.time() - shown >= 30:     # Dify installs the plugin's packages for minutes: keep auto_setup from STALLED
+                shown = time.time()
+                print(f"  plugin install: {status or 'waiting'} ({int(shown - start)} s)", flush=True)
             if status == "success":
                 return
             if status == "failed":

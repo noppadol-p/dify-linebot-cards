@@ -57,7 +57,16 @@ def judge_doc(doc: dict, rule: dict) -> Tuple[List[str], List[str]]:
             warn.append(f"separator is {seg.get('separator')!r}; \\n\\n keeps one question and its answer together")
         if int(seg.get("max_tokens") or 0) > TOO_LONG:
             warn.append(f"maximum chunk length is {seg.get('max_tokens')}; about {MAX_TOKENS} keeps one question per chunk")
+    if removes_urls(rule):
+        warn.append("'remove all URLs and e-mail addresses' was on: the FAQ lost its links (e.g. the retail shop "
+                    "taladpha.com), so the bot cannot give them; untick it next time")
     return missing, warn
+
+
+def removes_urls(rule: dict) -> bool:
+    """True when the upload removed URLs and e-mails (Dify ticks this pre-processing rule by default)."""
+    pre = ((rule or {}).get("rules") or {}).get("pre_processing_rules") or []
+    return any(r.get("id") == "remove_urls_emails" and r.get("enabled") for r in pre)
 
 
 def judge_hits(records: List[dict], faq_name: str, keyword: str) -> bool:

@@ -43,3 +43,13 @@ def test_structure_finds_title_only_and_repeated_chunks(tmp_path):
     f.write_text("\n\n".join(["สินค้าทั้งหมด"] * 6) + "\n", encoding="utf-8")
     problems = " ".join(kc.check_structure(tmp_path, [f]))
     assert "recommended.md is missing" in problems and "one-line chunk" in problems and "same line" in problems
+
+
+def test_class_mode_skips_the_faq_questions():
+    """Class mode holds the FAQ back, so its questions must not fail the check before the learners upload it."""
+    from scripts.dify_setup import CLASS_QUESTIONS
+    held = {q for q, _ in CLASS_QUESTIONS}
+    assert kc.tests_for(False) == list(kc.TESTS)
+    left = kc.tests_for(True)
+    assert left and not any(q in held for q, _ in left)
+    assert any(q in held for q, _ in kc.TESTS)          # the normal check still asks a FAQ question

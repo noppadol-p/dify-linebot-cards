@@ -101,3 +101,18 @@ def test_class_questions_answer_words_are_in_the_faq_source():
     text = (kb.SOURCE / "company" / kb.CLASS_SOURCE).read_text(encoding="utf-8")
     for _, word in ds.CLASS_QUESTIONS:
         assert word in text
+
+
+def test_removed_urls_warns_but_keyword_survives():
+    """Dify ticks 'remove all URLs and e-mails' by default: the taladpha.com link is cut out, so the check uses
+    a Thai word that stays, and warns that the bot lost the links."""
+    from scripts import class_check as cc
+    from scripts import dify_setup as ds
+    rule = {"mode": "custom", "rules": {"segmentation": {"separator": "\n\n", "max_tokens": 600},
+                                        "pre_processing_rules": [{"id": "remove_urls_emails", "enabled": True}]}}
+    missing, warn = cc.judge_doc({"indexing_status": "completed", "enabled": True}, rule)
+    assert not missing and any("URL" in w for w in warn)
+    rule["rules"]["pre_processing_rules"][0]["enabled"] = False
+    assert not cc.judge_doc({"indexing_status": "completed", "enabled": True}, rule)[1]
+    for _, word in ds.CLASS_QUESTIONS:
+        assert "://" not in word and "." not in word      # never a word that only lives in a link

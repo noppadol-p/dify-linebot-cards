@@ -160,9 +160,21 @@ def judge(kind: str, top: List[Dict]) -> bool:
     return False
 
 
-def preview(items: List[Dict], model: str, key: str) -> Tuple[List[str], int]:
+def tests_for(class_mode: bool) -> List[Tuple[str, str]]:
+    """Test questions for the preview. In class mode the FAQ is held back for the learners, so the
+    class questions (dify_setup.CLASS_QUESTIONS) are expected to miss until they upload it."""
+    if not class_mode:
+        return list(TESTS)
+    from dify_setup import CLASS_QUESTIONS
+    held = {q for q, _ in CLASS_QUESTIONS}
+    return [(q, kind) for q, kind in TESTS if q not in held]
+
+
+def preview(items: List[Dict], model: str, key: str,
+            tests: List[Tuple[str, str]] = None) -> Tuple[List[str], int]:
+    tests = list(TESTS) if tests is None else tests
     vecs = embed([c["text"] for c in items], model, key)
-    questions = list(dict.fromkeys(q for q, _ in TESTS))
+    questions = list(dict.fromkeys(q for q, _ in tests))
     qvecs = dict(zip(questions, embed(questions, model, key)))
     problems, ranked = [], {}
     for q in questions:
@@ -172,7 +184,7 @@ def preview(items: List[Dict], model: str, key: str) -> Tuple[List[str], int]:
         for s, c in scores[:5]:
             head = next((l for l in c["text"].splitlines() if l.startswith("## ")), c["text"].splitlines()[0])
             say(f"     {s:.3f} {c['file']}: {head[:70]}")
-    for q, kind in TESTS:
+    for q, kind in tests:
         ok = judge(kind, ranked[q])
         say(f"  {'OK  ' if ok else 'FAIL'} {q!r} -> {kind}")
         if not ok:
@@ -221,7 +233,11 @@ def main(argv=None) -> int:
             print("FAIL: OPENROUTER_API_KEY is missing (run the openrouter task first)")
             return 1
         say(f"3. retrieval preview with {model} (vector search only; Dify adds keywords on top)")
-        found, dims = preview(items, model, key)
+        tests = tests_for(class_mode())
+        skipped = len(TESTS) - len(tests)
+        if skipped:
+            say(f"class mode: {skipped} FAQ question(s) skipped; the learners upload the FAQ themselves")
+        found, dims = preview(items, model, key, tests)
         problems += found
     mb = estimate_mb(len(items), dims)
     limit = VECTOR_LIMIT_MB * SAFE_SHARE

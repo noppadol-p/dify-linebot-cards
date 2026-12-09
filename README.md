@@ -102,9 +102,7 @@ Check: `.venv\Scripts\python -m pytest tests -q` (all tests pass) and `.venv\Scr
 
 **Stop points.** Every step that needs you (key in `.env`, logins, Google password, LINE reCAPTCHA, the LINE test, the class exercise) works the same way in every tool: a red ```diff warning, the AI stops and does nothing more, and the message ends with หากทำแล้ว ให้พิมพ์คำว่า "ทำต่อ". The full list is the table "จุดหยุดรอผู้ใช้" in [docs/prompts/setup.md](docs/prompts/setup.md).
 
-**Class mode** (`CLASS_MODE=1` in `.env`): everyone runs the automatic setup together, but the FAQ document is held back (built to `docs/knowledge/dify/class/faq.md`, not uploaded). After the LINE test each learner asks FAQ questions, uploads `faq.md` into the Knowledge themselves (`scripts/class_check.py --open` opens the page; chunk separator `
-
-`, max length 600), checks it with `scripts/class_check.py` (`DONE` / `NOT YET`) and asks again to see the bot use the new knowledge (setup.md step 6).
+**Class mode** (`CLASS_MODE=1` in `.env`): everyone runs the automatic setup together, but the FAQ document is held back (built to `docs/knowledge/dify/class/faq.md`, not uploaded). After the LINE test each learner asks FAQ questions, uploads `faq.md` into the Knowledge themselves (`scripts/class_check.py --open` opens the page; chunk separator `\n\n`, max length 600, overlap 0, and untick "remove all URLs and e-mail addresses" so the FAQ keeps its links), checks it with `scripts/class_check.py` (`DONE` / `NOT YET`) and asks again to see the bot use the new knowledge (setup.md step 6).
 
 ### Example
 

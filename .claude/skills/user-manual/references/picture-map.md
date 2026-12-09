@@ -13,8 +13,13 @@ has the label; numbers differ between runs, labels do not.
 | `dify-01-studio.png` | captured from the project Chrome (cloud.dify.ai/apps, signed in, page fully drawn) | 6 | Studio page after login | none |
 | `dify-06-add-file.png` | a copy of the clean `dify-knowledge-done` picture (same as dify-03) with a callout on เพิ่มไฟล์ | 8.1 step 3 | document list, เพิ่มไฟล์ button | none |
 | `dify-07-upload.png` | captured from the project Chrome: /datasets/<kb>/documents/create (view only, nothing uploaded) | 8.1 step 3 | upload drop zone, ต่อไป button | none |
-| `dify-08-chunk-settings.png` | captured: /datasets/<kb>/documents/<FAQ doc>/settings (view only, never saved) | 8.1 step 3 | chunk fields (separator, max length, overlap), Preview Chunk | none; the numbers shown are the knowledge's, so callouts never point at a value |
+| `dify-08-chunk-settings.png` | class run 2026-12-09: learner's screenshot of Add file step 2 (cropped 240,100,1400,640); overlap value edited 1 -> 0 at the user's request so it matches the table | 8.1 step 3 | separator 
+
+, 600, 0; 'ลบ URL และที่อยู่อีเมลทั้งหมด' with the untick callout | none |
 | `dify-09-faq-chunks.png` | captured: /datasets/<kb>/documents/<FAQ doc> | 8.1 step 4 | chunk list (one Q&A per chunk), status มีอยู่ | none |
+| `dify-10-faq-uploaded.png` | class run: learner's screenshot of Add file step 3 (cropped 540,130,1240,560) | 8.1 step 3 | faq.md with the green check, length 600 | none |
+| `line-12-faq-before.png` | class run: 3 LINE chat screenshots side by side, before the FAQ upload | 8.1 step 1 | the 3 questions and 'no data' answers | none ("nop" is the user's own test account) |
+| `line-13-faq-after.png` | class run: the same 3 questions after the upload | 8.1 step 5 | answers from the FAQ, cotton-mix cards | none |
 | `line-06-accounts.png` | `line-oa-manager-accounts` (line_setup.py) | 7.1 | OA home with the OA name and `@id` | other OAs' names, if any |
 | `line-01-oa-form.png` | `line-oa-form-filled` / `line-oa-create-step1` (line_setup.py) | 7.1 | create-OA form filled from `.env` | e-mail field |
 | `line-02-data-use-agreement.png` | `line-oa-data-use-agreement` (line_setup.py) | 7.1 | LY data-use agreement page | none |

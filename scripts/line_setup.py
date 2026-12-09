@@ -106,9 +106,29 @@ def click_text(page, pattern, scope=None) -> bool:
     return False
 
 
+def goto(page, url: str) -> None:
+    """page.goto that survives a redirect started while loading (net::ERR_ABORTED): wait for the page it
+    went to, and try once more when it did not move at all."""
+    for attempt in range(2):
+        try:
+            page.goto(url, wait_until="load")
+            return
+        except Exception as e:
+            if "ERR_ABORTED" not in str(e):
+                raise
+            try:
+                page.wait_for_load_state("load", timeout=15000)
+            except Exception:
+                pass
+            if page.url and page.url != "about:blank":
+                return
+            page.wait_for_timeout(3000)
+    page.goto(url, wait_until="load")
+
+
 def find_oa(page, name: str) -> str:
     """URL of the OA named exactly `name` in the OA Manager, or ''."""
-    page.goto(MANAGER, wait_until="load")
+    goto(page, MANAGER)
     page.wait_for_timeout(3000)
     links = page.evaluate("() => [...document.querySelectorAll('a')].map(a => "
                           "[(a.innerText||'').trim().split(String.fromCharCode(10))[0].trim(), a.href])")
@@ -119,7 +139,7 @@ def find_oa(page, name: str) -> str:
             found.append(m.group(1))
     for url in found:
         # a deleted account stays in the list for a while (unmarked); only inside does it show "บัญชีนี้ถูกลบแล้ว": skip it
-        page.goto(url, wait_until="load")
+        goto(page, url)
         page.wait_for_timeout(2000)
         if not DELETED_OA.search(page.inner_text("body")):
             return url
@@ -128,7 +148,7 @@ def find_oa(page, name: str) -> str:
 
 def google_email(page) -> str:
     """Email of the first Gmail account signed in to this Chrome (never printed)."""
-    page.goto(CHOOSER, wait_until="load")
+    goto(page, CHOOSER)
     page.wait_for_timeout(2000)
     ids = page.evaluate("() => [...document.querySelectorAll('[data-identifier]')].map(e => e.getAttribute('data-identifier'))")
     gmail = [i for i in ids if i and i.lower().endswith("@gmail.com")]
@@ -138,7 +158,7 @@ def google_email(page) -> str:
 def create_oa(page, cfg: Dict[str, str], snap) -> None:
     if len(cfg["name"]) > 20:
         raise RuntimeError(f"LINE account names are at most 20 characters: {cfg['name']!r}")
-    page.goto(ENTRY, wait_until="load")
+    goto(page, ENTRY)
     page.wait_for_timeout(3000)
     if "entry.line.biz/form" not in page.url:
         raise RuntimeError("the LINE OA form did not open (sign in to LINE Business ID in the Chrome window first)")
@@ -183,10 +203,10 @@ def accept_data_terms(page, snap) -> bool:
 
 
 def enable_messaging_api(page, base: str, provider: str, snap) -> None:
-    page.goto(base + "/setting/messaging-api", wait_until="load")
+    goto(page, base + "/setting/messaging-api")
     page.wait_for_timeout(3000)
     if accept_data_terms(page, snap):
-        page.goto(base + "/setting/messaging-api", wait_until="load")
+        goto(page, base + "/setting/messaging-api")
         page.wait_for_timeout(3000)
     if find_channel_id(body(page)):
         return                      # already on
@@ -220,7 +240,7 @@ def enable_messaging_api(page, base: str, provider: str, snap) -> None:
         say(f"  LINE: Messaging API dialog {step + 1}: confirmed")
         if find_channel_id(body(page)):
             break
-    page.goto(base + "/setting/messaging-api", wait_until="load")
+    goto(page, base + "/setting/messaging-api")
     page.wait_for_timeout(3000)
     if not find_channel_id(body(page)):
         raise RuntimeError("Messaging API is still off; buttons: " + ", ".join(buttons(page))[:200])
@@ -229,7 +249,7 @@ def enable_messaging_api(page, base: str, provider: str, snap) -> None:
 
 def issue_token(page, channel_id: str, snap) -> str:
     say("  LINE: reading the channel access token (LINE Developers console)")
-    page.goto(f"{CONSOLE}channel/{channel_id}/messaging-api", wait_until="load")
+    goto(page, f"{CONSOLE}channel/{channel_id}/messaging-api")
     page.wait_for_timeout(4000)
     token = find_token(body(page))
     if not token:
@@ -282,7 +302,7 @@ def set_switch(page, label, on: bool) -> str:
 
 def response_settings(page, base: str, snap, webhook: bool = False) -> None:
     """The bot answers only through the webhook: greeting and auto-reply messages off (webhook on later)."""
-    page.goto(base + "/setting/response", wait_until="load")
+    goto(page, base + "/setting/response")
     page.wait_for_timeout(4000)
     snap(page, "line-response-settings-before")
     todo = [(WEBHOOK, True)] if webhook else [(GREETING, False), (AUTO_REPLY, False)]
@@ -307,7 +327,7 @@ def line_api(method: str, path: str, token: str, data: Optional[dict] = None) ->
 
 def webhook_on(page, channel_id: str, snap) -> None:
     """'Use webhook' switch in the LINE Developers Console (the API cannot turn it on)."""
-    page.goto(f"{CONSOLE}channel/{channel_id}/messaging-api", wait_until="load")
+    goto(page, f"{CONSOLE}channel/{channel_id}/messaging-api")
     page.wait_for_timeout(4000)
     switch = page.locator("input[type=checkbox][name=active]").first     # "Use webhook"
     try:

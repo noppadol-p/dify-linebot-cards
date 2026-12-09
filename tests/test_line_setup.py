@@ -38,3 +38,37 @@ def test_switch_labels():
 def test_send_buttons_of_the_oa_form():
     assert ls.SEND_BUTTON.match("ตกลง") and ls.SEND_BUTTON.match("เสร็จสิ้น")
     assert not ls.SEND_BUTTON.match("ยกเลิก")
+
+
+def test_goto_survives_a_redirect_abort():
+    """manager.line.biz may redirect while loading (net::ERR_ABORTED); goto waits for the new page."""
+    from scripts import line_setup as ls
+
+    class P:
+        url = "about:blank"
+        calls = 0
+        def goto(self, url, wait_until=None):
+            P.calls += 1
+            self.url = "https://manager.line.biz/account/@x"
+            raise RuntimeError("Page.goto: net::ERR_ABORTED at " + url)
+        def wait_for_load_state(self, *a, **k):
+            pass
+        def wait_for_timeout(self, ms):
+            pass
+
+    p = P()
+    ls.goto(p, ls.MANAGER)
+    assert P.calls == 1 and p.url.startswith("https://manager.line.biz/")
+
+
+def test_goto_raises_other_errors():
+    import pytest
+    from scripts import line_setup as ls
+
+    class P:
+        url = "about:blank"
+        def goto(self, url, wait_until=None):
+            raise RuntimeError("net::ERR_NAME_NOT_RESOLVED")
+
+    with pytest.raises(RuntimeError):
+        ls.goto(P(), ls.MANAGER)
