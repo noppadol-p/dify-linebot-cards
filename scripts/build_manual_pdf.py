@@ -3,6 +3,7 @@ Build the Thai user manual PDF from docs/manual/README.md.
 
     python scripts/build_manual_pdf.py            # -> docs/manual/manual-th.pdf
     python scripts/build_manual_pdf.py --html     # also keep the intermediate HTML (docs/manual/manual-th.html)
+    python scripts/build_manual_pdf.py --out <folder>/check.pdf   # build elsewhere, e.g. to compare during a review
 
 Markdown is turned into HTML with markdown-it-py (installed with the plugin requirements), then the
 installed Google Chrome prints it to PDF in headless mode with a temporary profile (never the project
@@ -32,9 +33,10 @@ h2 { font-size: 15pt; color: #06873a; border-bottom: 2px solid #06c755; padding-
 h2 + * { page-break-before: avoid; }
 h3 { font-size: 12.5pt; margin-top: 14pt; page-break-after: avoid; }
 p, li { orphans: 3; widows: 3; }
-img { display: block; max-width: 100%; max-height: 118mm; margin: 6pt auto 2pt; border: 1px solid #d5dbe1;
+img { display: block; max-width: 100%; max-height: 92mm; margin: 6pt auto 2pt; border: 1px solid #d5dbe1;
       border-radius: 4px; page-break-inside: avoid; }
 p:has(> img) { page-break-inside: avoid; }
+p:has(+ p > img), blockquote:has(+ p > img) { break-after: avoid; }  /* keep the lead-in text with its picture */
 em { color: #52606d; }
 table { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 9.5pt; page-break-inside: auto; }
 th, td { border: 1px solid #cbd2d9; padding: 3pt 5pt; vertical-align: top; text-align: left; }
@@ -66,6 +68,9 @@ def to_html(markdown: str) -> str:
     body = re.sub(r"<(h[1-3])>(.*?)</\1>", lambda m: f'<{m.group(1)} id="{slug(m.group(2))}">{m.group(2)}</{m.group(1)}>',
                   body)
     body = body.replace('<pre><code class="language-diff">', '<pre class="diff"><code>')
+    # A link to a file of the project (../../START.MD) would become file:///<this computer's folder> in the
+    # PDF: it opens nowhere else and shows a local path. Keep the text, bold, without the link.
+    body = re.sub(r'<a href="(?!https?:|mailto:|#)[^"]*">(.*?)</a>', r"<strong>\1</strong>", body)
     title = html.escape(markdown.splitlines()[0].lstrip("# ").strip())
     return (f'<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>{title}</title>'
             f"<style>{CSS}</style></head><body>{body}</body></html>")
@@ -92,15 +97,19 @@ def main(argv=None) -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Build docs/manual/manual-th.pdf from docs/manual/README.md")
     ap.add_argument("--html", action="store_true", help="keep the intermediate HTML file")
+    ap.add_argument("--out", type=Path, default=PDF, help="PDF to write (default docs/manual/manual-th.pdf)")
     args = ap.parse_args(argv)
+    out = args.out.resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
     html_file = MANUAL / "manual-th.html"       # next to README.md so images/ paths work
     html_file.write_text(to_html(SOURCE.read_text(encoding="utf-8")), encoding="utf-8")
     try:
-        print_pdf(html_file, PDF)
+        print_pdf(html_file, out)
     finally:
         if not args.html:
             html_file.unlink(missing_ok=True)
-    print(f"OK: {PDF.relative_to(ROOT)} ({PDF.stat().st_size // 1024} KB)")
+    shown = out.relative_to(ROOT) if out.is_relative_to(ROOT) else out
+    print(f"OK: {shown} ({out.stat().st_size // 1024} KB)")
     return 0
 
 

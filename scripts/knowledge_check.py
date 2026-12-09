@@ -191,13 +191,27 @@ def main(argv=None) -> int:
     if not (SOURCE / "products" / "products.json").exists():
         print("FAIL: no crawled products: run scripts/crawl_jongstit.py first")
         return 1
-    counts = build()       # always from the latest crawl and company documents
+    from dify_setup import CLASS_DIR, CLASS_FILE, class_mode
+    counts = build(class_mode=class_mode())   # always from the latest crawl and company documents
     say("built docs/knowledge/dify/: " + ", ".join(f"{k}={v}" for k, v in counts.items()))
     files = knowledge_files()
     items = all_chunks(files)
     say(f"knowledge: {len(files)} files, about {len(items)} chunks (cut like Dify, {CHUNK_TOKENS} tokens)")
     problems = check_structure(KNOWLEDGE, files)
     say(f"1. structure: {'OK' if not problems else f'{len(problems)} problem(s)'}")
+    if class_mode():     # the file the learners upload must be ready too (same chunk rule as company files)
+        faq = CLASS_DIR / CLASS_FILE
+        if not faq.exists():
+            problems.append(f"class mode: docs/knowledge/dify/class/{CLASS_FILE} was not built "
+                            "(is the FAQ document in docs/knowledge/jongstit/company/?)")
+        else:
+            big = [c for c in re.split(r"\n\s*\n", faq.read_text(encoding="utf-8")) if c.strip()
+                   and len(c.encode("utf-8")) / BYTES_PER_TOKEN > chunk_tokens("company-")]
+            say(f"class mode: {CLASS_FILE} is ready for the learners in docs/knowledge/dify/class/ (not uploaded)"
+                + (f"; {len(big)} chunk(s) too long" if big else ""))
+            if big:
+                problems.append(f"class mode: {len(big)} chunk(s) of {CLASS_FILE} are longer than "
+                                f"{chunk_tokens('company-')} tokens")
 
     dims = 4096
     if not args.offline:

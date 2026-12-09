@@ -43,7 +43,7 @@ Changes: 0.1.5 overlay template · 0.1.4 list template · 0.1.3 More card, nano 
 |---|---|---|---|---|
 | **Python** | 3.12 or newer | plugin, setup scripts, tests | `py -3 --version` (Windows) / `python3 --version` | Windows: `winget install Python.Python.3.12` or https://www.python.org/downloads/ (tick "Add python.exe to PATH") · macOS: `brew install python@3.12` · Ubuntu/Debian: `sudo apt install python3.12 python3.12-venv` |
 | **Google Chrome** | current | setup automation (LINE, Dify, OpenRouter pages) | open Chrome | Windows: `winget install Google.Chrome` · macOS: `brew install --cask google-chrome` · Linux: https://www.google.com/chrome/ |
-| **Claude Desktop** or **Claude Code** (VS Code) | current | running [START.MD](START.MD) | | https://claude.com/download |
+| **Claude Desktop**, **Claude Code** (VS Code) or **Codex** | current | running [START.MD](START.MD) (Codex reads [AGENTS.md](AGENTS.md)) | | https://claude.com/download |
 | git | any | cloning the repo (optional: a ZIP download also works) | `git --version` | Windows: `winget install Git.Git` · macOS: `xcode-select --install` · Linux: `sudo apt install git` |
 | tkinter | (part of Python) | only the optional `env_check.py --ask` key window | `python -c "import tkinter"` | Windows/macOS: included · Linux: `sudo apt install python3-tk` |
 
@@ -84,7 +84,7 @@ Check: `.venv\Scripts\python -m pytest tests -q` (all tests pass) and `.venv\Scr
 ### Before you start
 
 - Windows, macOS or Linux with **Python 3.12+** and **Google Chrome**: see [Requirements](#requirements) for what to install if the computer does not have them.
-- **Claude Desktop (Code tab)** or **Claude Code in VS Code**, with this project folder selected.
+- **Claude Desktop (Code tab)**, **Claude Code in VS Code** or **Codex** (Desktop / VS Code), with this project folder selected. All of them follow the same prompts and stop at the same points ([AGENTS.md](AGENTS.md) points Codex to them).
 - An **OpenRouter API key** (https://openrouter.ai/keys). You put it in `.env` yourself; never paste it in the chat.
 - A LINE account (for LINE Official Account Manager) and a Dify Cloud account (https://cloud.dify.ai).
 
@@ -96,6 +96,13 @@ Check: `.venv\Scripts\python -m pytest tests -q` (all tests pass) and `.venv\Scr
 4. **Login check** (`scripts/open_logins.py --no-wait`). The project Chrome opens on your screen and stays open: tab 1 = LINE Official Account Manager, tab 2 = Dify (Thai menus). Sign in on any tab that is not signed in; the scripts never type or click on login pages. Claude names the systems that still need a login in red and waits; type **ทำต่อ** when you are done (the same tabs are reused).
 5. **Automatic setup.** When both systems are signed in (`DONE`), Claude checks that no other setup is running (`scripts/setup_status.py`) and starts the master prompt (`docs/prompts/setup.md` → `scripts/auto_setup.py`) without waiting for you. It reports progress every 1–2 minutes and ends with a pass / fail table.
 6. If Dify signs out during the setup, Claude shows a red warning (`WAITING FOR USER: Dify is not signed in`). Sign in on the Dify tab and type **ทำต่อ**. Dify is never signed in automatically.
+7. **Test in LINE.** When the setup is done, the AI asks you in red to add the LINE OA as a friend and type `มีสินค้าแนะนำไหม`, then waits for **ทำต่อ**.
+
+**Stop points.** Every step that needs you (key in `.env`, logins, Google password, LINE reCAPTCHA, the LINE test, the class exercise) works the same way in every tool: a red ```diff warning, the AI stops and does nothing more, and the message ends with หากทำแล้ว ให้พิมพ์คำว่า "ทำต่อ". The full list is the table "จุดหยุดรอผู้ใช้" in [docs/prompts/setup.md](docs/prompts/setup.md).
+
+**Class mode** (`CLASS_MODE=1` in `.env`): everyone runs the automatic setup together, but the FAQ document is held back (built to `docs/knowledge/dify/class/faq.md`, not uploaded). After the LINE test each learner asks FAQ questions, uploads `faq.md` into the Knowledge themselves (`scripts/class_check.py --open` opens the page; chunk separator `
+
+`, max length 600), checks it with `scripts/class_check.py` (`DONE` / `NOT YET`) and asks again to see the bot use the new knowledge (setup.md step 6).
 
 ### Example
 

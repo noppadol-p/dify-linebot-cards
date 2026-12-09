@@ -11,7 +11,7 @@ It reads .setup.status.json (written by auto_setup on every output line) and dec
   - stalled   : no output and no progress for too long
   - dead      : the status says running but the process is gone (crashed or closed without a word)
   - failed    : a task stopped; shows the known cause, the fix and the command to continue
-  - done      : all tasks finished
+  - done      : all tasks finished (class mode: then the learners' FAQ exercise, see class_check.py)
 Exit code: 0 running/waiting/done, 1 failed/dead, 2 stalled, 3 no run found.
 """
 import argparse
@@ -50,8 +50,11 @@ KNOWN = [
 # the user has to do something
 USER_ACTION = [
     (r"google: waiting for the user to sign in", "กรอกอีเมล/รหัสผ่าน Google ในหน้าต่าง Chrome (ครั้งแรกครั้งเดียว)"),
+    (r"reCAPTCHA asks for a check", "ทำ reCAPTCHA ในแถบ LINE ของหน้าต่าง Chrome (ระบบรอ 5 นาที)"),
     (r"WAITING FOR USER: Dify is not signed in", "login Dify เองในแถบ Dify ของ Chrome ระบบไม่ login Dify ให้อัตโนมัติ (หรือรัน START.MD ตรวจใหม่)"),
 ]
+CLASS_ACTION = ("แบบฝึกหัดในคลาส: อัปโหลด docs/knowledge/dify/class/faq.md เข้า Knowledge เอง "
+                "แล้วตรวจด้วย scripts/class_check.py")
 WAIT = re.compile(r"waiting (\d+) s")
 PROGRESS = re.compile(r"(\d+)/(\d+)")
 
@@ -110,6 +113,9 @@ def diagnose(st: Dict, now: float = None, alive=pid_alive) -> Dict:
 
     if state == "done":
         info["say"] = "เสร็จครบทุก task แล้ว"
+        if st.get("class_exercise"):     # class mode: the learners upload the FAQ file themselves
+            info["user_action"] = CLASS_ACTION
+            info["say"] += " รอผู้เรียน: " + CLASS_ACTION
         return info
     if state == "failed":
         info["say"] = f"หยุดที่ task {st.get('index')}/{st.get('total')} {st.get('task')}"

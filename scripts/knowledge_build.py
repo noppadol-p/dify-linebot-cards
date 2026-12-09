@@ -12,6 +12,8 @@ one block between blank lines = one chunk in Dify, complete on its own:
   - recommended.md       : a few products with a picture from every fabric type, marked
                            "สินค้าแนะนำ" (for general questions like "มีสินค้าแนะนำไหม")
   - company-<name>.md    : one question/answer (or paragraph) per chunk, with its document and section
+  - class/faq.md         : only in class mode (CLASS_MODE=1 in .env): the FAQ document, built the same way
+                           but in a sub-folder, so it is not uploaded; the learners upload it themselves
 No file header or link-only list is written: such chunks match every question and carry no product.
 scripts/knowledge_check.py checks these files before anything is uploaded.
 """
@@ -108,7 +110,15 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "other"
 
 
-def build(source: Path = SOURCE, out: Path = OUT) -> Dict[str, int]:
+CLASS_SOURCE = "คำถามที่พบบ่อย.md"  # same as dify_setup.CLASS_SOURCE / CLASS_DIR / CLASS_FILE
+CLASS_DIR, CLASS_FILE = "class", "faq.md"
+
+
+def company_text(doc: Path) -> str:
+    return "\n\n".join(c for block in company_chunks(doc) for c in fit(block, COMPANY_CHUNK_TOKENS - 50)) + "\n"
+
+
+def build(source: Path = SOURCE, out: Path = OUT, class_mode: bool = False) -> Dict[str, int]:
     products = json.loads((source / "products" / "products.json").read_text(encoding="utf-8"))
     if out.exists():
         shutil.rmtree(out)
@@ -123,16 +133,23 @@ def build(source: Path = SOURCE, out: Path = OUT) -> Dict[str, int]:
         picks += [p for p in items if p.get("image")][:RECOMMENDED_PER_TYPE]
     (out / "recommended.md").write_text("\n\n".join(product_chunk(p, True) for p in picks) + "\n", encoding="utf-8")
     company = sorted((source / "company").glob("*.md"))
+    held = [d for d in company if class_mode and d.name == CLASS_SOURCE]
+    for doc in held:                 # class mode: left for the learners, outside the upload set
+        (out / CLASS_DIR).mkdir()
+        (out / CLASS_DIR / CLASS_FILE).write_text(company_text(doc), encoding="utf-8")
+    company = [d for d in company if d not in held]
     for i, doc in enumerate(company, 1):
         (out / f"company-{i:02d}-{slug(doc.stem) if slug(doc.stem) != 'other' else 'doc'}.md").write_text(
-            "\n\n".join(c for block in company_chunks(doc) for c in fit(block, COMPANY_CHUNK_TOKENS - 50)) + "\n",
-            encoding="utf-8")
+            company_text(doc), encoding="utf-8")
     (out / "README.txt").write_text(
         "ไฟล์ใน docs/knowledge/dify/ สร้างโดย scripts/knowledge_build.py จากข้อมูลที่ crawl และเอกสารบริษัท\n"
         "ห้ามแก้ไฟล์ในโฟลเดอร์นี้เอง: แก้ที่ docs/knowledge/jongstit/ แล้วรัน knowledge_build.py + knowledge_check.py\n"
         "1 ช่วงระหว่างบรรทัดว่าง = 1 chunk ใน Dify\n", encoding="utf-8")
-    return {"products": len(products), "product_files": len(groups), "recommended": len(picks),
-            "company_files": len(company)}
+    counts = {"products": len(products), "product_files": len(groups), "recommended": len(picks),
+              "company_files": len(company)}
+    if held:
+        counts["class_files"] = len(held)
+    return counts
 
 
 def main() -> int:
@@ -141,7 +158,8 @@ def main() -> int:
     if not (SOURCE / "products" / "products.json").exists():
         print("FAIL: no crawled products: run scripts/crawl_jongstit.py first")
         return 1
-    counts = build()
+    from dify_setup import class_mode
+    counts = build(class_mode=class_mode())
     print("OK: Dify files ready in docs/knowledge/dify/: " + ", ".join(f"{k}={v}" for k, v in counts.items()))
     return 0
 

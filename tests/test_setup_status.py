@@ -78,3 +78,17 @@ def test_messaging_api_step_prints_progress():
     from scripts import line_setup as ls
     src = inspect.getsource(ls.enable_messaging_api)
     assert src.count("say(") >= 3
+
+
+def test_class_mode_ends_with_a_stop_for_the_learners(tmp_path, monkeypatch, capsys):
+    from scripts import auto_setup as au
+    import dify_setup
+    status = tmp_path / "s.json"
+    monkeypatch.setattr(au, "STATUS", status)
+    monkeypatch.setattr(au, "SHOTS", tmp_path / "shots")
+    monkeypatch.setattr(dify_setup, "class_mode", lambda env_file=None: True)
+    au.run(["--only", "crawl"], runner=lambda cmd, cwd: 0, progress=tmp_path / "p.json")
+    assert "STOP FOR USER: class exercise" in capsys.readouterr().out
+    info = ss.diagnose(ss.load(status), NOW, alive)
+    assert info["state"] == "done" and "class_check.py" in info["user_action"]
+    assert "faq.md" in ss.render(info)

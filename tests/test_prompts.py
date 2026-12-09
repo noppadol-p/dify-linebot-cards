@@ -186,3 +186,59 @@ def test_user_manual_pictures_exist_and_pdf_builder_makes_ids():
     html = build.to_html("# T\n\n## 1. ระบบทำงานอย่างไร\n\n```diff\n- x\n```\n")
     assert 'id="1-ระบบทำงานอย่างไร"' in html and '<pre class="diff">' in html
     assert "[ระบบทำงานอย่างไร](#1-ระบบทำงานอย่างไร)" in text
+
+
+def test_user_manual_pdf_has_no_links_to_local_files():
+    # a link to a project file (../../START.MD) would print as file:///<local folder> in the PDF
+    import importlib
+    build = importlib.import_module("scripts.build_manual_pdf")
+    html = build.to_html("# T\n\n[START.MD](../../START.MD) [web](https://openrouter.ai/keys) [toc](#x)\n")
+    assert "<strong>START.MD</strong>" in html and "../../START.MD" not in html
+    assert 'href="https://openrouter.ai/keys"' in html and 'href="#x"' in html
+
+
+# ── stop points: the same in Claude Desktop, Claude Code in VS Code and Codex ──
+
+STOP_MARKERS = {   # marker printed by the code -> the script that prints it
+    "MISSING:": "env_check.py",
+    "WAITING: not signed in": "open_logins.py",
+    "WAITING FOR USER: Dify is not signed in": "dify_console.py",
+    "google: waiting for the user to sign in": "browser_util.py",
+    "LINE: reCAPTCHA asks for a check": "line_setup.py",
+    "ALL TASKS DONE": "auto_setup.py",
+    "STOP FOR USER: class exercise": "auto_setup.py",
+    "OPEN:": "class_check.py",
+    "NOT YET:": "class_check.py",
+    "DONE:": "class_check.py",
+}
+CONTINUE = 'หากทำแล้ว ให้พิมพ์คำว่า "ทำต่อ"'
+
+
+def test_every_stop_marker_is_printed_by_its_script_and_listed_in_the_stop_table():
+    setup = read("setup.md")
+    table = setup.split("## จุดหยุดรอผู้ใช้", 1)[1].split("\n## ", 1)[0]
+    for marker, script in STOP_MARKERS.items():
+        code = (ROOT / "scripts" / script).read_text(encoding="utf-8")
+        assert marker.split(":")[0].split(" <")[0] in code, f"{script} no longer prints {marker!r}"
+        assert marker in table, f"stop table in setup.md misses {marker!r}"
+    assert "```diff" in table and CONTINUE in table
+
+
+def test_stop_rule_is_in_every_prompt_and_agents_file():
+    start_block = fenced_blocks((ROOT / "START.MD").read_text(encoding="utf-8"))[0]["body"]
+    start_md = fenced_blocks(read("start.md"))[0]["body"]
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    for name, text in (("START.MD", start_block), ("start.md", start_md), ("AGENTS.md", agents)):
+        assert "diff" in text and CONTINUE in text and "จุดหยุดรอผู้ใช้" in text, name
+    for tool in ("Claude Desktop", "VS Code", "Codex"):
+        assert tool in (ROOT / "START.MD").read_text(encoding="utf-8") and tool in read("setup.md"), tool
+    assert "CLAUDE.md" in agents and "START.MD" in agents and "setup.md" in agents
+
+
+def test_class_exercise_is_documented_with_the_check_script():
+    setup = read("setup.md")
+    for word in ("CLASS_MODE=1", "class_check.py --open", "docs/knowledge/dify/class/faq.md", "600"):
+        assert word in setup, word
+    from scripts.dify_setup import CLASS_QUESTIONS
+    for question, _ in CLASS_QUESTIONS:
+        assert question in setup, question

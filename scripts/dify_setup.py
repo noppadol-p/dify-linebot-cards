@@ -168,6 +168,24 @@ def knowledge_files(root: Path = None) -> List[Path]:
     return sorted((root or DIFY_FILES).glob("*.md"))
 
 
+# Class mode (CLASS_MODE=1 in .env): the whole setup runs as usual, but the FAQ document is not uploaded.
+# It is left ready in docs/knowledge/dify/class/ (a sub-folder, so knowledge_files() never picks it up) for
+# the learners to upload into the knowledge themselves, after they asked the bot a FAQ-only question and saw
+# it fail. scripts/class_check.py checks their upload and asks the same questions again.
+CLASS_DIR = DIFY_FILES / "class"
+CLASS_SOURCE = "คำถามที่พบบ่อย.md"        # in docs/knowledge/jongstit/company/
+CLASS_FILE = "faq.md"
+# questions whose answer is ONLY in the FAQ (checked against the other documents), and a word the answer has
+CLASS_QUESTIONS = [("ซื้อผ้าปลีกจำนวนน้อยได้ไหม", "taladpha"),
+                   ("ขอผ้าตัวอย่างได้ไหม", "ฝ่ายขาย"),
+                   ("มีผ้าคอตตอน 100% ไหม", "ไม่มี")]
+
+
+def class_mode(env_file: Path = None) -> bool:
+    """CLASS_MODE in .env (a user setting, never in .setup.env): 1 / true / yes / on."""
+    return read_env(env_file or ENV_FILE).get("CLASS_MODE", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 CHECKED = ".checked"   # written by knowledge_check.py when the files pass, with their fingerprint
 
 

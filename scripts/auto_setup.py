@@ -215,8 +215,14 @@ def run(argv=None, runner=watched_call, progress: Path = PROGRESS) -> int:
         print(f"--- task {tid} done in {time.time() - t0:.0f}s ---", flush=True)
         run_log(f"--- task {tid} done in {time.time() - t0:.0f}s ---")
         set_status(done=list(done))
-    set_status(state="done", task="", finished=time.time())
+    from dify_setup import CLASS_FILE, class_mode
+    exercise = class_mode()
+    set_status(state="done", task="", finished=time.time(), class_exercise=exercise)
     print(f"\nALL TASKS DONE (screenshots: screenshot/setup/{run_id}/)")
+    if exercise:
+        # class mode: the FAQ file was held back for the learners; the AI stops here (START.MD / setup.md)
+        print(f"STOP FOR USER: class exercise: upload docs/knowledge/dify/class/{CLASS_FILE} into the Knowledge "
+              f"yourself, then check with: {python_cmd()} scripts/class_check.py", flush=True)
     if runner is watched_call:
         # the shared project Chrome stays open through all tasks; close it only now
         from browser_util import quit_chrome

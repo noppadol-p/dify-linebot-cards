@@ -1,6 +1,6 @@
 # Prompt หลัก: ติดตั้งและทดสอบความพร้อม
 
-ไฟล์นี้คือคำสั่งสำหรับ AI ผู้ช่วยที่รันคำสั่งในเครื่องได้ เช่น Claude Desktop (แท็บ Code) หรือ Claude Code
+ไฟล์นี้คือคำสั่งสำหรับ AI ผู้ช่วยที่รันคำสั่งในเครื่องได้ ใช้ได้เหมือนกันทั้ง Claude Desktop (แท็บ Code), Claude Code ใน VS Code และ Codex (Codex Desktop / Codex ใน VS Code อ่าน [AGENTS.md](../../AGENTS.md) ซึ่งชี้มาที่ไฟล์นี้)
 ผู้ใช้เริ่มด้วย prompt ใน [START.MD](../../START.MD) ที่โฟลเดอร์หลักของโปรเจค ซึ่งตรวจ `.env` (ต้องมี `OPENROUTER_API_KEY`) และการ login ของ LINE และ Dify ให้ครบก่อน แล้วจึงสั่งให้ทำตามไฟล์นี้ (ผ่าน [start.md](start.md)) ถ้าผู้ใช้วาง start.md ตรงๆ โดยยังไม่ได้ผ่าน START.MD ให้ทำขั้นตรวจของ START.MD ก่อน
 
 ---
@@ -14,7 +14,7 @@
 0. **ทำงานผ่าน script ของโปรเจคเท่านั้น** (สำคัญที่สุด โดยเฉพาะใน Claude Desktop): ทุกขั้นมี script ใน `scripts/` อยู่แล้ว ให้รันด้วย `<venv python> scripts/<ชื่อ>.py` ผ่านเครื่องมือรันคำสั่ง (Terminal / Bash / PowerShell) เสมอ ตามตาราง "task กับ script" ในขั้นที่ 4
    - ห้ามทำขั้นเหล่านี้เองด้วยเครื่องมือ browser ของ AI (Claude in Chrome, browser ในแอป, Playwright MCP, computer use) ห้ามคลิกตั้งค่า Dify / LINE / OpenRouter เองในหน้าเว็บ ห้ามเขียน script ใหม่มาแทน เพราะ script ของโปรเจคจัดการ rate limit, การรอ vector 30 นาที, การ reset, การซ่อนค่าลับ, ภาพประกอบคู่มือ และบันทึกสถานะ (`.setup.status.json`) ไว้แล้ว ทำเองจะเจอปัญหาเดิมที่แก้ไปแล้ว (ดูตาราง "ปัญหาที่เคยเจอ")
    - เครื่องมือ browser ของ AI ใช้ได้แค่**ดู**หน้าต่าง Chrome ของโปรเจคตอน task ค้าง (กติกาข้อ 9) และห้ามเปิด Chrome อีกตัวด้วยโปรไฟล์ของโปรเจค
-   - ถ้ารันคำสั่งไม่ได้ (เช่น เปิดในแท็บ Chat ที่ไม่มีเครื่องมือรันคำสั่ง) ให้บอกผู้ใช้เปิด Claude Desktop **แท็บ Code** แล้วเลือกโฟลเดอร์โปรเจคนี้ อย่าทำต่อด้วยวิธีอื่น
+   - ถ้ารันคำสั่งไม่ได้ (เช่น เปิดในแท็บ Chat ที่ไม่มีเครื่องมือรันคำสั่ง) ให้บอกผู้ใช้เปิดโปรแกรมที่รันคำสั่งได้ (Claude Desktop **แท็บ Code**, Claude Code ใน VS Code หรือ Codex) แล้วเลือกโฟลเดอร์โปรเจคนี้ อย่าทำต่อด้วยวิธีอื่น
    - ใช้ "วิธีสำรอง" ท้ายไฟล์เฉพาะเมื่อ script ใช้ไม่ได้จริงและแจ้งผู้ใช้แล้วเท่านั้น
 1. ห้ามแสดง คัดลอก หรือขอให้ผู้ใช้พิมพ์ค่าลับในแชท ได้แก่ REMOTE_INSTALL_KEY, Channel Secret, Channel Access Token ให้สคริปต์เขียนลงไฟล์เอง หรือให้ผู้ใช้วางค่าลงไฟล์/หน้าเว็บเอง ห้ามเปิดอ่านไฟล์ `.env` และ `.setup.env`
 2. ห้าม commit หรืออัปโหลดไฟล์ `.env` และ `.setup.env`
@@ -32,6 +32,36 @@
 14. งานที่ไม่ต้องรอกันให้ทำคู่ขนานเพื่อให้เสร็จเร็ว: ปล่อย sub agent หรือเปิดแท็บ browser ใหม่ (ใน Chrome ตัวเดียวกัน) ทำงานที่ไม่ขึ้นต่อกันพร้อมกันได้ เช่น ดึงข้อมูลสินค้าระหว่างสร้าง OpenRouter key, ตั้งค่า LINE ระหว่างรอ Dify ทำ index, เขียนคู่มือระหว่างระบบรัน ข้อควรระวัง: โปรไฟล์ Chrome ของโปรเจคเปิดได้ทีละโปรเซส ระบบจึงเปิด Chrome ตัวเดียว (พอร์ต `127.0.0.1:9333`) ทุก script ต่อเข้า Chrome ตัวนี้แล้วเปิดแท็บของตัวเองต่างโดเมนกัน (Dify / LINE / OpenRouter) แตะเฉพาะแท็บของตัวเอง Chrome เปิดค้างไว้จนทุก task เสร็จ (auto_setup ปิดให้ตอนจบ) ห้ามปิด Chrome ระหว่างทาง และห้ามเปิดอีกโปรเซสด้วยโปรไฟล์เดียวกัน และงานที่ใช้ผลของงานก่อนหน้า (เช่น endpoint ต้องรอแอปและ plugin) ต้องรอตามลำดับ
 15. ไฟล์ตั้งค่ามี 2 ไฟล์ (ไม่ขึ้น git ทั้งคู่): `.env` (ต้นแบบคือ `.env.example`) เก็บเฉพาะค่าที่ผู้ใช้ตั้งเอง ได้แก่ `LINE_DISPLAY_NAME`, `LINE_CHANNEL_NAME` (ว่าง = ใช้ `LINE_DISPLAY_NAME`), `LINE_OA_*`, OpenRouter key ของผู้ใช้เอง และรายชื่อโมเดล ส่วน `.setup.env` เก็บค่าที่ script ได้มาหรือสร้างเอง ได้แก่ `LINE_CHANNEL_ID`, `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_WEBHOOK_URL`, Host/Port/Key ของ remote debug, OpenRouter key ที่ระบบสร้าง ถ้าผู้ใช้ใส่ค่าเดียวกันใน `.env` ค่าใน `.env` ชนะ ห้ามเขียนค่าที่ระบบสร้างลง `.env` ระบบส่งค่า LINE ต่อให้ Dify และ LINE เอง ห้ามวางค่าเหล่านี้ในแชท ฝั่ง LINE ใช้ channel ที่ชื่อตรงกับ `LINE_CHANNEL_NAME`/`LINE_DISPLAY_NAME` ถ้าไม่มีจึงสร้าง Official Account ชื่อนี้ครั้งเดียวแล้วใช้ซ้ำ ด้วย `LINE_OA_EMAIL` (ว่าง = Gmail บัญชีแรกที่ login ใน Chrome), `LINE_OA_COMPANY` (เป็นชื่อ provider ใน LINE Developers ด้วย), `LINE_OA_CATEGORY_GROUP`, `LINE_OA_CATEGORY` ห้ามแตะ OA อื่นที่ชื่อไม่ตรง (เช่น "Jong Stit Demo") (ไม่สร้างใหม่ทุกครั้งที่ reset เพื่อไม่ให้เพื่อนและ QR หาย)
 16. **เตรียมไฟล์ Knowledge ให้พร้อมก่อน แล้วอัปโหลดเข้า Dify ครั้งเดียว**: ห้ามอัปโหลดเข้า Dify เพื่อลองผล ห้ามลบแล้วอัปโหลดซ้ำเพื่อแก้คุณภาพคำตอบ (Dify ฟรีจองพื้นที่ vector ไว้ 30 นาทีต่อการอัปโหลดแต่ละครั้ง อัปโหลดซ้ำติดกัน 2-3 ครั้งจะเกิน 50 MB แล้วต้องรอ 31 นาที ระหว่างนั้นบอตตอบไม่ได้) ถ้าจะแก้ข้อมูล: แก้ที่ `docs/knowledge/jongstit/` (หรือ crawl ใหม่) → รัน `auto_setup.py --only knowledge-check` จนผ่าน (สร้างไฟล์ใน `docs/knowledge/dify/` + ตรวจ + ลองค้นในเครื่อง ถ้าคำถามทดสอบไม่เจอสิ่งที่ควรเจอ ให้แก้ไฟล์แล้วตรวจซ้ำ ไม่เสียโควตา Dify) → จึงรัน `--from dify-knowledge` ครั้งเดียว ห้ามแก้ไฟล์ใน `docs/knowledge/dify/` เอง (สร้างจาก script) คำถามทดสอบอยู่ใน `TESTS` ของ `scripts/knowledge_check.py` เพิ่มได้เมื่อพบคำถามที่บอตตอบไม่ดี ถ้าเพิ่งมีการอัปโหลดหรือเพิ่งเจอ `Vector storage is estimated ...` ต้องรอให้ครบ 30 นาทีนับจากการอัปโหลดครั้งล่าสุดก่อนสั่ง `--from dify-knowledge` (ดูเวลาใน `screenshot/setup/<รอบ>/log.txt` บรรทัด `added file` ล่าสุด)
+17. **หยุดรอผู้ใช้ทุกครั้งที่ถึง "จุดหยุด"** (ตารางด้านล่าง) ไม่ว่าจะใช้ Claude Desktop, Claude Code ใน VS Code หรือ Codex: แจ้งเป็นข้อความสีแดงในกล่อง diff แล้วหยุด ห้ามทำขั้นต่อไปจนกว่าผู้ใช้พิมพ์ "ทำต่อ"
+
+## จุดหยุดรอผู้ใช้ (ใช้เหมือนกันทุกโปรแกรม)
+
+เมื่อเจอสัญญาณในตารางนี้ ให้ทำ 4 อย่างตามลำดับ แล้ว**จบคำตอบรอบนั้นทันที**:
+1. แจ้งเป็นข้อความสีแดง: กล่อง ```` ```diff ```` ที่ทุกบรรทัดขึ้นต้นด้วย `-` บอกสั้นๆ ว่าผู้ใช้ต้องทำอะไร ที่ไหน (แถบไหนของ Chrome / ไฟล์ไหน)
+2. หยุด: ห้ามเรียกเครื่องมือหรือรันคำสั่งอื่นต่อ ห้ามเริ่มขั้นถัดไป ห้ามเดาว่าผู้ใช้ทำเสร็จแล้ว ห้ามรอแบบวนเช็กเอง (sleep / poll) แทนการหยุด ถ้า `auto_setup.py` รันเบื้องหลังอยู่ ปล่อยให้รันต่อ (script รอผู้ใช้เอง) ไม่ต้องหยุดโปรเซส
+3. ปิดท้ายด้วยประโยคนี้ (บรรทัดสุดท้ายของคำตอบ นอกกล่อง diff): หากทำแล้ว ให้พิมพ์คำว่า "ทำต่อ"
+4. เมื่อผู้ใช้พิมพ์ "ทำต่อ" (หรือคำที่สะกดใกล้เคียง หรือบอกว่าทำแล้ว) ให้รันคำสั่งตรวจในคอลัมน์ "หลังพิมพ์ ทำต่อ" ผ่านแล้วจึงไปขั้นถัดไป ยังไม่ผ่านให้แจ้งสีแดงแบบเดิมเฉพาะสิ่งที่เหลือ แล้วหยุดอีกครั้ง
+
+ตัวอย่าง:
+```diff
+- 🔴 กรุณา login Dify ในแถบ Dify ของหน้าต่าง Chrome ที่เปิดค้างไว้ (ระบบไม่ login ให้อัตโนมัติ)
+```
+หากทำแล้ว ให้พิมพ์คำว่า "ทำต่อ"
+
+| # | ขั้น | สัญญาณ (จาก output หรือ `setup_status.py`) | ผู้ใช้ต้องทำ | หลังพิมพ์ "ทำต่อ" |
+|---|---|---|---|---|
+| 1 | START.MD ขั้น 1 | `env_check.py` ขึ้น `MISSING:` | วาง OpenRouter key ใน `.env` เอง (ไม่ใช่ในแชท) | รัน `env_check.py` ซ้ำ ต้องขึ้น `OK` |
+| 2 | START.MD ขั้น 3-4 | `open_logins.py --no-wait` ขึ้น `WAITING: not signed in: <ระบบ>` | login ระบบที่ระบุในหน้าต่าง Chrome | รัน `open_logins.py --no-wait` ซ้ำ ต้องขึ้น `DONE` |
+| 3 | START.MD ขั้น 5 | `setup_status.py` ขึ้น ⏳ / ⏸ (มีรอบติดตั้งทำอยู่) | รอรอบเดิมจบ หรือบอกให้หยุดรอบเดิม | รัน `setup_status.py` ซ้ำ |
+| 4 | ระหว่างติดตั้ง | `WAITING FOR USER: Dify is not signed in` | login Dify ในแถบ Dify ของ Chrome | รัน `setup_status.py` ถ้ายังทำต่ออยู่ (⏳) เฝ้าต่อ ถ้า dead / failed ทำต่อ `--from <task>` |
+| 5 | ระหว่างติดตั้ง (task `openrouter`) | `google: waiting for the user to sign in` | กรอกอีเมล/รหัสผ่าน Google ในหน้าต่าง Chrome | เหมือนข้อ 4 |
+| 6 | ระหว่างติดตั้ง (task `line`) | `LINE: reCAPTCHA asks for a check` | ทำ reCAPTCHA ในแถบ LINE (ระบบรอ 5 นาที) | เหมือนข้อ 4 |
+| 7 | task ล้มด้วยเรื่องที่ AI ทำแทนไม่ได้ (4.1 ข้อ 5) | เช่น `OPENROUTER_API_KEY ... does not work`, ต้องเติมเครดิต, ต้องตัดสินใจลบของที่ไม่ใช่ของโปรเจค | แก้ `.env` / เติมเครดิต / ตอบการตัดสินใจ | ทำต่อ `--from <task>` |
+| 8 | ขั้น 5 ทดสอบจริง | `ALL TASKS DONE` | แอดเพื่อน LINE OA แล้วพิมพ์ `มีสินค้าแนะนำไหม` แล้วบอกผลในแชท | ถ้าผลไม่ถูก แก้ตามขั้น 5 ถ้าถูกสรุปผล (หรือไปขั้น 6 ถ้าเป็นโหมดคลาส) |
+| 9 | ขั้น 6 แบบฝึกหัดคลาส ก่อนอัปโหลด | `STOP FOR USER: class exercise` | ถามบอตใน LINE ด้วยคำถาม FAQ (เช่น `ขอผ้าตัวอย่างได้ไหม`) แล้วจดคำตอบไว้ | รัน `class_check.py --open` แล้วไปข้อ 10 |
+| 10 | ขั้น 6 อัปโหลด FAQ | `class_check.py --open` ขึ้น `OPEN:` | อัปโหลด `docs/knowledge/dify/class/faq.md` เข้า Knowledge เองในแถบ Dify ตามขั้น 6 | รัน `class_check.py` |
+| 11 | ขั้น 6 ตรวจ | `class_check.py` ขึ้น `NOT YET:` | แก้ตามข้อความ (รอ index, ตั้งค่า chunk, เปิดเอกสาร) | รัน `class_check.py` ซ้ำ |
+| 12 | ขั้น 6 ทดสอบหลังอัปโหลด | `class_check.py` ขึ้น `DONE:` | ถามบอตใน LINE ด้วยคำถามเดิมอีกครั้ง แล้วเทียบคำตอบ | สรุปผล |
 
 ## ขั้นตอน
 
@@ -60,11 +90,11 @@
 |---|---|---|---|---|
 | 1 | `crawl` | `crawl_jongstit.py` | ดึงข้อมูลสินค้า (ภาษาไทย) จาก https://dev.jongstit.com ลง `docs/knowledge/jongstit/` | ไม่ต้อง |
 | 2 | `openrouter` | `openrouter_key.py` | ใช้ key ใน `.env` ถ้ามี ไม่มีก็ login OpenRouter ด้วย Gmail บัญชีแรกแล้วสร้าง key `linebot-cards` | กรอกรหัส Google ครั้งแรกครั้งเดียว (ถ้าโปรไฟล์ไม่เคย login) |
-| 3 | `knowledge-check` | `knowledge_check.py` | สร้างไฟล์ format สำเร็จสำหรับ Dify ใน `docs/knowledge/dify/` (1 ช่วงระหว่างบรรทัดว่าง = 1 chunk: สินค้า 1 ตัว / คำถาม-คำตอบ 1 ข้อ, มี `recommended.md`) แล้วตรวจในเครื่อง: โครงสร้าง, ขนาด chunk, พื้นที่ vector (< 25 MB) และลองค้นด้วยคำถามทดสอบด้วยโมเดล embedding ตัวเดียวกับ Dify ผ่านแล้วจึงเขียน `.checked` | ไม่ต้อง |
+| 3 | `knowledge-check` | `knowledge_check.py` | สร้างไฟล์ format สำเร็จสำหรับ Dify ใน `docs/knowledge/dify/` (1 ช่วงระหว่างบรรทัดว่าง = 1 chunk: สินค้า 1 ตัว / คำถาม-คำตอบ 1 ข้อ, มี `recommended.md`) แล้วตรวจในเครื่อง: โครงสร้าง, ขนาด chunk, พื้นที่ vector (< 25 MB) และลองค้นด้วยคำถามทดสอบด้วยโมเดล embedding ตัวเดียวกับ Dify ผ่านแล้วจึงเขียน `.checked` (โหมดคลาส: FAQ สร้างไว้ที่ `docs/knowledge/dify/class/faq.md` แยกจากชุดอัปโหลด) | ไม่ต้อง |
 | 4 | `line` | `line_setup.py` | หา LINE OA ชื่อ `LINE_CHANNEL_NAME`/`LINE_DISPLAY_NAME` ถ้าไม่มีสร้างใหม่ครั้งเดียว (อีเมล `LINE_OA_EMAIL` ว่าง = Gmail บัญชีแรกที่ login ใน Chrome) เปิด Messaging API ใต้ provider `LINE_OA_COMPANY` อ่าน Channel ID / secret ออก access token เขียนลง `.setup.env` | ทำ reCAPTCHA ถ้า LINE ขอ |
 | 5 | `dify-reset` | `dify_setup.py --only reset` | ตรวจว่า Dify login อยู่ (ไม่ login ให้เอง ถ้าหลุดจะรอผู้ใช้ login) แล้วลบแอป Knowledge plugin endpoint และ credential เดิม | ไม่ต้อง |
 | 6 | `dify-models` | `dify_setup.py --only models` | ติดตั้ง plugin OpenRouter ลบค่าเก่าที่ค้าง ใส่ key ให้โมเดลที่กำหนดใน `.env` และใส่ key ระดับผู้ให้บริการชื่อ `linebot-cards` (ไม่มี = bot ตอบ "Sorry, something went wrong") | ไม่ต้อง |
-| 7 | `dify-knowledge` | `dify_setup.py --only knowledge` | อัปโหลดเฉพาะไฟล์ใน `docs/knowledge/dify/` ที่ผ่าน `knowledge-check` แล้ว (ไม่ผ่านหรือแก้หลังตรวจ = ไม่อัปโหลด) สร้าง Knowledge จากไฟล์แรก แล้วเพิ่มทีละไฟล์ (Dify ฟรีไม่ให้อัปโหลดหลายไฟล์พร้อมกัน และจำกัดจำนวนครั้งต่อนาที ระบบเว้นระยะและรอเอง) รอ index จนครบ | ไม่ต้อง (ใช้เวลาหลายนาที) |
+| 7 | `dify-knowledge` | `dify_setup.py --only knowledge` | อัปโหลดเฉพาะไฟล์ใน `docs/knowledge/dify/` ที่ผ่าน `knowledge-check` แล้ว (ไม่ผ่านหรือแก้หลังตรวจ = ไม่อัปโหลด) สร้าง Knowledge จากไฟล์แรก แล้วเพิ่มทีละไฟล์ (Dify ฟรีไม่ให้อัปโหลดหลายไฟล์พร้อมกัน และจำกัดจำนวนครั้งต่อนาที ระบบเว้นระยะและรอเอง) รอ index จนครบ (ไฟล์ใน `class/` ไม่ถูกอัปโหลด) | ไม่ต้อง (ใช้เวลาหลายนาที) |
 | 8 | `dify-app` | `dify_setup.py --only app` | import Chatflow (Start มี `displayName` และ `img`, Knowledge Retrieval → LLM → Answer) แล้ว Publish | ไม่ต้อง |
 | 9 | `dify-plugin` | `dify_setup.py --only plugin` | สร้างไฟล์ `.difypkg` แล้วติดตั้ง plugin LINE Bot แบบถาวร | ไม่ต้อง |
 | 10 | `dify-endpoint` | `dify_setup.py --only endpoint` | สร้าง Endpoint ใส่ Channel Secret / Access Token จาก `.setup.env` เขียน `LINE_WEBHOOK_URL` ลง `.setup.env` | ไม่ต้อง |
@@ -85,14 +115,25 @@
    - error `Vector storage is estimated ...` ห้ามลองซ้ำทันที (ระบบรอ 31 นาทีเอง)
 6. ห้ามวนกด login ซ้ำ (HTTP 429) ห้ามอัปโหลด Knowledge เพื่อทดลอง ห้ามแสดงค่าลับระหว่างแก้
 
-### 5. ทดสอบจริง
-ให้ผู้ใช้แอดเพื่อน LINE OA แล้วพิมพ์ `มีสินค้าแนะนำไหม`
+### 5. ทดสอบจริง (จุดหยุดข้อ 8)
+แจ้งสีแดงให้ผู้ใช้แอดเพื่อน LINE OA แล้วพิมพ์ `มีสินค้าแนะนำไหม` แล้วหยุดรอ "ทำต่อ"
 ผลที่ถูกต้อง: ได้ข้อความแนะนำ ตามด้วยการ์ดสินค้าที่มีรูป และการ์ดใบสุดท้าย **More** แตะแล้ว bot ตอบสินค้าชุดถัดไป (LINE ส่ง `More: <หัวข้อ>` ให้เอง)
 
 ถ้าผลไม่ถูก AI ตรวจและแก้เอง:
 - bot ตอบ "Sorry, something went wrong": เปิด Dify > แอป > บันทึก (Logs) ดู error ล่าสุด ถ้าเป็น `Model is not configured` รัน `--only dify-models` แล้วให้ผู้ใช้ทักใหม่ error อื่นเทียบกับตารางด้านล่าง
 - bot ไม่ตอบเลย: รัน `--only line-webhook` (ตั้ง webhook และ verify ใหม่) ตรวจว่า endpoint ใน Dify เปิดอยู่ และ Greeting / Auto-reply ใน OA Manager ปิดอยู่
 - ตอบแต่ไม่มีการ์ด: ตรวจว่า LLM prompt ในแอปตรงกับ `docs/prompts/dify-llm-prompt.md` และ Knowledge มีสินค้า (`--only knowledge-check` ดูผล preview)
+
+### 6. แบบฝึกหัดในคลาส: ผู้เรียนอัปโหลด FAQ เอง (เฉพาะ `CLASS_MODE=1` ใน `.env`)
+โหมดคลาส: ทุกคนติดตั้งอัตโนมัติไปพร้อมกันจนจบขั้น 5 แต่ระบบเก็บเอกสารคำถามที่พบบ่อย (`docs/knowledge/jongstit/company/คำถามที่พบบ่อย.md`) ไว้ไม่อัปโหลด สร้างเป็น `docs/knowledge/dify/class/faq.md` (ตรวจแล้วใน `knowledge-check`) ให้ผู้เรียนอัปโหลดเองเข้า Knowledge เดิม แล้วเห็นว่าบอตตอบได้ดีขึ้น auto_setup จบด้วย `STOP FOR USER: class exercise` (ถ้า `CLASS_MODE` ว่าง ข้ามขั้นนี้ ระบบอัปโหลด FAQ ไปแล้ว) ทำทีละข้อ ทุกข้อเป็นจุดหยุด:
+1. (จุดหยุด 9) ให้ผู้เรียนถามบอตใน LINE: `ขอผ้าตัวอย่างได้ไหม`, `ซื้อผ้าปลีกจำนวนน้อยได้ไหม`, `มีผ้าคอตตอน 100% ไหม` แล้วจดคำตอบ (ตอนนี้บอตยังไม่รู้คำตอบเหล่านี้)
+2. รัน `<venv python> scripts/class_check.py --open` (เปิดหน้าเอกสารของ Knowledge ในแถบ Dify ค้างไว้) แล้ว (จุดหยุด 10) แจ้งสีแดงให้ผู้เรียนอัปโหลดเอง:
+   - กด **เพิ่มไฟล์** (Add file) เลือก `docs/knowledge/dify/class/faq.md`
+   - ตั้งค่า chunk แบบกำหนดเอง: ตัวคั่น `\n\n`, ความยาวสูงสุด `600`, ซ้อนทับ `0` (1 chunk = คำถาม-คำตอบ 1 ข้อ) โหมด index และโมเดล embedding ใช้ตามที่ Knowledge ตั้งไว้แล้ว
+   - กด **บันทึกและประมวลผล** แล้วรอจน index เสร็จ (ไม่ต้อง Publish แอปใหม่ แอปใช้ Knowledge นี้อยู่แล้ว)
+3. รัน `<venv python> scripts/class_check.py` ถ้าขึ้น `NOT YET:` (จุดหยุด 11) แจ้งสีแดงตามข้อความแล้วหยุด ถ้าขึ้น `DONE:` ไปข้อ 4 (`WARN:` เรื่องตั้งค่า chunk ให้เล่าให้ผู้เรียนฟังว่าควรตั้งอย่างไร ไม่ต้องอัปโหลดใหม่)
+4. (จุดหยุด 12) ให้ผู้เรียนถามคำถามเดิมในข้อ 1 อีกครั้ง เทียบกับคำตอบที่จดไว้ (เช่น ขอผ้าตัวอย่างได้ ติดต่อฝ่ายขาย) แล้วสรุปผล
+- อย่าอัปโหลด FAQ แทนผู้เรียน และอย่าสั่ง `--from dify-knowledge` (จะสร้าง Knowledge ใหม่ทั้งชุด) ไฟล์เดียวขนาดเล็ก ไม่ติดโควตา vector ของแพ็กเกจฟรี
 
 ## ปัญหาที่เคยเจอและระบบจัดการเองแล้ว
 
@@ -119,6 +160,7 @@
 | ภาพขั้นเปิด Messaging API เห็นความลับแชนแนล (Channel secret) | ภาพขั้นสุดท้ายของการเปิด Messaging API ถ่ายตอนหน้าเว็บแสดง secret ไม่ได้ปิดค่าลับ (ปิดไม่ได้ เพราะ script ต้องอ่าน secret จากหน้าเดียวกันต่อ) | `snap` ไม่ถ่ายภาพเมื่อเห็น secret 32 หลักหรือ token ยาวบนหน้าจอ ภาพที่เห็น secret ให้ลบทิ้ง แล้วออก Channel secret ใหม่ |
 | ลบ LINE OA แล้ว แต่ชื่อยังอยู่ในรายชื่อบัญชีของ OA Manager | LINE ลบข้อมูลจริงหลังผ่านไประยะหนึ่ง ระหว่างนั้นบัญชีที่ลบแล้วยังอยู่ในรายการโดยไม่มีเครื่องหมาย ต้องเข้าไปในหน้าบัญชีถึงจะเห็นข้อความ "บัญชีนี้ถูกลบแล้ว" | `find_oa` เปิดหน้าบัญชีทุกตัวที่ชื่อตรงกัน แล้วข้ามบัญชีที่ถูกลบ ถ้าไม่มีบัญชีที่ยังใช้งานได้ ระบบจะสร้าง OA ชื่อเดิมใหม่ |
 | สถิติ OpenRouter มีโมเดลที่ไม่ได้ใช้ (เช่น GPT-6 Luna $0.00) | Dify ทดสอบ key ระดับ provider ด้วยโมเดลตั้งต้น | เดิมไม่ใส่ key ระดับ provider แต่ตั้งแต่ 2026-12-08 ต้องใส่ (ดูแถว `Model is not configured`) ผู้ใช้ตัดสินใจแล้ว ค่าทดสอบ key เล็กน้อย ($0.00) ยอมรับได้ |
+| `class_check.py` เตือนว่า chunk ยาว 1500 ทั้งที่ผู้เรียนตั้ง 600 (เจอ 2026-12-09) | `/datasets/process-rule` ของ Dify ส่งค่าการแบ่ง chunk ของทั้ง Knowledge (ไฟล์แรก) ไม่ใช่ของเอกสารนั้น | `class_check.py` อ่านค่าจากรายละเอียดเอกสาร (`document_process_rule`) แทน |
 | `Your current plan does not support batch upload` | Dify Cloud แพ็กเกจฟรี (Sandbox) | สร้าง Knowledge จากไฟล์แรก แล้วเพิ่มทีละไฟล์ |
 | `knowledge base request rate limit of your subscription` | Dify ฟรีจำกัดจำนวนครั้งต่อนาที | เว้นระยะ 7 วินาที และรอ 60 วินาทีแล้วลองใหม่ (ทุกคำสั่งที่ส่งไป Dify) |
 | `indexing failed ... 429 ... openrouter.ai/api/v1/embeddings` | key ฟรีใช้ได้ประมาณ 50 ครั้งต่อวัน | ต้องให้ผู้ใช้เติมเครดิตแล้วใส่ key ใน `.env` (ข้อ 3) แล้วทำต่อ `--from openrouter` |
@@ -154,5 +196,6 @@
 | openrouter | ผ่าน/ไม่ผ่าน | key จาก .env หรือสร้างใหม่, มีเครดิตไหม |
 | dify-reset ... dify-endpoint | ผ่าน/ไม่ผ่าน | ข้อความ FAIL ถ้ามี |
 | ทดสอบใน LINE | ผ่าน/รอผู้ใช้ | |
+| แบบฝึกหัด FAQ (โหมดคลาส) | ผ่าน/รอผู้เรียน | ผล `class_check.py`, คำตอบก่อน/หลังอัปโหลด |
 
 แนบที่อยู่โฟลเดอร์ภาพ `screenshot/setup/<รอบ>/` ปิดท้ายด้วยสิ่งที่ผู้ใช้ต้องทำต่อ (ถ้ามี) ไม่เกิน 3 ข้อ
