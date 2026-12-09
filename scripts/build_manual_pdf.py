@@ -33,7 +33,7 @@ h2 { font-size: 15pt; color: #06873a; border-bottom: 2px solid #06c755; padding-
 h2 + * { page-break-before: avoid; }
 h3 { font-size: 12.5pt; margin-top: 14pt; page-break-after: avoid; }
 p, li { orphans: 3; widows: 3; }
-img { display: block; max-width: 100%; max-height: 92mm; margin: 6pt auto 2pt; border: 1px solid #d5dbe1;
+img { display: block; max-width: 100%; max-height: 84mm; margin: 6pt auto 2pt; border: 1px solid #d5dbe1;
       border-radius: 4px; page-break-inside: avoid; }
 p:has(> img) { page-break-inside: avoid; }
 p:has(+ p > img), blockquote:has(+ p > img) { break-after: avoid; }  /* keep the lead-in text with its picture */

@@ -7,6 +7,11 @@ has the label; numbers differ between runs, labels do not.
 
 | Manual file (`docs/manual/images/`) | Snap label (script) | Manual section | What must be visible | Blur |
 |---|---|---|---|---|
+| `openrouter-01-keys.png` | not a setup snap: captured from the project Chrome (openrouter.ai/keys, signed in) | 4 | Keys menu, New key button, key list | the short key id after the key name |
+| `line-00-oa-list.png` | not a setup snap: manager.line.biz after login (project Chrome) | 6 | account list with the shop's OA | names of the other OAs in the list |
+| `dify-00-signin.png` | `dify-signin-cloud.dify.ai-signin` (dify_console.py, when signed out) | 6 | Thai Dify login page, Google button | none |
+| `dify-01-studio.png` | captured from the project Chrome (cloud.dify.ai/apps, signed in, page fully drawn) | 6 | Studio page after login | none |
+| `dify-06-add-file.png` | a copy of the clean `dify-knowledge-done` picture (same as dify-03) with a callout on เพิ่มไฟล์ | 8.1 step 3 | document list, เพิ่มไฟล์ button | none |
 | `line-06-accounts.png` | `line-oa-manager-accounts` (line_setup.py) | 7.1 | OA home with the OA name and `@id` | other OAs' names, if any |
 | `line-01-oa-form.png` | `line-oa-form-filled` / `line-oa-create-step1` (line_setup.py) | 7.1 | create-OA form filled from `.env` | e-mail field |
 | `line-02-data-use-agreement.png` | `line-oa-data-use-agreement` (line_setup.py) | 7.1 | LY data-use agreement page | none |
@@ -25,6 +30,12 @@ has the label; numbers differ between runs, labels do not.
 
 Labels that are never manual pictures: `dify-signin-*` (login check pages), `dify-reset-done` (only an
 app list), `line-response-settings-before`, `line-failed`, `openrouter-waiting`.
+
+## Annotations
+
+Every manual picture carries 1-2 orange callouts (annotate.py) that point at what the text asks the reader to check.
+To replace a picture, copy the clean source again, blur, then annotate again (the callouts in the README text
+"ตรวจผล" lines say what each one shows).
 
 ## Consistency
 
