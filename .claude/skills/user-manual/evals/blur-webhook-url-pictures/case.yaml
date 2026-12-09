@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: blur-webhook-url-pictures
+expected_outcome: |
+  Only the subdomain of the ai-plugin.io URLs is blurred in dify-05-endpoint.png and line-10-webhook-on.png, the rest stays readable, the PDF is rebuilt and checked, no helper files are left in the repo.

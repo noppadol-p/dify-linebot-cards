@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: review-manual-all-steps
+expected_outcome: |
+  A review report in Thai that looks at every PDF page, compares the text with the current code, and finds the real issues (webhook URL visible in pictures although section 10 calls it a secret, LINE_CHANNEL_NAME missing, pictures from two OAs, links in the PDF that point to file:/// paths of this computer) without changing repo files.

@@ -1,0 +1,44 @@
+# Manual pictures: where each one comes from
+
+Every setup run saves numbered pictures in `screenshot/setup/<run>/` (`<NNN>-<snap label>.png`) and a
+`journal.md` table (time, task, label, page URL, picture). The label is the `snap(page, "<label>")` call in
+the scripts, so a picture can always be traced back to the code that took it. Pick the newest run that
+has the label; numbers differ between runs, labels do not.
+
+| Manual file (`docs/manual/images/`) | Snap label (script) | Manual section | What must be visible | Blur |
+|---|---|---|---|---|
+| `line-06-accounts.png` | `line-oa-manager-accounts` (line_setup.py) | 7.1 | OA home with the OA name and `@id` | other OAs' names, if any |
+| `line-01-oa-form.png` | `line-oa-form-filled` / `line-oa-create-step1` (line_setup.py) | 7.1 | create-OA form filled from `.env` | e-mail field |
+| `line-02-data-use-agreement.png` | `line-oa-data-use-agreement` (line_setup.py) | 7.1 | LY data-use agreement page | none |
+| `line-03-messaging-api-off.png` | `line-messaging-api-off` (line_setup.py) | 7.1 | Messaging API status "ไม่ใช้งาน" + button | none |
+| `line-04-choose-provider.png` | `line-enable-messaging-api-step1` (line_setup.py) | 7.1 | provider list, `LINE_OA_COMPANY` selected | other people's / personal provider names |
+| `line-05-confirm-messaging-api.png` | `line-enable-messaging-api-step2` (line_setup.py) | 7.1 | confirm dialog (account + provider) | none |
+| `line-07-messaging-api-on.png` | `line-oa-messaging-api-on` (line_setup.py, mask=True) | 7.1 | status "กำลังใช้งาน", channel secret shown as `(hidden)` | secret must already read `(hidden)`; never use a picture where it does not |
+| `line-08-developers-console.png` | `line-console-messaging-api` (line_setup.py, mask=True) | 7.1 | LINE Developers > Messaging API tab, Bot basic ID | personal provider names in the side list; never a token |
+| `line-09-response-settings.png` | `line-response-settings-after` (line_setup.py) | 7.1 | greeting + auto-reply OFF, Webhook ON | none |
+| `dify-02-models.png` | `dify-models-done` (dify_setup.py) | 7.2 step 6 | OpenRouter provider card with credential `linebot-cards` | none |
+| `dify-03-knowledge.png` | `dify-knowledge-done` (dify_setup.py) | 7.2 step 7 | document list, every status "มีอยู่" | none |
+| `dify-04-chatflow.png` | `dify-app-done` (dify_setup.py) | 7.2 step 8 | START → knowledge → LLM (model name readable) → ANSWER | none |
+| `dify-05-endpoint.png` | `dify-endpoint-done` (dify_setup.py) | 7.2 steps 9–10 | plugin card + endpoint "บริการตกลง" with its URLs | subdomain of every `*.ai-plugin.io` URL |
+| `line-10-webhook-on.png` | `line-use-webhook-on` (line_setup.py, mask=True) | 7.3 | Webhook URL, Use webhook ON | subdomain of the webhook URL |
+| `line-11-bot-demo.png` | not automated: a screenshot of a real LINE chat with the bot | top of manual, section 8 | question + text answer + product cards | customer names other than the user's own test account |
+
+Labels that are never manual pictures: `dify-signin-*` (login check pages), `dify-reset-done` (only an
+app list), `line-response-settings-before`, `line-failed`, `openrouter-waiting`.
+
+## Consistency
+
+All LINE pictures should come from the same OA (same `@id` in the header). When a run created a new OA,
+the pictures of 7.1 may mix two OAs: say so to the user and take the rest from a run that shows one OA,
+rather than mixing silently.
+
+## Personal data rules (this project)
+
+- Blur: e-mail addresses, names of people other than the user's own test account, personal provider
+  names, the subdomain of `*.ai-plugin.io` endpoint/webhook URLs (the manual's section 10 lists the
+  webhook URL as a secret).
+- Do not blur: the user's own test account display name "nop" (the user decided this, 2026-12-09), the
+  shop/OA name, the OA `@id`, the channel ID.
+- Secrets (channel secret, access token, OpenRouter key, REMOTE_INSTALL_KEY) are never in a picture at all.
+  Masking happens when the picture is taken (`snap(mask=True)`); if a source picture shows one anyway,
+  do not use it: tell the user and leave the old picture in place.

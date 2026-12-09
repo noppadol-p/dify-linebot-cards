@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: update-manual-channel-name
+expected_outcome: |
+  docs/manual/README.md documents LINE_CHANNEL_NAME in the .env table and in section 7.1, the PDF is rebuilt, checks and tests pass, nothing unrelated changes.
