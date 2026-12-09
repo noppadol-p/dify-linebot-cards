@@ -95,7 +95,7 @@ Check: `.venv\Scripts\python -m pytest tests -q` (all tests pass) and `.venv\Scr
 1. Open [START.MD](START.MD), copy the prompt in the box (Copy button at the top right of the box) and paste it into Claude.
 2. **`.env` check** (`scripts/env_check.py`). If `.env` is missing it is created from `.env.example`. If `OPENROUTER_API_KEY` is missing or empty, Claude shows a red warning and stops; no browser is opened yet. Open `.env`, paste your key after `OPENROUTER_API_KEY=`, save, and type **ทำต่อ**.
 3. **Python environment.** Claude creates `.venv` and installs the requirements (first run only).
-4. **Login check** (`scripts/open_logins.py --no-wait`). The project Chrome opens on your screen and stays open: tab 1 = LINE Official Account Manager, tab 2 = Dify (Thai menus). Sign in on any tab that is not signed in; the scripts never type or click on login pages. Claude names the systems that still need a login in red and waits; type **ทำต่อ** when you are done (the same tabs are reused).
+4. **Login check** (`scripts/open_logins.py --no-wait`). The project Chrome opens on your screen and stays open: tab 1 = LINE Official Account Manager, tab 2 = Dify (Thai menus), tab 3 = LINE Developers Console (its sign-in is separate from the OA Manager; the setup reads the LINE token there). Sign in on any tab that is not signed in; the scripts never type or click on login pages. Claude names the systems that still need a login in red and waits; type **ทำต่อ** when you are done (the same tabs are reused).
 5. **Automatic setup.** When both systems are signed in (`DONE`), Claude checks that no other setup is running (`scripts/setup_status.py`) and starts the master prompt (`docs/prompts/setup.md` → `scripts/auto_setup.py`) without waiting for you. It reports progress every 1–2 minutes and ends with a pass / fail table.
 6. If Dify signs out during the setup, Claude shows a red warning (`WAITING FOR USER: Dify is not signed in`). Sign in on the Dify tab and type **ทำต่อ**. Dify is never signed in automatically.
 7. **Test in LINE.** When the setup is done, the AI asks you in red to add the LINE OA as a friend and type `มีสินค้าแนะนำไหม`, then waits for **ทำต่อ**.
@@ -112,11 +112,11 @@ Claude:  - 🔴 ยังไม่มี OPENROUTER_API_KEY ใน .env: เป�
          หากใส่แล้ว ให้พิมพ์คำว่า "ทำต่อ"
 You:     (put the key in .env and save) ทำต่อ
 Claude:  OK: OPENROUTER_API_KEY is set in .env (key hidden)
-         เปิด Chrome แล้ว: แถบที่ 1 LINE, แถบที่ 2 Dify
-         - 🔴 กรุณา login ระบบเหล่านี้ให้ครบก่อน: LINE Official Account Manager (แถบที่ 1), Dify (แถบที่ 2) ในหน้าต่าง Chrome ที่เปิดค้างไว้บนหน้าจอ
+         เปิด Chrome แล้ว: แถบที่ 1 LINE, แถบที่ 2 Dify, แถบที่ 3 LINE Developers Console
+         - 🔴 กรุณา login ระบบเหล่านี้ให้ครบก่อน: LINE Official Account Manager (แถบที่ 1), Dify (แถบที่ 2), LINE Developers Console (แถบที่ 3) ในหน้าต่าง Chrome ที่เปิดค้างไว้บนหน้าจอ
          หากทำแล้ว ให้พิมพ์คำว่า "ทำต่อ"
-You:     (sign in on both tabs) ทำต่อ
-Claude:  DONE: LINE and Dify are signed in
+You:     (sign in on the tabs) ทำต่อ
+Claude:  DONE: LINE (OA Manager, Developers Console) and Dify are signed in
          ตรวจครบแล้ว เริ่มติดตั้งอัตโนมัติ ...
          (status every 1-2 minutes, then a pass / fail table)
 ```
@@ -202,7 +202,7 @@ Type: extension
 The Line Bot plugin integrates the Dify chat workflow application with the Line Official Account Messaging API. It enables users to interact with AI through a Line Official Account. The plugin only processes message reception and responses; it does not store any user information.
 
 ## Setup Steps
-**Automatic setup (recommended):** use [START.MD](START.MD), see [Quick start](#quick-start-startmd) above. It checks `.env`, opens the project Chrome (tab 1 = LINE login, tab 2 = Dify login) and keeps it open until you have signed in, then goes on by itself to the master prompt ([docs/prompts/start.md](docs/prompts/start.md) → `setup.md`), which runs the whole setup.
+**Automatic setup (recommended):** use [START.MD](START.MD), see [Quick start](#quick-start-startmd) above. It checks `.env`, opens the project Chrome (tab 1 = LINE login, tab 2 = Dify login, tab 3 = LINE Developers Console login) and keeps it open until you have signed in, then goes on by itself to the master prompt ([docs/prompts/start.md](docs/prompts/start.md) → `setup.md`), which runs the whole setup.
 
 Manual setup: follow these steps to install and configure the Line Bot plugin:
 1. Create a Provider and Messaging API Channel

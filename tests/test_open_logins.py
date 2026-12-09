@@ -40,3 +40,20 @@ def test_start_prompt_never_starts_a_second_setup_at_the_same_time():
     step5 = text[text.index("5. เมื่อขึ้น DONE"):]
     assert step5.index("scripts/setup_status.py") < step5.index("docs/prompts/setup.md")
     assert "ห้ามเริ่มรอบใหม่ซ้อน" in step5 and "WAITING FOR USER" in step5
+
+
+def test_console_sign_in_is_read_from_the_url():
+    """Tab 3: the LINE Developers Console keeps its own sign-in (the line task reads the token there)."""
+    assert ol.console_signed_in("https://developers.line.biz/console/")
+    assert ol.console_signed_in("https://developers.line.biz/console/channel/123/messaging-api")
+    assert not ol.console_signed_in("https://account.line.biz/login?redirectUri=https%3A%2F%2Fdevelopers.line.biz%2Fconsole%2F")
+    assert not ol.console_signed_in("https://manager.line.biz/")
+
+
+def test_the_two_line_tabs_are_told_apart():
+    """Both LINE sites send a signed-out visitor to the same login host; the redirect says whose tab it is."""
+    assert ol.line_tab_kind("https://manager.line.biz/account/@x") == "oa"
+    assert ol.line_tab_kind("https://developers.line.biz/console/") == "console"
+    assert ol.line_tab_kind("https://account.line.biz/login?redirectUri=https%3A%2F%2Fdevelopers.line.biz%2Fconsole%2F") == "console"
+    assert ol.line_tab_kind("https://account.line.biz/login?redirectUri=https%3A%2F%2Fmanager.line.biz%2F") == "oa"
+    assert ol.line_tab_kind("https://cloud.dify.ai/apps") == ""

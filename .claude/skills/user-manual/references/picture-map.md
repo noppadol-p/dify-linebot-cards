@@ -9,6 +9,7 @@ has the label; numbers differ between runs, labels do not.
 |---|---|---|---|---|
 | `openrouter-01-keys.png` | not a setup snap: captured from the project Chrome (openrouter.ai/keys, signed in) | 4 | Keys menu, New key button, key list | the short key id after the key name |
 | `line-00-oa-list.png` | not a setup snap: manager.line.biz after login (project Chrome) | 6 | account list with the shop's OA | names of the other OAs in the list |
+| `line-00-console-signin.png` | setup run 2026-12-09 `003-line-console-messaging-api.png` (LINE Business ID login shown to a signed-out Console) | 6, tab 3 | LINE account button | none |
 | `dify-00-signin.png` | `dify-signin-cloud.dify.ai-signin` (dify_console.py, when signed out) | 6 | Thai Dify login page, Google button | none |
 | `dify-01-studio.png` | captured from the project Chrome (cloud.dify.ai/apps, signed in, page fully drawn) | 6 | Studio page after login | none |
 | `dify-06-add-file.png` | a copy of the clean `dify-knowledge-done` picture (same as dify-03) with a callout on เพิ่มไฟล์ | 8.1 step 3 | document list, เพิ่มไฟล์ button | none |

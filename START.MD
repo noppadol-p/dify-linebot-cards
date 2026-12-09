@@ -13,10 +13,10 @@ prompt เดียวที่ต้องใช้: ตรวจ `.env` แล
    หากใส่แล้ว ให้พิมพ์คำว่า "ทำต่อ"
    เมื่อฉันพิมพ์ "ทำต่อ" (หรือคำที่สะกดใกล้เคียง หรือบอกว่าใส่แล้ว) ให้รัน env_check.py ซ้ำ ถ้าขึ้น OK: OPENROUTER_API_KEY is set จึงไปขั้นที่ 2 ถ้ายังขึ้น MISSING ให้แจ้งสีแดงแบบเดิมแล้วหยุดรออีกครั้ง
 2. ถ้ายังไม่มี .venv ในโฟลเดอร์นี้ ให้สร้าง (Windows: py -3.12 -m venv .venv / macOS, Linux: python3 -m venv .venv) แล้วติดตั้ง: <venv python> -m pip install -r requirements-setup.txt
-3. เปิด browser ให้ login และตรวจ: รัน <venv python> scripts/open_logins.py --no-wait ซึ่งเปิดหน้าต่าง Chrome ของโปรเจคขึ้นมาบนหน้าจอและเปิดค้างไว้ แถบที่ 1 คือหน้า login LINE Official Account Manager แถบที่ 2 คือหน้า login Dify (ถ้าเปิดอยู่แล้วจะใช้แถบเดิม) แล้วบอกว่าแต่ละระบบ login แล้ว (signed in) หรือยัง (waiting for sign-in) ฉันจะ login ในหน้าต่างนี้เอง ห้ามกรอกอีเมลหรือรหัสผ่านแทนฉัน ห้ามปิดแถบหรือปิด Chrome
-4. ถ้าขึ้น WAITING แปลว่ายังมีระบบที่ไม่ได้ login ให้ดูจากผลของ script เองว่าระบบไหนยังไม่ login (บรรทัด WAITING: not signed in: ...) แล้วแจ้งฉันเป็นข้อความสีแดงในกล่อง diff โดยระบุชื่อระบบเหล่านั้น แล้วหยุดรอ ห้ามทำขั้นต่อไป แบบนี้ (ตัวอย่างเมื่อยังไม่ login ทั้งสองระบบ):
+3. เปิด browser ให้ login และตรวจ: รัน <venv python> scripts/open_logins.py --no-wait ซึ่งเปิดหน้าต่าง Chrome ของโปรเจคขึ้นมาบนหน้าจอและเปิดค้างไว้ แถบที่ 1 คือหน้า login LINE Official Account Manager แถบที่ 2 คือหน้า login Dify แถบที่ 3 คือหน้า login LINE Developers Console (login แยกจาก OA Manager ใช้อ่าน token ของ LINE) (ถ้าเปิดอยู่แล้วจะใช้แถบเดิม) แล้วบอกว่าแต่ละระบบ login แล้ว (signed in) หรือยัง (waiting for sign-in) ฉันจะ login ในหน้าต่างนี้เอง ห้ามกรอกอีเมลหรือรหัสผ่านแทนฉัน ห้ามปิดแถบหรือปิด Chrome
+4. ถ้าขึ้น WAITING แปลว่ายังมีระบบที่ไม่ได้ login ให้ดูจากผลของ script เองว่าระบบไหนยังไม่ login (บรรทัด WAITING: not signed in: ...) แล้วแจ้งฉันเป็นข้อความสีแดงในกล่อง diff โดยระบุชื่อระบบเหล่านั้น แล้วหยุดรอ ห้ามทำขั้นต่อไป แบบนี้ (ตัวอย่างเมื่อยังไม่ login ทุกระบบ):
    ```diff
-   - 🔴 กรุณา login ระบบเหล่านี้ให้ครบก่อน: LINE Official Account Manager (แถบที่ 1), Dify (แถบที่ 2) ในหน้าต่าง Chrome ที่เปิดค้างไว้บนหน้าจอ
+   - 🔴 กรุณา login ระบบเหล่านี้ให้ครบก่อน: LINE Official Account Manager (แถบที่ 1), Dify (แถบที่ 2), LINE Developers Console (แถบที่ 3) ในหน้าต่าง Chrome ที่เปิดค้างไว้บนหน้าจอ
    ```
    หากทำแล้ว ให้พิมพ์คำว่า "ทำต่อ"
    เมื่อฉันพิมพ์ "ทำต่อ" (หรือคำที่สะกดใกล้เคียง หรือบอกว่า login แล้ว) ให้รัน open_logins.py --no-wait ซ้ำ (ใช้แถบเดิม ไม่เปิดซ้ำ) ถ้ายังมีระบบที่ไม่ login ให้แจ้งสีแดงเฉพาะระบบที่เหลือแล้วหยุดรออีกครั้ง

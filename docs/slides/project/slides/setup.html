@@ -7,7 +7,7 @@
 <ol class="how-steps">
 <li class="how-step rise" style="--i:1"><p class="how-num">1</p><div><h3>ดาวน์โหลดโค้ด</h3><p><a class="repo-link" href="https://github.com/noppadol-p/dify-linebot-cards" target="_blank" rel="noopener">https://github.com/noppadol-p/dify-linebot-cards</a></p><p>กด Code → Download ZIP แล้วแตกไฟล์ เปิดโฟลเดอร์ในโปรแกรม AI</p></div></li>
 <li class="how-step rise" style="--i:2"><p class="how-num">2</p><div><h3>วาง START.MD</h3><p>ระบบสร้าง <b>.env</b> ให้ ถ้ายังไม่มี key จะแจ้งสีแดงแล้วหยุดรอ</p></div></li>
-<li class="how-step rise" style="--i:3"><p class="how-num">3</p><div><h3>ใส่ key และ login เอง</h3><p>ใส่ OpenRouter key ใน <b>.env</b> · login LINE และ Dify ใน Chrome ที่เปิดให้ · พิมพ์ <b>ทำต่อ</b></p></div></li>
+<li class="how-step rise" style="--i:3"><p class="how-num">3</p><div><h3>ใส่ key และ login เอง</h3><p>ใส่ OpenRouter key ใน <b>.env</b> · login LINE, Dify และ LINE Developers Console ใน Chrome ที่เปิดให้ · พิมพ์ <b>ทำต่อ</b></p></div></li>
 <li class="how-step rise" style="--i:4"><p class="how-num">4</p><div><h3>ติดตั้งอัตโนมัติ 11 ขั้น</h3><p>ดึงข้อมูลสินค้า สร้าง Knowledge, Chatflow, ปลั๊กอิน, Endpoint และตั้ง Webhook ของ LINE</p></div></li>
 </ol>
 <div class="how-side">
@@ -22,5 +22,5 @@
 </div>
 </div>
 </div>
-<aside>พาทำจริงทีละขั้น ขั้นที่ 1 เข้าลิงก์ repo บน GitHub กดปุ่ม Code แล้วเลือก Download ZIP แตกไฟล์ แล้วเปิดโฟลเดอร์นี้ใน Claude Desktop แท็บ Code, Claude Code ใน VS Code หรือ Codex ขั้นที่ 2 วาง prompt START.MD จากหน้าถัดไป ระบบสร้างไฟล์ .env ให้ ถ้ายังไม่มี OpenRouter key จะแจ้งกล่องสีแดงแล้วหยุดรอ ขั้นที่ 3 เราใส่ key ในไฟล์ .env เอง ห้ามพิมพ์ในแชท แล้ว login LINE กับ Dify ในหน้าต่าง Chrome ที่ระบบเปิดให้ ทุกครั้งที่ทำเสร็จให้พิมพ์คำว่าทำต่อ ขั้นที่ 4 ระบบติดตั้งให้อัตโนมัติ 11 ขั้น ดึงข้อมูลสินค้าจากเว็บ ตรวจเอกสารความรู้ในเครื่องก่อนอัปโหลด สร้าง LINE OA และ Messaging API สร้าง Knowledge, Chatflow ติดตั้งปลั๊กอินและ Endpoint ใน Dify แล้วตั้ง Webhook ของ LINE รายงานสถานะทุก 1-2 นาที ค่าลับที่ระบบได้มาเก็บใน .setup.env ไม่แสดงในแชท เมื่อจบ ระบบแจ้งสีแดงให้ทดลองถามบอทใน LINE ถ้าตั้ง CLASS_MODE=1 ระบบจะเก็บเอกสารคำถามที่พบบ่อยไว้ให้ผู้เรียนอัปโหลดเองเป็นแบบฝึกหัด</aside>
+<aside>พาทำจริงทีละขั้น ขั้นที่ 1 เข้าลิงก์ repo บน GitHub กดปุ่ม Code แล้วเลือก Download ZIP แตกไฟล์ แล้วเปิดโฟลเดอร์นี้ใน Claude Desktop แท็บ Code, Claude Code ใน VS Code หรือ Codex ขั้นที่ 2 วาง prompt START.MD จากหน้าถัดไป ระบบสร้างไฟล์ .env ให้ ถ้ายังไม่มี OpenRouter key จะแจ้งกล่องสีแดงแล้วหยุดรอ ขั้นที่ 3 เราใส่ key ในไฟล์ .env เอง ห้ามพิมพ์ในแชท แล้ว login LINE Official Account Manager, Dify และ LINE Developers Console ในหน้าต่าง Chrome ที่ระบบเปิดให้ ทุกครั้งที่ทำเสร็จให้พิมพ์คำว่าทำต่อ ขั้นที่ 4 ระบบติดตั้งให้อัตโนมัติ 11 ขั้น ดึงข้อมูลสินค้าจากเว็บ ตรวจเอกสารความรู้ในเครื่องก่อนอัปโหลด สร้าง LINE OA และ Messaging API สร้าง Knowledge, Chatflow ติดตั้งปลั๊กอินและ Endpoint ใน Dify แล้วตั้ง Webhook ของ LINE รายงานสถานะทุก 1-2 นาที ค่าลับที่ระบบได้มาเก็บใน .setup.env ไม่แสดงในแชท เมื่อจบ ระบบแจ้งสีแดงให้ทดลองถามบอทใน LINE ถ้าตั้ง CLASS_MODE=1 ระบบจะเก็บเอกสารคำถามที่พบบ่อยไว้ให้ผู้เรียนอัปโหลดเองเป็นแบบฝึกหัด</aside>
 </section>

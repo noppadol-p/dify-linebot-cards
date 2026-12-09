@@ -141,7 +141,7 @@ Claude จะทำตามลำดับนี้ และหยุดรอ
 |---|---|---|
 | ตรวจ `.env` | ดูว่ามี `OPENROUTER_API_KEY` และมีค่าหรือยัง | แจ้งข้อความสีแดงแล้วหยุดรอ ยังไม่เปิด browser |
 | เตรียม Python | สร้าง `.venv` ติดตั้งแพ็กเกจ (ครั้งแรกเท่านั้น) | แจ้งสาเหตุ |
-| ตรวจ login | เปิด Chrome ของโปรเจค แถบ 1 LINE แถบ 2 Dify | แจ้งสีแดงว่าระบบไหนยังไม่ login แล้วหยุดรอ |
+| ตรวจ login | เปิด Chrome ของโปรเจค แถบ 1 LINE แถบ 2 Dify แถบ 3 LINE Developers Console | แจ้งสีแดงว่าระบบไหนยังไม่ login แล้วหยุดรอ |
 | ติดตั้งอัตโนมัติ | login ครบแล้วเริ่มติดตั้งเองทันที | แจ้งว่าหยุดที่ขั้นไหน และวิธีทำต่อ |
 
 ตัวอย่างเมื่อยังไม่มี key:
@@ -170,11 +170,12 @@ Claude จะทำตามลำดับนี้ และหยุดรอ
 |---|---|---|
 | 1 | LINE Official Account Manager (`manager.line.biz`) | ค้างที่หน้า login LINE ให้คุณ login เอง |
 | 2 | Dify (`cloud.dify.ai`) เมนูภาษาไทย | ค้างที่หน้า login Dify ให้คุณ login เอง (เช่น Continue with Google) |
+| 3 | LINE Developers Console (`developers.line.biz/console`) | ค้างที่หน้า login LINE Business ID ให้คุณ login เอง (login แยกจากแถบ 1) |
 
 ตัวอย่างข้อความเมื่อยังไม่ login:
 
 ```diff
-- 🔴 กรุณา login ระบบเหล่านี้ให้ครบก่อน: LINE Official Account Manager (แถบที่ 1), Dify (แถบที่ 2) ในหน้าต่าง Chrome ที่เปิดค้างไว้บนหน้าจอ
+- 🔴 กรุณา login ระบบเหล่านี้ให้ครบก่อน: LINE Official Account Manager (แถบที่ 1), Dify (แถบที่ 2), LINE Developers Console (แถบที่ 3) ในหน้าต่าง Chrome ที่เปิดค้างไว้บนหน้าจอ
 ```
 
 Login ในหน้าต่างนั้นให้ครบ แล้วพิมพ์ **"ทำต่อ"**
@@ -191,7 +192,11 @@ login สำเร็จจะเห็นหน้า**สตูดิโอ** 
 
 ![หน้าสตูดิโอของ Dify หลัง login](images/dify-01-studio.png)
 
-ตรวจผล: เมื่อพิมพ์ **ทำต่อ** AI ตรวจซ้ำ ถ้าขึ้น `DONE: LINE and Dify are signed in` แปลว่าผ่าน AI เริ่มติดตั้งต่อเองทันที
+**แถบที่ 3 LINE Developers Console:** ระบบใช้หน้านี้อ่าน token ของ LINE ซึ่ง login แยกจากแถบที่ 1 (login แถบที่ 1 แล้ว แถบนี้อาจยังไม่ login) กด **LINE account** แล้ว login แบบเดียวกับแถบที่ 1 login สำเร็จจะเห็นหน้า Console:
+
+![หน้า login LINE Business ID ของ LINE Developers Console](images/line-00-console-signin.png)
+
+ตรวจผล: เมื่อพิมพ์ **ทำต่อ** AI ตรวจซ้ำ ถ้าขึ้น `DONE: LINE (OA Manager, Developers Console) and Dify are signed in` แปลว่าผ่าน AI เริ่มติดตั้งต่อเองทันที
 
 - Chrome นี้เป็นของโปรเจค (โปรไฟล์แยก) ไม่ใช่ Chrome ปกติของคุณ login แล้วจำไว้ รอบหน้าไม่ต้อง login ซ้ำ
 - ระบบไม่พิมพ์รหัสผ่านหรือกดปุ่ม login แทนคุณ

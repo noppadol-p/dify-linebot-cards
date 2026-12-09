@@ -158,8 +158,8 @@ def use_account_language(ctx, dify_url: str, language: Optional[str]) -> bool:
 def open_console(ctx, dify_url: str, timeout: int = 600, auto_login: bool = False) -> Console:
     """Open Dify in the browser and wait until the user is signed in; return a Console.
 
-    Dify is never signed in automatically (auto_login=False, the user's decision): START.MD checks that LINE and
-    Dify are both signed in before the setup starts; if signed out mid-run, this only waits for the user to sign
+    Dify is never signed in automatically (auto_login=False, the user's decision): START.MD checks that LINE (OA Manager,
+    Developers Console) and Dify are signed in before the setup starts; if signed out mid-run, this only waits for the user to sign
     in in Chrome and never clicks the Google button."""
     from browser_util import ClickGuard, PageShots, click_google_button, google_account_step, guarded, live_page, \
         own_pages, save_cookies
