@@ -77,7 +77,9 @@ Check: `.venv\Scripts\python -m pytest tests -q` (all tests pass) and `.venv\Scr
 
 ## Quick start (START.MD)
 
-**Thai step-by-step manual with screenshots:** [docs/manual/README.md](docs/manual/README.md) (PDF: [docs/manual/manual-th.pdf](docs/manual/manual-th.pdf)).
+**Thai step-by-step manual with screenshots:** [docs/manual/README.md](docs/manual/README.md) (PDF: [docs/manual/manual-th.pdf](docs/manual/manual-th.pdf)); every picture has orange notes that point at what to click or check. Rebuild: `python scripts/build_manual_pdf.py`.
+
+**Teaching deck (class / executives):** [docs/doc.pdf](docs/doc.pdf), source in `docs/slides/project/`. Rebuild: `python scripts/build_deck_pdf.py`.
 
 [START.MD](START.MD) is the only prompt you need. It checks your settings and logins first, then runs the whole setup automatically (crawl products → OpenRouter key → LINE OA → Dify knowledge, app, plugin, endpoint → LINE webhook).
 

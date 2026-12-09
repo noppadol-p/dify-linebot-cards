@@ -60,7 +60,7 @@ that a sentence describes old behaviour (e.g. a setting looked up under the wron
 
 ## 3. Get pictures (only when pictures change)
 
-Pictures come from a real run: `screenshot/setup/<run>/` with `journal.md`. `references/picture-map.md` maps
+Pictures come from a real run: `screenshot/setup/<run>/` with `journal.md`. When no run has the screen (e.g. a page the user visits by hand), capture it view-only from the project Chrome: join it with `browser_util.launch_chrome`, open your own tab, set the viewport to 1280x759, screenshot, close only your tab; never click save, upload or delete. `references/picture-map.md` maps
 each manual picture to the snap label that produces it, the section it belongs to, what must be visible and
 what to blur. Copy the chosen file over the manual's file name (keep the names: the README refers to them).
 Look at every new picture before using it. If a picture you need does not exist in any run, or shows a
@@ -120,7 +120,7 @@ Keep the existing structure, because the TOC, the PDF ids and `tests/test_prompt
 <venv python> scripts/build_manual_pdf.py
 ```
 
-Then open `docs/manual/manual-th.pdf` with the Read tool (`pages` "1-20") and look at every page, because the
+Then open `docs/manual/manual-th.pdf` with the Read tool (`pages` "1-20", then the rest) and look at every page, because the
 checks in step 2 cannot see layout or pictures. Look for: Thai text rendering, tables not cut, each lead-in
 sentence on the same page as its picture, big empty areas, pictures that are unreadable, any unblurred
 personal data or secret in a picture, pictures from different OAs (different `@id` in the LINE header),

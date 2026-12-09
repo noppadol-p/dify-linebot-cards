@@ -192,3 +192,6 @@ docs/knowledge/dify/
 # Crawled product data: rebuilt by scripts/crawl_jongstit.py on every setup run
 docs/knowledge/jongstit/products/
 docs/knowledge/jongstit/categories/
+
+# intermediate HTML of scripts/build_deck_pdf.py --html
+docs/slides/project/deck-print.html
